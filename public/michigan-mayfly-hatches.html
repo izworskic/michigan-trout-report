@@ -298,6 +298,10 @@ window.MayflyBoard={
 // Do not wait on the hero and insect photos before initializing the map.
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initMap,{once:true});
 else initMap();
+// Create the six decision cards before starting the independent gauge requests.
+const cards=$('riverCards');
+SPOTS.forEach(spot=>{const card=document.createElement('article');card.id='r-'+spot.id;card.className='river';cards.appendChild(card);renderOne(spot);});
+document.querySelectorAll('#flySelect [data-fly]').forEach(button=>button.addEventListener('click',()=>selectSpecies(button.dataset.fly)));
 Promise.allSettled(SPOTS.map(loadRiver));
 </script>
 </body></html>
