@@ -2,12 +2,13 @@
 // Strategy: cache shell (HTML/CSS/JS) for instant load + offline
 // Network-first for API data (always try fresh, fall back to cached)
 
-const CACHE_NAME = 'trout-v6';
+const CACHE_NAME = 'trout-v7';
 
 // Shell files: cache on install for offline access
 const SHELL = [
   '/',
   '/trout-ui.js',
+  '/trout-observation-evidence.js?v=20261129-1',
   '/map.html',
   '/top-rivers.html',
   '/manifest.json',
