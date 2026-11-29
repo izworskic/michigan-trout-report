@@ -114,13 +114,22 @@ test('NWS forecast request uses working shoreline grid instead of unsupported op
   const u=String(url);seen.push(u);
   if(u.includes('/points/'))return {ok:true,text:async()=>JSON.stringify({properties:{
    forecastHourly:'https://api.weather.gov/gridpoints/DTX/32,90/forecast/hourly'}})};
-  if(u.includes('/forecast/hourly'))return {ok:true,text:async()=>JSON.stringify({properties:{periods:[{startTime:'2026-06-22T23:00:00Z',windSpeed:'6 mph',shortForecast:'Clear'}]}})};
+  if(u.includes('/forecast/hourly'))return {ok:true,text:async()=>JSON.stringify({properties:{updateTime:'2026-06-22T22:30:00Z',periods:[{startTime:'2026-06-22T23:00:00Z',windSpeed:'6 mph',shortForecast:'Clear'}]}})};
   throw Error('Unexpected '+u);
  };
  try{
-  const hours=await eveningForecast(LAKE_REGIONS[0]);
+  const hours=await eveningForecast(LAKE_REGIONS[0],NOW);
   assert.equal(hours.length,1);
   assert(seen.includes('https://api.weather.gov/points/43.6,-83.89'));
   assert(!seen.some(u=>u.includes('/points/43.983,-83.6')));
  }finally{globalThis.fetch=oldFetch;}
+});
+
+test('duplicate evening hours and foreign buoy observations cannot yield a positive lake watch',()=>{
+ const p={startTime:'2026-06-22T23:00:00Z',windSpeed:'3 mph',shortForecast:'Clear'};
+ const rows=parseNdbcStandard(dataset([stationRow()]),'45165',NOW);
+ const r=buildLakeHexReport({region:LAKE_REGIONS[1],now:NOW,observations:rows,hourlyForecast:Array(6).fill(p)});
+ assert.equal(r.evenings[0].coverageHours,1);assert.equal(r.evenings[0].signal,'Evening forecast unavailable');
+ const wrong=buildLakeHexReport({region:LAKE_REGIONS[0],now:NOW,observations:rows,hourlyForecast:[p]});
+ assert.equal(wrong.metrics.waterTempF,null);assert.equal(wrong.status,'Water sensor unavailable');
 });
