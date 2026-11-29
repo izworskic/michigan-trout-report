@@ -407,7 +407,7 @@ async function choose(id){
  txt('status','Checking buoy…');$('status').className='status dim';
  ['waterTemp','trend','wind','evening'].forEach(x=>txt(x,'Checking…'));
  txt('regionCaveat','Checking regional buoy availability…');
- txt('waterAt','Waiting for NOAA observation');
+ txt('waterAt','Waiting for NOAA observation');$('stationUrl').href='https://www.ndbc.noaa.gov/station_page.php?station='+({'saginaw-bay':'45163','western-erie':'45165'})[id];txt('updated','');
  $('signal').textContent='Fetching real observations; missing sources will not be replaced with estimates.';
  $('eveningDays').innerHTML='<p>Checking the seven-evening weather watch…</p>';
  $('trendChart').innerHTML='<p>Checking NOAA temperature history…</p>';
@@ -416,7 +416,7 @@ async function choose(id){
   if(!response.ok)throw new Error('API status '+response.status);
   const value=await response.json();
   if(count!==reqCounter)return;
-  if(!value.success)throw new Error('Data unavailable');
+  if(value.success!==true||value.region?.id!==id||value.region?.station!==({'saginaw-bay':'45163','western-erie':'45165'})[id])throw new Error('Data unavailable or region mismatch');
   report=value;render();window.LAKE_INSIGHTS?.report?.(value);
  }catch(e){if(count!==reqCounter)return;
   window.LAKE_INSIGHTS?.unavailable?.('report');
