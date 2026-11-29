@@ -22,14 +22,18 @@ export async function buoyObservations(region,now) {
  const data=await readResponse(url,'text',11000);
  return parseNdbcStandard(data,region.station,now);
 }
-export async function eveningForecast(region,now=new Date()) {
+async function loadEveningEvidence(region,now=new Date()) {
  const origin='https://api.weather.gov';
  const point=await readResponse(origin+'/points/'+region.weatherLat+','+region.weatherLon,'json');
  const url=point?.properties?.forecastHourly;
  if(typeof url!=='string'||!/^https:\/\/api\.weather\.gov\/gridpoints\/[A-Za-z]{3}\/\d+,\d+\/forecast\/hourly(?:\?.*)?$/.test(url))
   throw new Error('NWS point did not return a verified hourly URL');
  const forecast=await readResponse(url,'json',11000);
- return issuedHourlyForecast(forecast?.properties,now).periods.slice(0,170);
+ const evidence=issuedHourlyForecast(forecast?.properties,now);
+ return {...evidence,periods:evidence.periods.slice(0,170)};
+}
+export async function eveningForecast(region,now=new Date()){
+ return (await loadEveningEvidence(region,now)).periods;
 }
 export default async function handler(req,res) {
  res.setHeader('Cache-Control','public, s-maxage=1200, stale-while-revalidate=1200');
@@ -40,12 +44,13 @@ export default async function handler(req,res) {
  const region=LAKE_REGIONS.find(r=>r.id===id);
  if(!region)return res.status(400).json({error:'Unsupported nearshore region'});
  const now=new Date();
- const [obs,nws]=await Promise.allSettled([buoyObservations(region,now),eveningForecast(region,now)]);
+ const [obs,nws]=await Promise.allSettled([buoyObservations(region,now),loadEveningEvidence(region,now)]);
  const observed=obs.status==='fulfilled'?obs.value:[];
- const forecasts=nws.status==='fulfilled'?nws.value:[];
+ const forecasts=nws.status==='fulfilled'?nws.value.periods:[];
  const report=buildLakeHexReport({region,now,observations:observed,hourlyForecast:forecasts,
    sources:{buoyRequest:obs.status==='fulfilled'?'received':'unavailable',
      forecastRequest:nws.status==='fulfilled'&&forecasts.length?'received':'unavailable',
+     forecastIssuedAt:nws.status==='fulfilled'&&forecasts.length?nws.value.issuedAt:null,
      weatherProxy:region.weatherProxy,weatherProxyNote:'NWS wind forecast at nearby shore, not over-water buoy wind'}});
  return res.status(200).json({success:true,partial:report.metrics.waterTempF===null||!forecasts.length||obs.status==='rejected'||nws.status==='rejected',
   ...report,stationURL:region.stationURL,
