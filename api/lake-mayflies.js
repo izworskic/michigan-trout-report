@@ -2,6 +2,7 @@
 // Independent lake Hexagenia watch; no reuse of the trout-river Hex score.
 // No credentials, keys, cron, API proxies, or scraped third-party sites.
 import {LAKE_REGIONS,parseNdbcStandard,buildLakeHexReport} from '../lib/lake-mayflies.js';
+import {issuedHourlyForecast} from '../lib/mayfly-weather-evidence.js';
 const AGENT='MichiganTroutReport/1.0 (https://michigantroutreport.com)';
 async function readResponse(url,type,ms=9000) {
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),ms);
@@ -21,14 +22,14 @@ export async function buoyObservations(region,now) {
  const data=await readResponse(url,'text',11000);
  return parseNdbcStandard(data,region.station,now);
 }
-export async function eveningForecast(region) {
+export async function eveningForecast(region,now=new Date()) {
  const origin='https://api.weather.gov';
  const point=await readResponse(origin+'/points/'+region.weatherLat+','+region.weatherLon,'json');
  const url=point?.properties?.forecastHourly;
  if(typeof url!=='string'||!/^https:\/\/api\.weather\.gov\/gridpoints\/[A-Za-z]{3}\/\d+,\d+\/forecast\/hourly(?:\?.*)?$/.test(url))
   throw new Error('NWS point did not return a verified hourly URL');
  const forecast=await readResponse(url,'json',11000);
- return Array.isArray(forecast?.properties?.periods)?forecast.properties.periods.slice(0,170):[];
+ return issuedHourlyForecast(forecast?.properties,now).periods.slice(0,170);
 }
 export default async function handler(req,res) {
  res.setHeader('Cache-Control','public, s-maxage=1200, stale-while-revalidate=1200');
@@ -39,14 +40,14 @@ export default async function handler(req,res) {
  const region=LAKE_REGIONS.find(r=>r.id===id);
  if(!region)return res.status(400).json({error:'Unsupported nearshore region'});
  const now=new Date();
- const [obs,nws]=await Promise.allSettled([buoyObservations(region,now),eveningForecast(region)]);
+ const [obs,nws]=await Promise.allSettled([buoyObservations(region,now),eveningForecast(region,now)]);
  const observed=obs.status==='fulfilled'?obs.value:[];
  const forecasts=nws.status==='fulfilled'?nws.value:[];
  const report=buildLakeHexReport({region,now,observations:observed,hourlyForecast:forecasts,
    sources:{buoyRequest:obs.status==='fulfilled'?'received':'unavailable',
-     forecastRequest:nws.status==='fulfilled'?'received':'unavailable',
+     forecastRequest:nws.status==='fulfilled'&&forecasts.length?'received':'unavailable',
      weatherProxy:region.weatherProxy,weatherProxyNote:'NWS wind forecast at nearby shore, not over-water buoy wind'}});
- return res.status(200).json({success:true,partial:obs.status==='rejected'||nws.status==='rejected',
+ return res.status(200).json({success:true,partial:report.metrics.waterTempF===null||!forecasts.length||obs.status==='rejected'||nws.status==='rejected',
   ...report,stationURL:region.stationURL,
   notes:['Buoy water temperature represents near-surface water only. It is not a direct lakebed measurement.',
     'The 68°F lake threshold is NOT the 68°F trout catch-and-release safety threshold from our river tool.',
