@@ -47,9 +47,10 @@ test('handler uses modern USGS API, preserves timestamps, and marks outages unkn
   const u=String(url);
   const isTemp=u.includes('parameter_code=00010'), isFlow=u.includes('parameter_code=00060');
   let payload;
-  if(isTemp||isFlow)payload={features:[{properties:{parameter_code:isTemp?'00010':'00060',value:isTemp?'12':'210',time:ts}}]};
+  if(u.includes('/latest-continuous/'))payload={type:'FeatureCollection',numberReturned:1,links:[],features:[{type:'Feature',properties:{monitoring_location_id:'USGS-04135800',parameter_code:isTemp?'00010':'00060',unit_of_measure:isTemp?'degC':'ft^3/s',value:isTemp?'12':'210',time:ts,qualifier:null}}]};
+  else if(u.includes('/collections/continuous/'))payload={features:[],links:[]};
   else if(u.includes('/points/'))payload={properties:{forecastHourly:'https://api.weather.gov/gridpoints/APX/78,45/forecast/hourly'}};
-  else payload={properties:{periods:[{shortForecast:'Mostly Cloudy',windSpeed:'4 mph',startTime:ts}]}};
+  else payload={properties:{updateTime:ts,periods:[{shortForecast:'Mostly Cloudy',windSpeed:'4 mph',startTime:ts}]}};
   return {ok:true,json:async()=>payload};
  };
  try{
@@ -64,7 +65,7 @@ test('handler uses modern USGS API, preserves timestamps, and marks outages unkn
   const stale=new Date(Date.now()-4*86400_000).toISOString();
   globalThis.fetch=async url=>{
    const u=String(url);
-   if(u.includes('api.waterdata.usgs.gov'))return {ok:true,json:async()=>({features:[{properties:{parameter_code:'00010',value:'18',time:stale}}]})};
+   if(u.includes('/latest-continuous/')){const code=new URL(u).searchParams.get('parameter_code');return {ok:true,json:async()=>({type:'FeatureCollection',numberReturned:1,links:[],features:[{type:'Feature',properties:{monitoring_location_id:'USGS-04135800',parameter_code:code,unit_of_measure:code==='00010'?'degC':'ft^3/s',value:'18',time:stale,qualifier:null}}]})};}
    throw new Error('NWS down');
   };
   const res2={code:0,status(v){this.code=v;return this;},setHeader(){},json(v){this.body=v;return this;}};
@@ -167,4 +168,30 @@ test('date keys retain all seven days across DST switch',()=>{
  const days=Array.from({length:7},(_,i)=>offsetDayKey(now,i+1));
  assert.equal(new Set(days).size,7);
  assert.deepEqual(days.slice(0,3),['2026-11-01','2026-11-02','2026-11-03']);
+});
+
+test('river evidence refuses foreign identity, invalid units, nulls, seasonal values, physical outliers and stale samples, but preserves independent flow',async()=>{
+ const old=globalThis.fetch;const now=new Date(),stamp=new Date(now.getTime()-600000).toISOString();
+ const base={monitoring_location_id:'USGS-04135800',parameter_code:'00010',unit_of_measure:'degC',value:'12',time:stamp,qualifier:null};
+ const collection=ps=>({type:'FeatureCollection',numberReturned:ps.length,links:[],features:ps.map(properties=>({type:'Feature',properties}))});
+ try{
+ for(const bad of [[{...base,monitoring_location_id:'USGS-04136000'}],[{...base,unit_of_measure:'degF'}],[{...base,value:null}],[{...base,value:'999'}],[{...base,qualifier:'SEASONAL'}],[{...base,time:new Date(now.getTime()-25*3600000).toISOString()}],[base,{...base,value:'15'}]]){
+  globalThis.fetch=async url=>{const u=String(url);if(u.includes('/latest-continuous/'))return {ok:true,json:async()=>collection(u.includes('parameter_code=00010')?bad:[{...base,parameter_code:'00060',unit_of_measure:'ft^3/s',value:'210'}])};if(u.includes('/collections/continuous/'))return {ok:true,json:async()=>({features:[],links:[]})};throw Error('Weather offline');};
+  const res={code:0,status(c){this.code=c;return this},setHeader(){},json(x){this.body=x;return this}};
+  await handler({method:'GET',query:{reach:'north-branch'}},res);
+  assert.equal(res.code,200);assert.equal(res.body.waterTempF,null);assert.equal(res.body.flowCfs,210);assert.equal(res.body.flowObservedAt,stamp);assert.equal(res.body.observedAt,null);assert(res.body.species.every(s=>s.signal!=='Conditions favorable'));assert(res.body.outlook.days.every(d=>d.tempBand===null));
+ }
+ }finally{globalThis.fetch=old;}
+});
+test('duplicate or conflicting hours cannot create forecast coverage; stale or future issuance is unavailable',async()=>{
+ const {issuedHourlyForecast}=await import('../lib/mayfly-weather-evidence.js');
+ const now=new Date('2026-06-23T12:00:00Z'),p={startTime:'2026-06-23T13:00:00Z',temperature:65,temperatureUnit:'F',windSpeed:'5 mph'};
+ assert.equal(summarizeHourlyForecast(Array(9).fill(p),now)[0].forecastHours,1);
+ assert.deepEqual(summarizeHourlyForecast([p,{...p,temperature:85}],now),[]);
+ assert.equal(issuedHourlyForecast({updateTime:'2026-06-22T11:00:00Z',periods:[p]},now).periods.length,0);
+ assert.equal(issuedHourlyForecast({updateTime:'2026-06-23T13:00:00Z',periods:[p]},now).periods.length,0);
+ assert.equal(issuedHourlyForecast({periods:[p]},now).periods.length,0);
+ assert.equal(issuedHourlyForecast({updateTime:'2026-06-23T10:00:00Z',periods:[p,p]},now).periods.length,1);
+ assert.equal(rankMayfly(MAYFLIES.find(x=>x.id==='hex'),{month:6,day:23,waterTempF:64}).signal,'Building / variable');
+ assert.deepEqual(summarizeWaterHistory([{properties:{parameter_code:'00010',unit_of_measure:'degC',value:null,time:p.startTime}}],new Date('2026-06-23T14:00:00Z')),[]);
 });
