@@ -134,6 +134,8 @@ export default async function handler(req, res) {
         ratingKey:  conditions.ratingKey,
         evidenceState: conditions.evidenceState,
         adviceSupported: supported,
+        observationTimes: conditions.observationTimes,
+        observationStates: conditions.observationStates,
       },
       recommendation: aiRec,
       staticRec: {

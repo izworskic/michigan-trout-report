@@ -1,0 +1,25 @@
+name: Trout observation browser acceptance
+on:
+  pull_request:
+    paths:
+      - public/index.html
+      - public/river.html
+      - public/trout-observation-evidence.js
+      - api/recommend.js
+      - scripts/verify-trout-observations-browser.mjs
+      - .github/workflows/trout-observation-browser.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: node scripts/verify-trout-observations-browser.mjs
