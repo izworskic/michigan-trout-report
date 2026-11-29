@@ -680,6 +680,7 @@ footer a { color:#4a7c4a; }
   </div>
 </div>
 
+<script src="/trout-observation-evidence.js?v=20261129-1"></script>
 <script>
 
 // ── Embedded USGS metadata ────────────────────────────────────────────────────
@@ -723,7 +724,7 @@ function flyToAmazon(name, size) {
 
 // Share
 function shareRiver(e,id,name){
-  e.stopPropagation();
+  e.stopPropagation();refreshHomeEvidence();
   const r=_condMap[id];
   if(!r) return;
   const c=r.conditions||{};
@@ -745,6 +746,38 @@ function shareRiver(e,id,name){
 
 // State
 let _waterBodies=[], _condMap={}, _brief={};
+let _observationReady=false,_expiredSummary=false,_modalEvidence=null,_modalSequence=0;
+function refreshHomeEvidence(){
+ if(!_observationReady)return;
+ let changed=false;
+ for(const [id,r] of Object.entries(_condMap)){
+   const c=TroutObservationEvidence.project(r.conditions);
+   if(JSON.stringify(c)!==JSON.stringify(r.conditions)){
+     changed=true;_condMap[id]={...r,conditions:c,trend:c?.expiredEvidence?null:r.trend};
+   }
+   if(c?.expiredEvidence){
+     if(!_expiredSummary)changed=true;
+     _expiredSummary=true;
+   }
+ }
+ if(_expiredSummary){
+   _brief={};
+   document.getElementById('brief').style.display='none';
+   document.getElementById('weekendSection').style.display='none';
+ }
+ if(changed){renderHero();renderList();renderYourRivers();}
+ refreshModalEvidence();
+}
+function refreshModalEvidence(){
+ if(!_modalEvidence||!document.getElementById('modalBg').classList.contains('open'))return;
+ const raw=_modalEvidence;
+ const data=TroutObservationEvidence.river(raw.data),rec=TroutObservationEvidence.recommendation(raw.rec);
+ const signature=JSON.stringify([data.primaryConditions,data.gauges,rec?.conditions]);
+ if(signature===raw.signature)return;
+ raw.signature=signature;
+ renderModal(data,data.primaryConditions?.expiredEvidence?null:raw.note,rec,raw.id);
+}
+TroutObservationEvidence.watch(refreshHomeEvidence);
 let _activeR='ALL', _activeS='ALL', _activeQ='';
 let _nearMeIds = null;
 let _nearMeCity = null;
@@ -987,11 +1020,13 @@ function setPersona(p){
 // ── Modal (USGS rivers only) ──────────────────────────────────────────────────
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 function closeModal(){
+  _modalEvidence=null;_modalSequence++;
   document.getElementById('modalBg').classList.remove('open');
   document.body.style.overflow='';
 }
 function openModal(id,name){
   if(!id) return;
+  refreshHomeEvidence();const request=++_modalSequence;_modalEvidence=null;
   addFavorite(id);
   document.getElementById('modalTitle').textContent=name;
   document.getElementById('modalBody').innerHTML='<div class="modal-loading">Loading...</div>';
@@ -1002,8 +1037,10 @@ function openModal(id,name){
     fetch(`/api/recommend?id=${id}`).then(r=>r.json()),
   ]).then(([rd,rec])=>{
     if(!rd.success) throw new Error(rd.error);
-    renderModal(rd,_brief.rivers?.[id],rec?.success?rec:null,id);
+    if(request!==_modalSequence)return;
+    _modalEvidence={data:rd,note:_brief.rivers?.[id],rec:rec?.success?rec:null,id,signature:null};refreshModalEvidence();
   }).catch(()=>{
+    if(request!==_modalSequence)return;
     document.getElementById('modalBody').innerHTML=`<div class="modal-loading">Failed to load. <a href="/river.html?id=${id}">Open full page →</a></div>`;
   });
 }
@@ -1067,7 +1104,7 @@ function renderModal(data,aiNote,rec,riverId){
   // Affiliate disclosure
   const discl=`<div style="font-size:9px;color:#ccc;margin-top:6px;padding-top:6px;border-top:1px solid #f0ece4">Product links go to Amazon. Commission at no cost to you.</div>`;
 
-  const trend = _condMap[riverId]?.trend;
+  const trend = c?.expiredEvidence?null:_condMap[riverId]?.trend;
   document.getElementById('modalBody').innerHTML=`
     ${rat?`<div class="modal-rating" style="background:${rat.bg};border:1px solid ${rat.color}20">
       <span class="modal-rating-emoji">${rat.emoji}</span>
@@ -1079,6 +1116,7 @@ function renderModal(data,aiNote,rec,riverId){
       <div class="ms"><div class="ms-lbl">Water Temp</div><div class="ms-val">${c?.tempF!==null?c.tempF+'°F':'-'}</div>${c?.tempLabel?`<div class="ms-sub">${c.tempLabel}</div>`:''}</div>
       <div class="ms"><div class="ms-lbl">Gage Height</div><div class="ms-val">${c?.gage!==null?c.gage+' ft':'-'}</div>${c?.stats?.p50?`<div class="ms-sub">Median: ${c.stats.p50} cfs</div>`:''}</div>
     </div>
+    ${c?.expiredEvidence?'<p class="modal-note">Some observations have expired. Refresh the page for current conditions.</p>':''}
     ${c?.flowPct?`<div class="modal-bar"><div class="modal-bar-fill" style="width:${flowW(c.flowPct)}%;background:${flowColor(c.flowPct)}"></div></div><div class="modal-bar-lbl">${c.flowPct}% of seasonal median: ${c.flowLabel}</div>`:''}
     ${wxHtml}
     ${fliesHtml}
@@ -1099,7 +1137,7 @@ async function loadWeekend(){
     const resp = await fetch('/api/weekend');
     if(!resp.ok) return;
     const data = await resp.json();
-    if(!data.success) return;
+    if(!data.success||_expiredSummary) return;
 
     const satDate = new Date(data.saturday.date+'T12:00:00');
     const sunDate = new Date(data.sunday.date+'T12:00:00');
@@ -1197,9 +1235,10 @@ async function load(){
       _waterBodies.push(t);
     });
 
+    _observationReady=true;refreshHomeEvidence();
     renderList();
     renderYourRivers();
-    loadWeekend();
+    if(!_expiredSummary)loadWeekend();
 
     // Deep links: /?q=jordan and /?persona=brook
     const _qp=new URLSearchParams(location.search);
