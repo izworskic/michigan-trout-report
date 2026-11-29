@@ -73,7 +73,11 @@ footer{background:#112f36;color:#d3e7df;text-align:center;padding:22px;font-size
 
 </style><link rel="stylesheet" href="/lake-mayfly-atlas.css?v=2">
 <link rel="stylesheet" href="/lake-mayfly-insights.css?v=1">
-<link rel="stylesheet" href="/lake-hatch-history.css?v=1"></head>
+<link rel="stylesheet" href="/lake-hatch-history.css?v=1">
+<style>
+/* Keep intrinsically wide charts and scroll strips inside their mobile cards. */
+@media(max-width:820px){main,.card,.grid,.grid>*,.atlas-stage,.atlas-map-wrap,.atlas-interact,.atlas-locations,.atlas-detail,.pulse-shell,.pulse-charts,.pulse-chart,.history-panel{min-width:0;max-width:100%}.grid,.pulse-charts{grid-template-columns:minmax(0,1fr)}.atlas-cinematic-inner{grid-template-columns:minmax(0,1fr)}.atlas-stage .atlas-summary{white-space:normal;overflow-wrap:anywhere}.atlas-detail a,.review-event a,.obs-item a{overflow-wrap:anywhere}.days,.atlas-locations,.lake-navigation .atlas-switch,.history-lake-switch{max-width:100%;min-width:0}}
+</style></head>
 <body>
 <nav><div class="navinner"><a class="brand" href="/">MICHIGAN TROUT REPORT <span style="font-weight:400;color:#9bc8c6">/ LAKE MAYFLIES</span></a>
 <div class="navlinks"><a href="/michigan-mayfly-hatches.html">Michigan trout-river hatches</a><a href="/hex.html">River Hex tracker</a><a href="/">Trout conditions</a></div></div></nav>
