@@ -3,6 +3,8 @@
 // never the retiring waterservices.usgs.gov endpoint.
 import { REACHES, STATEWIDE_REACHES, buildMayflyReport } from '../lib/mayfly-forecast.js';
 import { buildSevenDayOutlook } from '../lib/mayfly-outlook.js';
+import {parseLiveObservations} from '../lib/usgs.js';
+import {issuedHourlyForecast} from '../lib/mayfly-weather-evidence.js';
 
 const ENDPOINT='https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items';
 const NWS='https://api.weather.gov';
@@ -17,40 +19,34 @@ async function json(url, ms=8500) {
     return await response.json();
   } finally { clearTimeout(timer); }
 }
-function newest(features, code) {
-  return (features||[])
-    .filter(f=>String(f.properties?.parameter_code)===code)
-    .filter(f=>{const unit=String(f.properties?.unit_of_measure||'');return !unit||(code==='00010'?unit==='degC':unit==='ft^3/s');})
-    .filter(f=>f.properties?.value!==null&&f.properties?.value!==undefined&&f.properties?.value!==''&&Number.isFinite(Number(f.properties.value)))
-    .sort((a,b)=>Date.parse(b.properties?.time||0)-Date.parse(a.properties?.time||0))[0]?.properties || null;
-}
-function fresh(reading, now) {
-  const age=reading?now.getTime()-Date.parse(reading.time):Infinity;
-  return Number.isFinite(age)&&age>=0&&age<=36*3600000;
-}
 async function loadGage(reach,now) {
   const params=['00010','00060'];
-  const requests=params.map(code=>{
-    const url=ENDPOINT+'?f=json&limit=100&monitoring_location_id=USGS-'+reach.station+'&parameter_code='+code;
-    return json(url);
-  });
+  const requests=params.map(code=>json(ENDPOINT+'?f=json&limit=100&monitoring_location_id=USGS-'+reach.station+'&parameter_code='+code));
   const settled=await Promise.allSettled(requests);
-  const observations={};
+  const values={};
+  const states={waterTemp:'unavailable',flow:'unavailable'};
+  const times={waterTemp:null,flow:null};
   for(let i=0;i<params.length;i++){
-    const s=settled[i]; if(s.status==='fulfilled'){
-      const p=newest(s.value.features,params[i]);
-      if(fresh(p,now)) observations[params[i]]=p;
-    }
+    const code=params[i],key=code==='00010'?'waterTemp':'flow',field=code==='00010'?'temp_c':'flow';
+    if(settled[i].status!=='fulfilled')continue;
+    try{
+      const payload=settled[i].value;
+      if(!Array.isArray(payload?.features)||payload.features.some(f=>f?.properties?.parameter_code!==code))throw Error('Wrong parameter in USGS collection');
+      const reading=parseLiveObservations(payload,[reach.station],now.getTime())[reach.station];
+      if(!reading)continue;
+      states[key]=reading.observationStates[field]||'unavailable';
+      times[key]=reading.observationTimes[field]||null;
+      const value=reading[field];
+      if(Number.isFinite(value)&&(key==='flow'?value>=0:value>=-1&&value<=35))values[key]=value;
+      else if(states[key]==='fresh')states[key]='invalid-value';
+    }catch(e){states[key]='invalid-source';}
   }
-  const temp=observations['00010'], flow=observations['00060'];
-  const rawTemp=temp?Number(temp.value):null;
-  // 00010 reports temperature in Celsius; avoid multiplying wrong units.
-  const waterTempF=Number.isFinite(rawTemp)?Math.round((rawTemp*9/5+32)*10)/10:null;
-  return {
-    waterTempF,flowCfs:flow?Number(flow.value):null,
-    observedAt:temp?.time||null,temperatureSource:temp?'USGS measured (provisional)':'unavailable',
-    sourceUrl:'https://waterdata.usgs.gov/monitoring-location/USGS-'+reach.station
-  };
+  const waterTempF=Number.isFinite(values.waterTemp)?Math.round((values.waterTemp*9/5+32)*10)/10:null;
+  return {waterTempF,flowCfs:values.flow??null,observedAt:waterTempF===null?null:times.waterTemp,
+    flowObservedAt:values.flow===undefined?null:times.flow,
+    temperatureSource:waterTempF===null?'unavailable':'USGS measured (provisional)',
+    observationStates:states,observationTimes:times,
+    sourceUrl:'https://waterdata.usgs.gov/monitoring-location/USGS-'+reach.station};
 }
 // Seven days of measured water-temperature history, one station at a time.
 // OGC continuous "time=P7D" documented by USGS; fail closed if paginated
@@ -61,6 +57,7 @@ async function loadWaterHistory(reach) {
   for(let page=0;page<2&&next;page++) {
     const payload=await json(next,11000);
     if(!Array.isArray(payload.features)) throw new Error('Unexpected USGS history response');
+    if(payload.features.some(f=>f?.properties?.monitoring_location_id!=='USGS-'+reach.station||f?.properties?.parameter_code!=='00010'||f?.properties?.unit_of_measure!=='degC'))throw new Error('Unexpected USGS history identity or unit');
     features.push(...payload.features);
     const link=Array.isArray(payload.links)?payload.links.find(l=>l.rel==='next'):null;
     next=link?.href||null;
@@ -71,22 +68,23 @@ async function loadWaterHistory(reach) {
   if(next)throw new Error('USGS history query exceeded two-page bound');
   return features;
 }
-async function loadWeather(reach) {
+async function loadWeather(reach,now) {
   const point=await json(NWS+'/points/'+reach.lat+','+reach.lon);
   const url=point.properties?.forecastHourly;
-  if(!url||!url.startsWith('https://api.weather.gov/')) throw new Error('No NWS hourly URL');
+  if(typeof url!=='string'||!/^https:\/\/api\.weather\.gov\/gridpoints\/[A-Za-z]{3}\/\d+,\d+\/forecast\/hourly(?:\?.*)?$/.test(url)) throw new Error('No NWS hourly URL');
   const forecast=await json(url);
-  const allPeriods=forecast.properties?.periods||[];
+  const evidence=issuedHourlyForecast(forecast.properties,now);
+  const allPeriods=evidence.periods;
   const p=allPeriods[0];
   if(!p) return {};
-  const wind=String(p.windSpeed||'').match(/\d+/);
+  const wind=(String(p.windSpeed||'').match(/\d+(?:\.\d+)?/g)||[]).map(Number);
   return {
-    windMph:wind?Number(wind[0]):null,
+    windMph:wind.length?Math.max(...wind):null,
     cloudy:/cloud|overcast|rain|shower|drizzle/i.test(p.shortForecast||''),
     weatherText:p.shortForecast||null,
     weatherObservedAt:p.startTime||null,
     hourlyForecast:allPeriods.slice(0,180),
-    weatherGeneratedAt:forecast.properties?.generatedAt||forecast.properties?.updateTime||null
+    weatherGeneratedAt:evidence.issuedAt
   };
 }
 export default async function handler(req,res) {
@@ -98,7 +96,7 @@ export default async function handler(req,res) {
   const reach=[...REACHES,...STATEWIDE_REACHES].find(r=>r.id===id);
   if(!reach) return res.status(400).json({error:'Unknown reach'});
   const now=new Date();
-  const [gage,weather,history]=await Promise.allSettled([loadGage(reach,now),loadWeather(reach),loadWaterHistory(reach)]);
+  const [gage,weather,history]=await Promise.allSettled([loadGage(reach,now),loadWeather(reach,now),loadWaterHistory(reach)]);
   const measurement=gage.status==='fulfilled'?gage.value:{
     waterTempF:null,flowCfs:null,observedAt:null,temperatureSource:'unavailable',
     sourceUrl:'https://waterdata.usgs.gov/monitoring-location/USGS-'+reach.station
@@ -112,14 +110,15 @@ export default async function handler(req,res) {
     weatherGeneratedAt:meteo.weatherGeneratedAt||null,
   });
   return res.status(200).json({
-    success:true,partial:measurement.waterTempF===null, ...report,
+    success:true,partial:measurement.waterTempF===null||measurement.flowCfs===null||!meteo.weatherGeneratedAt||history.status==='rejected', ...report,
+    flowObservedAt:measurement.flowObservedAt??null,observationStates:measurement.observationStates??{},observationTimes:measurement.observationTimes??{},
     sourceUrl:measurement.sourceUrl,
     outlook,
     dataQuality:{
       waterTemp:measurement.waterTempF===null?'unavailable':'fresh measured at gauge',
       weather:meteo.weatherText?'NWS hourly forecast':'unavailable',
       actualHatchReports:'not provided',
-      history:history.status==='fulfilled'?'USGS 7-day observations':'unavailable',
+      history:history.status==='fulfilled'&&outlook.history.length?'USGS 7-day observations':'unavailable',
       forecast:outlook.forecastDaysAvailable+' of 7 dates have sufficient NWS hourly coverage',
     }
   });
