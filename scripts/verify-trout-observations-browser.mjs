@@ -39,7 +39,8 @@ try{
   const initial=calls;
   await page.clock.fastForward(120000);
   const modal=page.locator('#modalBody');
-  assert.doesNotMatch(await modal.innerText(),/432 cfs|QA current fishing advice/);
+  assert.equal(await modal.locator('.ms-val').first().innerText(),'-');
+  assert.doesNotMatch(await modal.innerText(),/QA current fishing advice/);
   assert.match(await modal.innerText(),/54°F/);
   assert.match(await modal.innerText(),/2\.34 ft/);
   assert.match(await modal.innerText(),/Not rated/);
