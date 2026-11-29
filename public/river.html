@@ -151,6 +151,7 @@
   </div>
 </footer>
 
+<script src="/trout-observation-evidence.js?v=20261129-1"></script>
 <script>
 const RATINGS = {
   UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'Insufficient current evidence to assess fishability.'},
@@ -262,9 +263,9 @@ function renderPage(data, recData) {
     const gr  = RATINGS[gc.ratingKey] || RATINGS.UNRATED;
     return `<div class="gauge-card">
       <div class="gauge-name">${g.name}</div>
-      <div class="gauge-stat"><span>Flow</span> ${gc.flow !== null ? gc.flow.toLocaleString() + ' cfs' : '-'}</div>
-      <div class="gauge-stat"><span>Temp</span> ${gc.tempF !== null ? gc.tempF + '°F' : '-'}</div>
-      <div class="gauge-stat"><span>Gage</span> ${gc.gage !== null ? gc.gage + ' ft' : '-'}</div>
+      <div class="gauge-stat"><span>Flow</span> ${gc.flow !== null ? gc.flow.toLocaleString() + ' cfs · measured '+TroutObservationEvidence.stamp(gc,'flow') : 'Unavailable'}</div>
+      <div class="gauge-stat"><span>Temp</span> ${gc.tempF !== null ? gc.tempF + '°F · measured '+TroutObservationEvidence.stamp(gc,'temp_c') : 'Unavailable'}</div>
+      <div class="gauge-stat"><span>Gage</span> ${gc.gage !== null ? gc.gage + ' ft · measured '+TroutObservationEvidence.stamp(gc,'gage') : 'Unavailable'}</div>
       ${gc.turbidity_fnu !== null ? `<div class="gauge-stat"><span>Turbidity</span> ${gc.turbidity_fnu} FNU: <em>${gc.turbidityLabel}</em></div>` : ''}
       ${gc.do_mgl !== null ? `<div class="gauge-stat"><span>Dissolved O₂</span> ${gc.do_mgl} mg/L: <em>${gc.doLabel}</em></div>` : ''}
       ${gc.flowPct ? `<div class="flow-mini"><div class="flow-mini-fill" style="width:${flowBarW(gc.flowPct)}%;background:${flowBarColor(gc.flowPct)}"></div></div>` : ''}
@@ -372,6 +373,7 @@ function renderPage(data, recData) {
     <div class="container">
       <div class="section">
         <div class="section-title">Stream Gauges</div>
+        <p style="font-size:12px;color:#666">USGS readings expire individually after 24 hours. ${c.expiredEvidence?'Some previously displayed measurements or associated advice have expired. Refresh to check for newer readings.':''}</p>
         <div class="gauges-grid">${gaugesHtml}</div>
       </div>
 
@@ -397,6 +399,16 @@ function renderPage(data, recData) {
     </div>`;
 }
 
+let rawRiver=null,rawRecommendation=null,observationSignature=null;
+function refreshRiverEvidence(){
+ if(!rawRiver)return;
+ const data=TroutObservationEvidence.river(rawRiver);
+ const rec=TroutObservationEvidence.recommendation(rawRecommendation);
+ const signature=JSON.stringify([data.primaryConditions,data.gauges,rec?.conditions]);
+ if(signature===observationSignature)return;
+ observationSignature=signature;renderPage(data,rec);
+}
+TroutObservationEvidence.watch(refreshRiverEvidence);
 async function load() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
@@ -412,7 +424,7 @@ async function load() {
     const data   = await riverResp.json();
     const recData = recResp.ok ? await recResp.json() : null;
     if (!data.success) throw new Error(data.error);
-    renderPage(data, recData?.success ? recData : null);
+    rawRiver=data;rawRecommendation=recData?.success?recData:null;refreshRiverEvidence();
   } catch(e) {
     document.getElementById('mainContent').innerHTML = `
       <div class="loading">Failed to load river data. <a href="/">← Back to all rivers</a></div>`;
