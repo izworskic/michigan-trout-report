@@ -347,6 +347,8 @@ async function loadEvidence(id,requestToken){
   if(!response.ok)throw Error('Observation API '+response.status);
   const data=await response.json();
   if(requestToken!==reqCounter)return;
+  const fetched=Date.parse(data?.fetchedAt||'');
+  if(data?.region!==id||data?.hatchVerification!=='not_verified'||!Number.isFinite(fetched)||fetched>Date.now()+60000||Date.now()-fetched>7*3600000)throw Error('Wrong region or stale observation evidence');
   renderEvidence(data);window.LAKE_INSIGHTS?.observations?.(data);
  }catch(_){if(requestToken!==reqCounter)return;
   window.LAKE_INSIGHTS?.unavailable?.('observations');
@@ -383,6 +385,7 @@ async function loadReviewedEvents(id,requestToken){
   if(!response.ok)throw Error('Reviewed event API '+response.status);
   const data=await response.json();
   if(requestToken!==reqCounter)return;
+  if(data?.region!==id||data?.currentHatchConfirmed!==false)throw Error('Wrong region or unsupported current-hatch claim');
   renderReviewedEvents(data);window.LAKE_INSIGHTS?.reviewed?.(data);
  }catch(_){
   if(requestToken!==reqCounter)return;
