@@ -893,8 +893,11 @@ function renderRow(wb, query){
 
   // Links
   // Catalog groups and tributary guides never borrow a rating or a share action.
+  const reach = wb.id==='north-branch-au-sable-river' ? '/map.html?reach=north-branch&site=247'
+    : wb.id==='jordan-river' ? '/map.html?reach=jordan&site=45' : '';
+  const mapHref=reach||'/map.html?water='+encodeURIComponent(wb.id);
   const links = wb.siteIds
-    ? `<a href="/map.html?water=${encodeURIComponent(wb.id)}" class="row-link map-link" onclick="event.stopPropagation()">View sites</a>`
+    ? `<a href="${mapHref}" class="row-link map-link" onclick="event.stopPropagation()">${reach?'Explore river':'View sites'}</a>`
     : wb.guideId
     ? `<a href="/stream/${slug}.html" class="row-link" onclick="event.stopPropagation()">Guide</a>`
     : `<div class="row-links" onclick="event.stopPropagation()">
@@ -905,12 +908,12 @@ function renderRow(wb, query){
       </div>`;
   const rowClick = wb.guideId ? `window.location='/stream/${slug}.html'`
     : usgs ? `openModal('${wb.usgs_id}',_condMap['${wb.usgs_id}'].name)`
-    : `window.location='/map.html?water=${encodeURIComponent(wb.id)}'`;
+    : `window.location='${mapHref}'`;
   const times = usgs ? [['flow','Flow'],['temp_c','Temperature']].map(([key,label])=>{
     const time=TroutObservationEvidence.stamp(c,key);
     return time ? label+' · '+time : '';
   }).filter(Boolean) : [];
-  const subtitle = wb.siteIds ? 'DNR listings · No local reading' : wb.guideId
+  const subtitle = wb.siteIds ? (reach?'River map · Access notes and rules':'DNR listings · No local reading') : wb.guideId
     ? 'Rifle River tributary · No local gauge shown'
     : wb.station ? 'USGS · '+wb.station : 'River report · '+wb.region;
   return `<div class="river-row" data-rc="${wb.rc}" data-s="${(wb.species||[]).join(',')}" onclick="${rowClick}">
@@ -952,7 +955,8 @@ function renderList(){
   const html = sorted.map(wb=>{
     const rOk = _activeR==='ALL' || wb.rc===_activeR;
     const sOk = _activeS==='ALL' || (wb.species||[]).includes(_activeS);
-    const qOk = !_activeQ || [wb.name,wb.county,wb.station].some(v=>fold(v).includes(fold(_activeQ)));
+    const alias=wb.id==='north-branch-au-sable-river'?'Lovells Kelloggs Bridge Twin Bridges Sheep Ranch':wb.id==='jordan-river'?'Pinney Bridge Graves Crossing Websters Bridge':'';
+    const qOk = !_activeQ || [wb.name,wb.county,wb.station,alias].some(v=>fold(v).includes(fold(_activeQ)));
     const nOk = !_nearMeIds || _nearMeIds.has(wb.usgs_id);
     const show = rOk && sOk && qOk && nOk;
     if(!show) return '';
@@ -987,7 +991,7 @@ function clearSearch(){
   if(clr) clr.className='search-clear';
   renderList();
 }
-function fold(value){return String(value||'').toLowerCase().replace(/au\s*sable/g,'au sable');}
+function fold(value){return String(value||'').toLowerCase().replace(/['’]/g,'').replace(/au\s*sable/g,'au sable');}
 function escapeRow(value){
   return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }

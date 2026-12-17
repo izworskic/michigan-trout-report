@@ -21,7 +21,7 @@
     const entries=sites.map(p=>({
       key:'site-'+p.id, id:p.id, name:p.n, water:p.waterId, county:p.c+' County',
       species:p.s, year:p.year, point:p.locationStatus==='catalog' && position(p)?[p.lat,p.lon]:null,
-      search:[p.id,p.n,p.c+' County',p.waterId].map(normalize)
+      search:[p.id,p.n,p.c+' County',p.waterId,p.waterId==='north-branch-au-sable-river'?'Lovells':''].map(normalize)
     }));
     for(const g of stations){
       const raw=g.rivers.map(id=>readings.get(id+'/'+g.id)).find(Boolean);
@@ -64,6 +64,7 @@
   const el=id=>document.getElementById(id);
   const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const params=new URLSearchParams(location.search);
+  if(params.has('reach'))return;
   const status={sites:'pending',stations:'pending',reports:'pending'};
   const sources={sites:[],stations:[],reports:[]};
   const mobile=matchMedia('(max-width:720px)');
@@ -74,12 +75,14 @@
   const readings=r=>[r.flow!=null?r.flow.toLocaleString('en-US')+' cfs':'',r.temp!=null?r.temp+'°F':'',r.rating].filter(Boolean).join(' · ');
   function card(r){
     if(!r.station){
+      const pilot=root.TroutReaches?.link(r.water,r.id);
       const details=r.species.map(k=>species[k]).filter(Boolean).join(' · ');
       return `<article class="card"><span class="tag">Trout Trails · ${address(r)}</span>
         <h2>${esc(r.name)}</h2><div class="meta">${esc(r.county)} · DNR listing year ${r.year}</div>
         ${details?' <p>'+esc(details)+'</p>':''}
         <p class="notice">${r.point?'Catalog location only. Confirm access, parking and rules for this stretch.':'Location under review. We’re checking the nearby Canoe Harbor, Dogtown and Smith Bridge listings before showing this pin.'}</p>
         <p>Local reading unavailable.</p><div class="actions">
+        ${pilot?'<a href="'+pilot+'">Explore this stretch</a>':''}
         ${r.id===247?'<a href="/map.html?station=04135800">Kellogg’s Bridge gauge</a>':''}
         ${r.water==='rifle-river'?'<a href="/stream/rifle-river-recreation-area.html">Recreation area guide</a>':''}
         ${external(dnr+'/where/trout-trails','DNR Trout Trails')}
@@ -93,6 +96,8 @@
       ${r.median!=null?'<div class="meta">Historical median flow · '+r.median.toLocaleString('en-US')+' cfs</div>':''}
       <p>${r.hasData?(r.rating||'Not rated')+' · Applies at this gauge only.':status.reports==='pending'?'Checking observations…':'No current flow or temperature available.'}</p>
       <div class="actions">${external('https://waterdata.usgs.gov/monitoring-location/USGS-'+r.id+'/','USGS station')}
+      ${r.id==='04135800'?'<a href="/map.html?reach=north-branch&amp;site=247">Kellogg’s Bridge</a>':''}
+      ${r.id==='04127800'?'<a href="/map.html?reach=jordan&amp;site=47">Webster’s Bridge</a>':''}
       <a href="/river.html?id=${encodeURIComponent(r.rivers[0])}">${r.primaryFor.length?'River report':'All river gauges'}</a>
       ${(r.guides||[]).filter(slug=>/^[a-z0-9-]+$/.test(slug)).map((slug,i)=>
         '<a href="/stream/'+slug+'.html">'+(i?'Crystal Falls guide':'Stream guide')+'</a>').join('')}</div></article>`;
@@ -170,6 +175,11 @@
     const sites=visible.filter(r=>!r.station).length, gauges=visible.length-sites;
     const held=visible.filter(r=>!r.point).length;
     const total=`${sites} listing${sites===1?'':'s'} · ${gauges} gauge${gauges===1?'':'s'}`;
+    const pilot=el('pilotLink');
+    const jordan=water==='jordan-river'||(!water && normalize(filters.query).includes('jordan'));
+    pilot.href=jordan?'/map.html?reach=jordan&site=45':'/map.html?reach=north-branch&site=247';
+    pilot.textContent=jordan?'Explore the Jordan River →':'Explore the North Branch Au Sable →';
+    pilot.hidden=!!(water && !['north-branch-au-sable-river','jordan-river'].includes(water));
     el('listHeader').textContent=total;
     el('hdrStatus').textContent=total;
     el('status').textContent=[

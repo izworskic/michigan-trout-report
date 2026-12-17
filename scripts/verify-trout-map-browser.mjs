@@ -5,7 +5,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import {extname,resolve} from 'node:path';
 
 const origin='http://trout.test';
-const start=Date.now(), hour=3600000;
+const start=Date.parse('2026-12-17T14:00:00Z'), hour=3600000;
 const c=flow=>({flow,tempF:54,stats:{p50:144},flowPct:100,observationStates:{flow:'fresh',temp_c:'fresh'},
   observationTimes:{flow:new Date(start-24*hour+60000).toISOString(),temp_c:new Date(start-hour).toISOString()},
   ratingKey:'PRIME',evidenceState:'complete'});
@@ -44,7 +44,7 @@ try{
       if(p.startsWith('/api/') || (!catalog && ['/water-bodies.json','/trout-access-points.json'].includes(p)))return route.fulfill({status:503,json:{}});
       const file=resolve('public',p==='/'?'index.html':'.'+p);
       if(!file.startsWith(resolve('public')+'/')||!existsSync(file))return route.fulfill({status:404,body:''});
-      return route.fulfill({body:readFileSync(file),contentType:({'.js':'application/javascript','.html':'text/html','.json':'application/json'})[extname(file)]||'application/octet-stream'});
+      return route.fulfill({body:readFileSync(file),contentType:({'.js':'application/javascript','.html':'text/html','.json':'application/json','.css':'text/css'})[extname(file)]||'application/octet-stream'});
     });
     const visit=async url=>{
       await page.clock.setSystemTime(new Date(start));
@@ -54,6 +54,71 @@ try{
     const shot=async label=>{if(process.env.QA_SCREENSHOTS)await page.screenshot({path:process.env.QA_SCREENSHOTS+'/'+width+'-'+label+'.png'});};
     const popup=page.locator('.leaflet-popup-content');
     await page.clock.install({time:new Date(start)});
+    await visit('/map.html?reach=north-branch&site=247');
+    await page.locator('#canvas svg').waitFor();
+    await page.locator('#water').getByText(/192/).first().waitFor();
+    await shot('pilot');
+    const view=page.locator('#riverView'),rules=page.locator('#ruleText'),water=page.locator('#water');
+    assert.match(await rules.innerText(),/Artificial flies only/);
+    assert.match(await rules.innerText(),/Release brook and brown/);
+    assert.match(await water.innerText(),/33% above/);
+    assert.doesNotMatch(await view.innerText(),/811|Mio|Prime/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await page.locator('#frame').click();
+    await page.locator('#canvas .map-dot.other,#canvas .map-dot.group').first().waitFor();
+    const markerIds=await page.locator('#canvas .map-dot:not(.gauge-pin)').evaluateAll(nodes=>nodes.flatMap(el=>(el.dataset.group||el.dataset.pin).split(',')));
+    assert.equal(markerIds.length,13);
+    assert.equal(new Set(markerIds).size,13);
+    await shot('overview');
+    await page.locator('#frame').click();
+    await page.locator('#zoomIn').click();
+    await page.locator('#layers').click();
+    await page.locator('#showGauge').uncheck();
+    assert.equal(await page.locator('.gauge-pin').count(),0);
+    await page.locator('#showGauge').check();
+    await page.locator('#layers').click();
+    await page.locator('#down').click();
+    assert.match(await page.locator('#place').innerText(),/Morley/);
+    assert.equal(await page.locator('#down').isDisabled(),true);
+    assert.doesNotMatch(await water.innerText(),/192/);
+    await page.goBack();
+    assert.match(await page.locator('#place').innerText(),/Kellogg/);
+    const before=calls;
+    await page.clock.fastForward(120000);
+    assert.doesNotMatch(await water.innerText(),/192|33% above/);
+    assert.match(await water.innerText(),/54/);
+    assert.equal(calls,before);
+    await page.locator('#browse').click();
+    assert.equal(await page.locator('[data-place]').count(),13);
+    await page.locator('#match').fill('twin');
+    assert.equal(await page.locator('[data-place]').count(),1);
+    await page.locator('[data-place="243"]').click();
+    await shot('twin');
+    assert.doesNotMatch(await rules.innerText(),/Artificial flies only/);
+    await page.locator('[data-side="1"]').click();
+    assert.match(await rules.innerText(),/Artificial flies only/);
+    assert.match(page.url(),/side=down/);
+    await shot('twin2');
+    await visit('/map.html?reach=jordan&site=45');
+    await page.locator('#canvas svg').waitFor();
+    await page.locator('[data-side="0"]').click();
+    assert.match(await rules.innerText(),/Trout season closed/);
+    await shot('jordan');
+    await page.locator('#when').fill('2026-05-14');
+    assert.match(await rules.innerText(),/Within trout season/);
+    await page.locator('[data-side="1"]').click();
+    assert.match(await rules.innerText(),/Type 4/);
+    await page.locator('#when').fill('2027-04-01');
+    assert.match(await rules.innerText(),/No reviewed rules/);
+    assert.doesNotMatch(await rules.innerText(),/Year-round|Type 4/);
+    await visit('/map.html?reach=jordan&site=247');
+    assert.match(await view.innerText(),/could not be matched/);
+    api=false;
+    await visit('/map.html?reach=north-branch&site=247');
+    await view.getByText(/Current readings unavailable/).waitFor();
+    await page.locator('#canvas svg').waitFor();
+    assert.match(await rules.innerText(),/Artificial flies only/);
+    api=true;
     await visit('/map.html?water=north-branch-au-sable-river');
     await page.waitForFunction(()=>document.querySelectorAll('.row').length===13 && !!window.L?.markerClusterGroup);
     await shot('north');
@@ -121,6 +186,9 @@ try{
     await page.locator('#search').fill('North Branch AuSable');
     assert.match(await page.locator('#listHeader').innerText(),/13 listings/);
     leaflet=true;api=true;catalog=false;cluster=false;
+    await visit('/map.html?reach=north-branch&site=247');
+    await view.getByText(/River drawing unavailable/).waitFor();
+    assert.match(await water.innerText(),/192/);
     await visit('/map.html?river=ausable');
     await popup.getByText('811 cfs').waitFor();
     assert.equal(await page.locator('.row').count(),91);
@@ -128,7 +196,7 @@ try{
     await page.locator('#sourcesNotice').getByText(/listings are unavailable/).waitFor();
     assert.equal(await rows.filter({hasText:'811 cfs'}).count(),1);
     assert.deepEqual(errors,[]);
-    console.log('PASS '+width+'px map, directory, clicks, guides, expiry, failed API/catalog/Leaflet and cluster fallback');
+    console.log('PASS '+width+'px North Branch and Jordan, location, dates, rules, anchor, history, map, directory, clicks, guides, expiry, failed API/catalog/Leaflet and cluster fallback');
     await context.close();
   }
 }finally{await browser.close();}

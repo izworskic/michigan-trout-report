@@ -30,9 +30,15 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<script>
+if(new URLSearchParams(location.search).has('reach')) document.documentElement.classList.add('reach-page');
+else for(const file of ['leaflet/1.9.4/leaflet.min.css','leaflet.markercluster/1.5.3/MarkerCluster.css']){
+  const link=document.createElement('link');
+  link.rel='stylesheet';
+  link.href='https://cdnjs.cloudflare.com/ajax/libs/'+file;
+  document.head.append(link);
+}
+</script>
 <style>
 * { box-sizing:border-box }
 body {margin:0;color:#193e33;background:#f8f7f0;font:15px/1.42 system-ui,sans-serif}
@@ -123,12 +129,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 @media(max-height:670px){.sidebar-top{padding-top:5px}.hint{font-size:12px}.sidebar:has(#detail:not([hidden])) .sidebar-top{display:none}#detail{max-height:78%}}
 @media(max-height:760px){.sidebar{overflow-y:auto}.sidebar-top,.sb-list,#detail{flex-shrink:0}.sb-list{min-height:160px}}
 @media(max-height:540px){.map-legend{display:none}#detail{max-height:70vh}}
+.reach-page body>.layout,.reach-page body>.hdr,.reach-page body>#toggle {display:none}
+#riverView{display:none}.reach-page #riverView{display:block}
+#riverView .pending{margin:10vh auto;padding:24px;max-width:34em}
+.pilot-link {display:inline-block;font-weight:650;font-size:13px;padding:10px 0 4px}
 </style>
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Michigan Trout Stream Map: USGS Gauges and Trout Trails">
 <meta name="twitter:description" content="Search Michigan trout streams, lakes and DNR Trout Trails listings. See dated USGS flow and water temperature at individual gauges and check the DNR rules for your stretch.">
 </head>
 <body>
+<main id="riverView"><div class="pending"><p>Opening the river map…</p><a href="/map.html">Browse the statewide map</a></div></main>
 
 <div class="hdr">
   <div class="hdr-left">
@@ -163,6 +174,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
       <div class="title-line"><div id="listHeader" role="status">Loading listings…</div><button id="clear">Reset</button></div>
       <div id="status" role="status"></div><div id="note" role="status"></div>
       <p class="hint">Readings apply at the gauge. Check public access and parking before you go. <a href="https://www.michigan.gov/dnr/things-to-do/fishing/maps" target="_blank" rel="noopener">DNR regulation map</a></p>
+      <a class="pilot-link" id="pilotLink" href="/map.html?reach=north-branch&amp;site=247">Explore the North Branch Au Sable →</a>
     </div>
     <section id="detail" tabindex="-1" hidden></section>
     <div class="sb-list" id="sbList"></div>
@@ -183,7 +195,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 <button id="toggle" aria-expanded="false" aria-controls="directory">Search sites &amp; gauges</button>
 <noscript><p>Enable JavaScript for interactive listings or <a href="https://www.michigan.gov/dnr/things-to-do/fishing/where/trout-trails">open Michigan DNR Trout Trails</a>.</p></noscript>
 <script src="/trout-observation-evidence.js?v=20261129-1"></script>
-<script src="/trout-map.js?v=20261217-1"></script>
-<script async src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" onload="troutMapReady()" onerror="troutMapFailed()"></script>
+<script src="/trout-reaches.js?v=20261217-2"></script>
+<script src="/trout-map.js?v=20261217-2"></script>
+<script>
+if(document.documentElement.classList.contains('reach-page')){
+  const css=document.createElement('link');
+  css.rel='stylesheet';css.href='/trout-river.css?v=20261217-2';document.head.append(css);
+  const failed=()=>{document.querySelector('#riverView .pending p').textContent='The river map could not load.'};
+  const view=document.createElement('script');
+  view.src='/trout-river-view.js?v=20261217-2';view.onerror=failed;
+  const chart=document.createElement('script');
+  chart.src='/trout-river-chart.js?v=20261217-2';
+  chart.onload=chart.onerror=()=>document.head.append(view);
+  document.head.append(chart);
+}else{
+  const lib=document.createElement('script');
+  lib.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+  lib.onload=troutMapReady;lib.onerror=troutMapFailed;document.head.append(lib);
+}
+</script>
 </body>
 </html>
