@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chris Izworski's Michigan Trout Report: Daily Stream Conditions & Flow</title>
-<meta name="description" content="Live Michigan trout stream conditions: USGS flow, water temp, and weather for 63+ rivers with daily fly and lure picks. Free, updated every morning.">
+<meta name="description" content="Live Michigan trout stream conditions: USGS flow, water temp, and weather for Michigan rivers with daily fly and lure picks. Free, updated every morning.">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#1a3a1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@
       "name": "Michigan Trout Stream Conditions",
       "alternateName": "Michigan Trout Report",
       "url": "https://michigantroutreport.com",
-      "description": "Daily Michigan trout stream conditions with live USGS flow, water temperature, weather forecasts, fly and lure recommendations for 63+ rivers.",
+      "description": "Daily Michigan trout stream conditions with live USGS flow, water temperature, weather forecasts, fly and lure recommendations for Michigan rivers.",
       "creator": {
         "@type": "Person",
         "@id": "https://chrisizworski.com/#person",
@@ -56,7 +56,7 @@
       "@type": "WebApplication",
       "name": "Michigan Trout Report",
       "url": "https://michigantroutreport.com",
-      "description": "Live Michigan trout stream conditions for 63+ rivers with weather forecasts, fly and lure recommendations, and access point maps. Updated daily from USGS data.",
+      "description": "Live Michigan trout stream conditions for Michigan rivers with weather forecasts, fly and lure recommendations, and access point maps. Updated daily from USGS data.",
       "applicationCategory": "SportsApplication",
       "operatingSystem": "Any",
       "browserRequirements": "Requires JavaScript",
@@ -136,10 +136,10 @@
 <link rel="canonical" href="https://michigantroutreport.com/">
 <link rel="author" href="https://chrisizworski.com/chris-izworski/">
 <link rel="preload" href="/api/generate" as="fetch">
-<link rel="preload" href="/water-bodies.json" as="fetch">
+<link rel="preload" href="/water-bodies.json?v=20261217-1" as="fetch">
 
 <meta property="og:title" content="Chris Izworski's Michigan Trout Report: Live Stream Conditions">
-<meta property="og:description" content="Live USGS flow, water temp, and weather for 63+ Michigan trout streams. Fly and lure recommendations that change with conditions. Free. Built by Chris Izworski.">
+<meta property="og:description" content="Live USGS flow, water temp, and weather for Michigan trout streams. Fly and lure recommendations that change with conditions. Free. Built by Chris Izworski.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://michigantroutreport.com/">
 <meta property="og:site_name" content="Michigan Trout Report">
@@ -148,7 +148,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Chris Izworski's Michigan Trout Report: Live Stream Conditions">
-<meta name="twitter:description" content="Live USGS flow, water temp, and weather for 63+ Michigan trout streams with daily fly and lure picks. Free.">
+<meta name="twitter:description" content="Live USGS flow, water temp, and weather for Michigan trout streams with daily fly and lure picks. Free.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
 <style>
 
@@ -298,7 +298,7 @@ a { color:#2c5f2d; text-decoration:none; }
 .row-rating { display:flex; align-items:center; gap:4px; flex-shrink:0; }
 .row-rating-emoji { font-size:15px; }
 .row-rating-label { font-size:12px; font-weight:bold; }
-.row-meta { font-size:11px; color:#aaa; font-style:italic; margin-bottom:5px; }
+.row-meta { font-size:12px; color:#53665c; font-style:italic; margin-bottom:5px; }
 .row-stats { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:#555; }
 .row-stat { }
 .row-stat-lbl { color:#bbb; font-size:10px; }
@@ -452,7 +452,7 @@ footer a { color:#4a7c4a; }
   <div class="hero-heading" style="font-size:17px;margin-bottom:6px">Where to Fish Today</div>
   <div class="hero-sub" id="heroSub" style="font-size:13px;margin-bottom:12px">Loading conditions...</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <a href="/map.html" style="font-size:13px;color:#fff;background:#2c5f2d;padding:10px 16px;border-radius:5px;text-decoration:none;font-weight:bold;min-height:44px;display:inline-flex;align-items:center">🗺 Stream Map + Access Points</a>
+    <a href="/map.html" style="font-size:13px;color:#fff;background:#2c5f2d;padding:10px 16px;border-radius:5px;text-decoration:none;font-weight:bold;min-height:44px;display:inline-flex;align-items:center">🗺 Stream Map &amp; Trout Trails</a>
     <a href="/top-rivers.html" id="topRiversLink" style="font-size:12px;color:#a8c8a8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:10px 14px;border-radius:5px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">🏆 Top 10 Rivers Right Now</a>
   </div>
 </section>
@@ -461,7 +461,7 @@ footer a { color:#4a7c4a; }
 <!-- Auto Ads are enabled via the script tag in <head>. Google places ads automatically. -->
 <!-- and replace AD_SLOT_HERE below. Responsive format adapts to any screen size. -->
 <div class="intro">
-  <p>Live conditions for 63+ Michigan trout streams, scored every morning from USGS gauges and National Weather Service forecasts. Pick how you fish below, or filter by region and species, then tap any river for flow, temperature, and today's fly and lure picks. Free, no account.</p>
+  <p>Check flow and water temperature at a named USGS gauge, or explore 310 Michigan DNR Trout Trails listings by county and species. Readings describe conditions at the station. Confirm parking and regulations for your stretch before heading out.</p>
 </div>
 
 <div class="persona-bar" role="group" aria-label="Quick starts by how you fish">
@@ -561,7 +561,7 @@ footer a { color:#4a7c4a; }
       <option value="NLW">NLP West (Lake Michigan)</option>
       <option value="NLE">NLP East (Lake Huron)</option>
       <option value="WLP">Western LP</option>
-      <option value="CLP">Central LP</option>
+      <option value="CLP">Central &amp; southeast LP</option>
     </select>
     <span class="ctrl-lbl" style="margin-left:10px">Species:</span>
     <button class="chip on"  data-s="ALL"       aria-pressed="true"  onclick="setS('ALL')">All</button>
@@ -603,7 +603,8 @@ footer a { color:#4a7c4a; }
   <div id="yourRiversGrid" style="padding:0 12px 10px;display:flex;gap:8px;overflow-x:auto"></div>
 </div>
 
-<div class="river-list" id="riverList">
+<p id="sourcesNotice" role="status" style="color:#764017"></p>
+  <div class="river-list" id="riverList">
   <div class="loading"><div class="spinner"></div><div>Pulling USGS stream data...</div></div>
 </div>
 
@@ -624,7 +625,7 @@ footer a { color:#4a7c4a; }
     <div style="margin-top:10px">
       <a href="/top-rivers.html" style="font-size:12px;color:#2c5f2d">View Top 10 Rivers Right Now →</a>
       <span style="color:#ddd;margin:0 8px">|</span>
-      <a href="/map.html" style="font-size:12px;color:#2c5f2d">Stream Map with 310 Access Points →</a>
+      <a href="/map.html" style="font-size:12px;color:#2c5f2d">Stream map and Trout Trails listings →</a>
     </div>
   </div>
 </div>
@@ -844,16 +845,16 @@ function renderYourRivers(){
 
 // ── Hero subtitle ────────────────────────────────────────────────────────────
 function renderHero(){
-  const rivers = Object.values(_condMap).filter(r=>!r.isTributary);
+  const rivers = Object.values(_condMap).filter(r=>r.id!=='paint-river-up' || !_condMap['paint-river']);
   const SCORE = {PRIME:5,FISHING_WELL:4,FAIR:3,TOUGH:2,BLOWN_OUT:1};
   const ranked = rivers.filter(r=>SCORE[r.conditions?.ratingKey]>0).sort((a,b)=>(SCORE[b.conditions.ratingKey]||0)-(SCORE[a.conditions.ratingKey]||0));
-  const primeCount = ranked.filter(r=>SCORE[r.conditions.ratingKey]>=4).length;
+  const primeCount = ranked.filter(r=>r.conditions.ratingKey==='PRIME').length;
   const fishable = ranked.filter(r=>SCORE[r.conditions.ratingKey]>=3).length;
 
   document.getElementById('heroSub').textContent = primeCount>=1
-    ? `${primeCount} river${primeCount>1?'s':''} fishing Prime or better today. ${fishable} total fishable.`
+    ? `${primeCount} station${primeCount>1?'s':''} rated Prime. ${fishable} rated Fair or better.`
     : fishable > 0
-    ? `${fishable} rivers in fishable condition today.`
+    ? `${fishable} stations rated Fair or better.`
     : ranked.length ? 'No fishable rating among assessed rivers. Other rivers may lack current evidence.' : 'No current fishability ratings available.';
 }
 
@@ -862,12 +863,12 @@ function renderRow(wb, query){
   const usgs = wb.usgs_id ? _condMap[wb.usgs_id] : null;
   const c = usgs?.conditions || {};
   const rat = c.ratingKey ? RATINGS[c.ratingKey] : null;
-  const slug = wb.usgs_id ? SLUGS[wb.usgs_id] : null;
+  const slug = SLUGS[wb.guideId || wb.usgs_id];
   const stripeColor = rat ? rat.color : (wb.species?.length ? SP_COLOR[wb.species[0]] : '#ddd');
   const aiNote = wb.usgs_id ? (_brief.rivers?.[wb.usgs_id]||'') : '';
   const speciesDots = (wb.species||[]).map(s=>`<span class="sp-dot" style="background:${SP_COLOR[s]||'#ccc'}" title="${SP_LABEL[s]||s}"></span>`).join('');
-  const flowBar = c.flowPct ? `<div class="row-flow-bar"><div class="row-flow-fill" style="width:${flowW(c.flowPct)}%;background:${flowColor(c.flowPct)}"></div></div>` : '';
-  const displayName = query ? highlight(wb.name, query) : wb.name;
+  const flowBar = c.flowPct!=null ? `<div class="row-flow-bar"><div class="row-flow-fill" style="width:${flowW(c.flowPct)}%;background:${flowColor(c.flowPct)}"></div></div>` : '';
+  const displayName = query ? highlight(wb.name, query) : escapeRow(wb.name);
 
   // Conditions block (USGS rivers)
   let condBlock = '';
@@ -875,38 +876,43 @@ function renderRow(wb, query){
     condBlock = `<div class="row-stats">
       ${c.flow!=null?`<div class="row-stat"><span class="row-stat-lbl">Flow </span>${c.flow.toLocaleString()} cfs</div>`:''}
       ${c.tempF!=null?`<div class="row-stat"><span class="row-stat-lbl">Temp </span>${c.tempF}°F</div>`:''}
-      ${c.flowPct?`<div class="row-stat"><span class="row-stat-lbl">vs Median </span>${c.flowPct}%</div>`:''}
+      ${c.flowPct!=null?`<div class="row-stat"><span class="row-stat-lbl">vs Median </span>${c.flowPct}%</div>`:''}
     </div>${flowBar}`;
-  } else if(!usgs && wb.county) {
+  } else if(wb.siteIds) {
     // DNR-only: show county + access count
     condBlock = `<div class="row-stats">
-      <div class="row-stat"><span class="row-stat-lbl">County </span>${wb.county}</div>
-      <div class="row-stat"><span class="row-stat-lbl">Access pts </span>${wb.count}</div>
+      <div class="row-stat"><span class="row-stat-lbl">County </span>${escapeRow(wb.county)}</div>
+      <div class="row-stat"><span class="row-stat-lbl">Listings </span>${wb.count}</div>
     </div>`;
   }
 
   // Rating badge or "Access info" badge
   const ratingBadge = rat
     ? `<div class="row-rating"><span class="row-rating-emoji">${rat.emoji}</span><span class="row-rating-label" style="color:${rat.color}">${rat.label}</span>${usgs&&_condMap[wb.usgs_id]?.trend?` ${trendArrow(_condMap[wb.usgs_id].trend)}`:''}</div>`
-    : `<div class="row-rating" style="color:#aaa;font-size:11px;font-style:italic">DNR access</div>`;
+    : `<div class="row-rating" style="color:#53655c;font-size:12px">${wb.guideId?"Guide":wb.siteIds?"Trout Trails":"No rating"}</div>`;
 
   // Links
-  const links = slug
-    ? `<div class="row-links" onclick="event.stopPropagation()">
-        <a href="/stream/${slug}.html" class="row-link">Details</a>
-        <a href="/map.html?river=${wb.usgs_id}" class="row-link map-link">🗺 Map</a>
-        <button class="row-link secondary share-btn" onclick="shareRiver(event,'${wb.usgs_id}','${wb.name.replace(/'/g,"\\'")}')">📋 Share</button>
-      </div>`
+  // Catalog groups and tributary guides never borrow a rating or a share action.
+  const links = wb.siteIds
+    ? `<a href="/map.html?water=${encodeURIComponent(wb.id)}" class="row-link map-link" onclick="event.stopPropagation()">View sites</a>`
+    : wb.guideId
+    ? `<a href="/stream/${slug}.html" class="row-link" onclick="event.stopPropagation()">Guide</a>`
     : `<div class="row-links" onclick="event.stopPropagation()">
-        <a href="/map.html?lat=${wb.lat}&lon=${wb.lon}&z=12" class="row-link map-link" title="See on map">🗺 Map</a>
+        ${slug?`<a href="/stream/${slug}.html" class="row-link">Details</a>`:''}
+        ${wb.usgs_id==='paint-river'?'<a href="/stream/'+SLUGS['paint-river-up']+'.html" class="row-link">Crystal Falls</a>':''}
+        <a href="/map.html?river=${encodeURIComponent(wb.usgs_id)}" class="row-link map-link">Map</a>
+        <button class="row-link secondary share-btn" onclick="shareRiver(event,'${wb.usgs_id}',_condMap['${wb.usgs_id}'].name)">Share</button>
       </div>`;
-
-  // Tributaries go straight to stream page, not modal
-  const isTrib = usgs && _condMap[wb.usgs_id]?.isTributary;
-  const rowClick = isTrib
-    ? `window.location='/stream/${slug}.html'`
-    : (usgs ? `openModal('${wb.usgs_id}','${wb.name.replace(/'/g,"\\'")}')` : '');
-
+  const rowClick = wb.guideId ? `window.location='/stream/${slug}.html'`
+    : usgs ? `openModal('${wb.usgs_id}',_condMap['${wb.usgs_id}'].name)`
+    : `window.location='/map.html?water=${encodeURIComponent(wb.id)}'`;
+  const times = usgs ? [['flow','Flow'],['temp_c','Temperature']].map(([key,label])=>{
+    const time=TroutObservationEvidence.stamp(c,key);
+    return time ? label+' · '+time : '';
+  }).filter(Boolean) : [];
+  const subtitle = wb.siteIds ? 'DNR listings · No local reading' : wb.guideId
+    ? 'Rifle River tributary · No local gauge shown'
+    : wb.station ? 'USGS · '+wb.station : 'River report · '+wb.region;
   return `<div class="river-row" data-rc="${wb.rc}" data-s="${(wb.species||[]).join(',')}" onclick="${rowClick}">
     <div class="row-stripe" style="background:${stripeColor}"></div>
     <div class="row-body">
@@ -914,11 +920,12 @@ function renderRow(wb, query){
         <div class="row-name">${displayName}</div>
         ${ratingBadge}
       </div>
-      <div class="row-meta">${wb.parent ? '↳ ' + wb.parent + ' · ' : ''}${wb.region || wb.county || ''}</div>
+      <div class="row-meta">${escapeRow(subtitle)}</div>
       ${condBlock}
+      ${times.length?'<div class="row-meta">'+times.map(escapeRow).join('<br>')+'</div>':''}
       <div class="row-species">${speciesDots}</div>
     </div>
-    ${links}
+    ${usgs?links:'<div class="row-links">'+links+'</div>'}
   </div>`;
 }
 
@@ -945,22 +952,23 @@ function renderList(){
   const html = sorted.map(wb=>{
     const rOk = _activeR==='ALL' || wb.rc===_activeR;
     const sOk = _activeS==='ALL' || (wb.species||[]).includes(_activeS);
-    const qOk = !_activeQ || wb.name.toLowerCase().includes(_activeQ) || (wb.county||'').toLowerCase().includes(_activeQ);
+    const qOk = !_activeQ || [wb.name,wb.county,wb.station].some(v=>fold(v).includes(fold(_activeQ)));
     const nOk = !_nearMeIds || _nearMeIds.has(wb.usgs_id);
     const show = rOk && sOk && qOk && nOk;
-    if(show) visible++;
-    const row = renderRow(wb, _activeQ);
-    return show ? row : row.replace('class="river-row"','class="river-row hidden"');
+    if(!show) return '';
+    visible++;
+    return renderRow(wb, _activeQ);
   }).join('');
 
   if(!visible && _activeQ){
-    list.innerHTML=`<div class="empty">No results for "<strong>${_activeQ}</strong>": try a partial name like "bear" or "pere".</div>`;
+    document.getElementById('countLine').textContent='0 results';
+    list.innerHTML=`<div class="empty">No results for “<strong>${escapeRow(_activeQ)}</strong>”. Try a partial name like “bear” or “pere”.</div>`;
     return;
   }
   list.innerHTML = html || '<div class="empty">No rivers match the current filters.</div>';
   document.getElementById('countLine').textContent =
     visible===_waterBodies.length
-      ? `${visible} rivers, streams & lakes: live conditions where available`
+      ? `${visible} reports, guides and Trout Trails groups`
       : `${visible} of ${_waterBodies.length} results`;
 }
 
@@ -979,11 +987,15 @@ function clearSearch(){
   if(clr) clr.className='search-clear';
   renderList();
 }
+function fold(value){return String(value||'').toLowerCase().replace(/au\s*sable/g,'au sable');}
+function escapeRow(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function highlight(text, query){
-  if(!query) return text;
+  if(!query) return escapeRow(text);
   const idx=text.toLowerCase().indexOf(query);
-  if(idx<0) return text;
-  return text.slice(0,idx)+'<mark class="search-highlight">'+text.slice(idx,idx+query.length)+'</mark>'+text.slice(idx+query.length);
+  if(idx<0) return escapeRow(text);
+  return escapeRow(text.slice(0,idx))+'<mark class="search-highlight">'+escapeRow(text.slice(idx,idx+query.length))+'</mark>'+escapeRow(text.slice(idx+query.length));
 }
 function setR(v){
   _activeR=v;
@@ -1124,7 +1136,7 @@ function renderModal(data,aiNote,rec,riverId){
     ${discl}
     ${supported&&aiNote?`<div class="modal-note">${aiNote}</div>`:''}
     <div class="modal-actions">
-      <a href="/map.html?river=${riverId}" class="modal-btn primary" style="background:#1565c0">🗺 Map + Access</a>
+      <a href="/map.html?river=${riverId}" class="modal-btn primary" style="background:#1565c0">🗺 View gauge on map</a>
       ${slug?`<a href="/stream/${slug}.html" class="modal-btn primary">Stream page</a>`:''}
       <a href="/river.html?id=${riverId}" class="modal-btn secondary">All gauges</a>
       <button class="modal-btn secondary share-btn" onclick="shareRiver(event,'${riverId}','${data.name?.replace(/'/g,"\\'")||''}')">📋 Share</button>
@@ -1167,90 +1179,82 @@ async function loadWeekend(){
 // ── Season banner ─────────────────────────────────────────────────────────────
 function setBanner(){
   const m=new Date().getMonth()+1;
-  const msgs={3:'🌱 Pre-season: General season opens last Saturday of April.',4:'🎣 Opening month: Season is open.',5:'🪰 Peak spring: Caddis and Hendrickson hatches.',6:'🌙 Hex season: AuSable Hex hatch starts late June.',7:'☀️ Summer: Fish early morning and evening.',8:'🌿 Late summer: UP streams best now.',9:'🍂 Fall: Brown trout pre-spawn. Fall BWO hatches.',10:'🍂 October: Brown trout spawning. Steelhead entering.',11:'🌧️ Late fall: Steelhead in West Michigan rivers.'};
+  const msgs={3:'Check the opening date and rules for your stretch in the Michigan DNR guide.',4:'Check the opening date and rules for your stretch in the Michigan DNR guide.',5:'🪰 Peak spring: Caddis and Hendrickson hatches.',6:'🌙 Hex season: AuSable Hex hatch starts late June.',7:'☀️ Summer: Fish early morning and evening.',8:'🌿 Late summer: UP streams best now.',9:'🍂 Fall: Brown trout pre-spawn. Fall BWO hatches.',10:'🍂 October: Brown trout spawning. Steelhead entering.',11:'🌧️ Late fall: Steelhead in West Michigan rivers.'};
   const msg=msgs[m];
   if(msg){const b=document.createElement('div');b.style.cssText='background:#fffde7;border-bottom:1px solid #e6c84a;padding:8px 16px;font-size:12px;color:#5a4a00;text-align:center';b.textContent=msg;document.querySelector('.hero').after(b);}
 }
 
-// ── Load ──────────────────────────────────────────────────────────────────────
-async function load(){
-  try{
-    // Load both in parallel
-    const [condResp, wbResp] = await Promise.all([
-      fetch('/api/generate'),
-      fetch('/water-bodies.json'),
-    ]);
+// Independent sources. Never interpret a legacy catalog usgs_id as a local observation.
+async function readHomeJSON(url){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),url.startsWith('/api/')?25000:12000);
+  try {
+    const response=await fetch(url,{signal:ctrl.signal});
+    if(!response.ok)throw Error('Unavailable');
+    return await response.json();
+  }finally{clearTimeout(timer);}
+}
+function load(){
+  const guides=['klacking','houghton','gamble','wilkins','eddy'].map(key=>{
+    const id=key+'-creek';
+    return {id,guideId:id,name:key[0].toUpperCase()+key.slice(1)+' Creek',
+      species:META[id].s,rc:'NLE',county:'Ogemaw'};
+  });
+  let groups=[], reports=[], stations=new Map();
+  const state={catalog:'pending',reports:'pending'};
+  function display(){
+    _waterBodies=[...reports.map(r=>({
+      id:r.id,name:r.name,usgs_id:r.id,station:stations.get(r.id),region:r.region,
+      species:META[r.id]?.s||[],rc:META[r.id]?.rc||'',
+    })),...groups,...guides];
+    renderList();
+    document.getElementById('sourcesNotice').textContent=[
+      state.reports==='failed'?'Station readings are unavailable.':'',
+      state.catalog==='failed'?'Trout Trails listings are unavailable.':''
+    ].filter(Boolean).join(' ');
+  }
+  const params=new URLSearchParams(location.search);
+  const q=params.get('q');
+  if(q){document.getElementById('riverSearch').value=q;setSearch(q);}
+  if(params.get('persona'))setPersona(params.get('persona'));
 
-    if(!condResp.ok) throw new Error(`API ${condResp.status}`);
-    const condData = await condResp.json();
-    if(!condData.success) throw new Error(condData.error);
+  readHomeJSON('/water-bodies.json?v=20261217-1').then(rows=>{
+    if(!Array.isArray(rows))throw Error('Invalid catalog');
+    groups=rows.filter(w=>Array.isArray(w.siteIds)&&w.siteIds.length&&/^[a-z0-9-]+$/.test(w.id))
+      .map(({id,name,county,siteIds,species,rc})=>({id,name,county,siteIds,species,rc,count:siteIds.length}));
+    state.catalog=groups.length?'loaded':'failed';
+  }).catch(()=>{state.catalog='failed';}).finally(display);
 
-    // Build conditions map: usgs_id → river object
-    (condData.rivers||[]).forEach(r=>{ _condMap[r.id]=r; });
-    if(condData.brief?.rivers) _brief=condData.brief;
-    if(condData.brief?.lead){
-      document.getElementById('briefText').textContent=condData.brief.lead;
+  readHomeJSON('/trout-stations.json?v=20261217-1').then(rows=>{
+    const lookup=new Map();
+    for(const r of rows)for(const id of r.primaryFor)lookup.set(id,r.name);
+    stations=lookup;
+    if(reports.length)display();
+  }).catch(()=>{}); // Station labels are optional. Do not block the directory.
+
+  readHomeJSON('/api/generate').then(data=>{
+    if(!data?.success||!Array.isArray(data.rivers)||!data.rivers.length)throw Error('No reports');
+    for(const r of data.rivers){
+      if(/^[a-z0-9-]+$/.test(r.id)&&r.name&&META[r.id]&&!guides.some(g=>g.id===r.id))_condMap[r.id]=r;
+    }
+    reports=Object.values(_condMap).filter(r=>r.id!=='paint-river-up'||!_condMap['paint-river']);
+    if(!reports.length)throw Error('Invalid reports');
+    if(data.brief?.rivers)_brief=data.brief;
+    if(data.brief?.lead){
+      document.getElementById('briefText').textContent=data.brief.lead;
       document.getElementById('brief').style.display='block';
     }
-
-    // Load water bodies registry
-    if(wbResp.ok){
-      _waterBodies = await wbResp.json();
-    } else {
-      // Fallback: use USGS rivers only
-      _waterBodies = (condData.rivers||[]).map(r=>({
-        id:r.id, name:r.name, usgs_id:r.id,
-        species: META[r.id]?.s||[],
-        county:'', region:r.region,
-        rc: META[r.id]?.rc||'NLE',
-        count:0, desc:'', lat:0, lon:0, access_pts:[]
-      }));
-    }
-
-    const ts=condData.generated_at?new Date(condData.generated_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'today';
-    document.querySelector('.hdr-title').title=`Updated ${ts}`;
-
+    if(data.generated_at)document.querySelector('.hdr-title').title='Updated '+new Date(data.generated_at).toLocaleString('en-US');
+    state.reports='loaded';
+    _observationReady=true;
+    refreshHomeEvidence();
     renderHero();
-
-    // Inject tributaries into water bodies list
-    const TRIBUTARIES = [
-      {id:'klacking-creek', name:'Klacking Creek', usgs_id:'klacking-creek', parent:'Rifle River', parentGauge:'rifle-river', species:['brown','brook'], rc:'NLE', region:'Northeast Lower Michigan', county:'Ogemaw', count:0, lat:44.35, lon:-84.15},
-      {id:'houghton-creek', name:'Houghton Creek', usgs_id:'houghton-creek', parent:'Rifle River', parentGauge:'rifle-river', species:['brown','brook'], rc:'NLE', region:'Northeast Lower Michigan', county:'Ogemaw', count:0, lat:44.38, lon:-84.08},
-      {id:'gamble-creek', name:'Gamble Creek', usgs_id:'gamble-creek', parent:'Rifle River', parentGauge:'rifle-river', species:['brown','brook'], rc:'NLE', region:'Northeast Lower Michigan', county:'Ogemaw', count:0, lat:44.36, lon:-84.10},
-      {id:'wilkins-creek', name:'Wilkins Creek', usgs_id:'wilkins-creek', parent:'Rifle River', parentGauge:'rifle-river', species:['brown','brook'], rc:'NLE', region:'Northeast Lower Michigan', county:'Ogemaw', count:0, lat:44.34, lon:-84.12},
-      {id:'eddy-creek', name:'Eddy Creek', usgs_id:'eddy-creek', parent:'Rifle River', parentGauge:'rifle-river', species:['brown','brook'], rc:'NLE', region:'Northeast Lower Michigan', county:'Ogemaw', count:0, lat:44.30, lon:-84.05},
-    ];
-    // Copy parent conditions to tributaries so they show ratings
-    TRIBUTARIES.forEach(t => {
-      const parentData = _condMap[t.parentGauge];
-      if (parentData) {
-        _condMap[t.usgs_id] = {
-          ...parentData,
-          id: t.usgs_id,
-          name: t.name,
-          isTributary: true,
-          parentName: t.parent,
-        };
-      }
-      _waterBodies.push(t);
-    });
-
-    _observationReady=true;refreshHomeEvidence();
-    renderList();
     renderYourRivers();
     if(!_expiredSummary)loadWeekend();
-
-    // Deep links: /?q=jordan and /?persona=brook
-    const _qp=new URLSearchParams(location.search);
-    const _q=_qp.get('q');
-    if(_q){const _in=document.getElementById('riverSearch');if(_in)_in.value=_q;setSearch(_q);}
-    const _pp=_qp.get('persona');
-    if(_pp) setPersona(_pp);
-
-  }catch(e){
-    document.getElementById('heroSub').textContent='Error loading data';
-    document.getElementById('riverList').innerHTML=`<div class="loading">Failed to load. <a href="https://waterdata.usgs.gov/mi/nwis/current/?type=flow" target="_blank" rel="noopener">Check USGS directly →</a></div>`;
-  }
+  }).catch(()=>{
+    state.reports='failed';
+    document.getElementById('heroSub').textContent='Browse the directory while station readings are unavailable.';
+  }).finally(display);
 }
 
 setBanner();
