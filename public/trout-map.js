@@ -9,6 +9,13 @@
     .replace(/[^a-z0-9]+/g,' ').trim().replace(/\bau sable\b/g,'ausable')
     .replace(/\bnb\b/g,'north branch').replace(/\bsb\b/g,'south branch').replace(/\bbr\b/g,'bridge');
   const position = p => Number.isFinite(p.lat) && p.lat>41 && p.lat<49 && Number.isFinite(p.lon) && p.lon>-91 && p.lon<-82;
+  function aliases(p){
+    if(p.waterId==='north-branch-au-sable-river')return 'Lovells';
+    if(p.waterId==='south-branch-au-sable-river' && [208,225,220,228,219,215,221,223,230,212,213,211,222].includes(p.id))return 'Mason Tract';
+    if(p.waterId==='au-sable-river')return 'Au Sable Main Stem '+([252,253,254,258,255,259,256,260,261,262].includes(p.id)?'Holy Waters ':'')+
+      ({250:'Pollak Bridge',261:'Knight Tract',273:'Evans Road McKinley Bridge'}[p.id]||'');
+    return '';
+  }
   function assemble(sites, stations, reports, now=Date.now()) {
     const evidence=root.TroutObservationEvidence;
     const readings=new Map();
@@ -21,7 +28,7 @@
     const entries=sites.map(p=>({
       key:'site-'+p.id, id:p.id, name:p.n, water:p.waterId, county:p.c+' County',
       species:p.s, year:p.year, point:p.locationStatus==='catalog' && position(p)?[p.lat,p.lon]:null,
-      search:[p.id,p.n,p.c+' County',p.waterId,p.waterId==='north-branch-au-sable-river'?'Lovells':''].map(normalize)
+      search:[p.id,p.n,p.c+' County',p.waterId,aliases(p)].map(normalize)
     }));
     for(const g of stations){
       const raw=g.rivers.map(id=>readings.get(id+'/'+g.id)).find(Boolean);
@@ -82,7 +89,7 @@
         ${details?' <p>'+esc(details)+'</p>':''}
         <p class="notice">${r.point?'Catalog location only. Confirm access, parking and rules for this stretch.':'Location under review. We’re checking the nearby Canoe Harbor, Dogtown and Smith Bridge listings before showing this pin.'}</p>
         <p>Local reading unavailable.</p><div class="actions">
-        ${pilot?'<a href="'+pilot+'">Explore this stretch</a>':''}
+        ${pilot?'<a href="'+pilot+'">'+(r.point?'Explore this stretch':'Review this listing')+'</a>':''}
         ${r.id===247?'<a href="/map.html?station=04135800">Kellogg’s Bridge gauge</a>':''}
         ${r.water==='rifle-river'?'<a href="/stream/rifle-river-recreation-area.html">Recreation area guide</a>':''}
         ${external(dnr+'/where/trout-trails','DNR Trout Trails')}
@@ -97,6 +104,8 @@
       <p>${r.hasData?(r.rating||'Not rated')+' · Applies at this gauge only.':status.reports==='pending'?'Checking observations…':'No current flow or temperature available.'}</p>
       <div class="actions">${external('https://waterdata.usgs.gov/monitoring-location/USGS-'+r.id+'/','USGS station')}
       ${r.id==='04135800'?'<a href="/map.html?reach=north-branch&amp;site=247">Kellogg’s Bridge</a>':''}
+      ${r.id==='04135700'?'<a href="/map.html?reach=south-branch&amp;site=208">South Branch map</a>':''}
+      ${['04136000','04136500','04136900'].includes(r.id)?'<a href="/map.html?reach=main-stem&amp;site='+({'04136000':268,'04136500':274,'04136900':291})[r.id]+'">Main stem map</a>':''}
       ${r.id==='04127800'?'<a href="/map.html?reach=jordan&amp;site=47">Webster’s Bridge</a>':''}
       <a href="/river.html?id=${encodeURIComponent(r.rivers[0])}">${r.primaryFor.length?'River report':'All river gauges'}</a>
       ${(r.guides||[]).filter(slug=>/^[a-z0-9-]+$/.test(slug)).map((slug,i)=>
@@ -176,10 +185,18 @@
     const held=visible.filter(r=>!r.point).length;
     const total=`${sites} listing${sites===1?'':'s'} · ${gauges} gauge${gauges===1?'':'s'}`;
     const pilot=el('pilotLink');
-    const jordan=water==='jordan-river'||(!water && normalize(filters.query).includes('jordan'));
-    pilot.href=jordan?'/map.html?reach=jordan&site=45':'/map.html?reach=north-branch&site=247';
-    pilot.textContent=jordan?'Explore the Jordan River →':'Explore the North Branch Au Sable →';
-    pilot.hidden=!!(water && !['north-branch-au-sable-river','jordan-river'].includes(water));
+    const rivers=Object.values(root.TroutReaches?.branches||{});
+    const query=normalize(filters.query);
+    const groups=new Set(visible.filter(r=>r.water).map(r=>r.water));
+    const focus=water || (query && groups.size===1?[...groups][0]:null);
+    const branch=focus?rivers.find(r=>r.water===focus):
+      rivers.find(r=>r.water===(query.includes('jordan')?'jordan-river':query.includes('south branch')?'south-branch-au-sable-river':
+        query.includes('ausable')?'au-sable-river':'north-branch-au-sable-river'));
+    pilot.hidden=!branch;
+    if(branch){
+      pilot.href=root.TroutReaches.link(branch.water);
+      pilot.textContent='Explore the '+branch.title+' →';
+    }
     el('listHeader').textContent=total;
     el('hdrStatus').textContent=total;
     el('status').textContent=[

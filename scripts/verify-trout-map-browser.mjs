@@ -11,7 +11,8 @@ const c=flow=>({flow,tempF:54,stats:{p50:144},flowPct:100,observationStates:{flo
   ratingKey:'PRIME',evidenceState:'complete'});
 const reports=[
   {id:'ausable',name:'Au Sable River',region:'Northern Michigan',conditions:c(811),allGauges:[
-    {id:'04136500',conditions:c(811)},{id:'04135800',conditions:c(192)}]},
+    {id:'04136500',conditions:c(811)},{id:'04135700',conditions:c(207)},
+    {id:'04136000',conditions:c(850)},{id:'04136900',conditions:c(1142)},{id:'04135800',conditions:c(192)}]},
   {id:'rifle-river',name:'Rifle River',region:'Northern Michigan',conditions:c(537),allGauges:[
     {id:'04142000',conditions:c(537)}]},
   ...['paint-river','paint-river-up'].map(id=>({id,name:'Paint River',region:'UP',conditions:c(458),allGauges:[{id:'04061500',conditions:c(458)}]}))
@@ -111,6 +112,105 @@ try{
     await page.locator('#when').fill('2027-04-01');
     assert.match(await rules.innerText(),/No reviewed rules/);
     assert.doesNotMatch(await rules.innerText(),/Year-round|Type 4/);
+    const openList=async term=>{
+      await page.locator('#browse').click();
+      await page.locator('#match').fill(term);
+    };
+    const choosePlace=async id=>{
+      await openList(String(id));
+      await page.locator('[data-place="'+id+'"]').click();
+    };
+    const overview=async count=>{
+      await page.locator('#frame').click();
+      const ids=await page.locator('#canvas .map-dot:not(.gauge-pin)').evaluateAll(nodes=>nodes.flatMap(el=>(el.dataset.group||el.dataset.pin).split(',')));
+      assert.equal(ids.length,count);
+      assert.equal(new Set(ids).size,count);
+      assert.equal(ids.some(id=>['206','210','226'].includes(id)),false);
+      await shot(count+'-places');
+      await page.locator('#frame').click();
+    };
+    await visit('/map.html?reach=south-branch&site=208');
+    await page.locator('#canvas svg').waitFor();
+    await shot('chase');
+    await overview(17);
+    assert.match(await water.innerText(),/Near Luzerne/);
+    await page.locator('#remoteStation summary').click();
+    await water.getByText(/207/).first().waitFor();
+    assert.doesNotMatch(await water.innerText(),/811|Prime|192/);
+    await page.locator('[data-side="0"]').click();
+    assert.match(await rules.innerText(),/Trout season closed/);
+    await page.locator('[data-side="1"]').click();
+    assert.match(await rules.innerText(),/Release all trout/);
+    await openList('');
+    assert.equal(await page.locator('[data-place]').count(),20);
+    await page.locator('#match').fill('Lower High');
+    await page.locator('[data-place="223"]').click();
+    assert.match(await rules.innerText(),/disagree/);
+    await page.locator('[data-side="2"]').click();
+    assert.match(page.url(),/side=down/);
+    assert.match(await rules.innerText(),/Release brook and brown/);
+    assert.equal(await page.locator('.change-mark,.river-line.lit').count(),0);
+    await shot('lower');
+    for(const id of [206,210,226]){
+      await choosePlace(id);
+      await page.locator('#hold').waitFor();
+      assert.equal(await page.locator('#canvas [data-pin],#accessLinks a[href*="site="],[data-side]').count(),0);
+      assert.equal(await page.locator('#up').isDisabled(),true);
+      assert.equal(await page.locator('#down').isDisabled(),true);
+      assert.equal(await water.isVisible(),false);
+      assert.doesNotMatch(await rules.innerText(),/Release|Year-round|Type [124]/);
+      if(id===206)await shot('review');
+    }
+    await page.locator('#returnMap').click();
+    await page.locator('#canvas .chosen').waitFor();
+    await page.locator('#when').fill('2026-05-14');
+    await page.locator('#riverChoice').selectOption('main-stem');
+    await page.waitForURL(/reach=main-stem.*date=2026-05-14/);
+    await page.locator('#canvas svg').waitFor();
+    assert.equal(await page.locator('#when').inputValue(),'2026-05-14');
+    await overview(37);
+    await page.locator('[data-side="2"]').click();
+    assert.match(await rules.innerText(),/under 12/);
+    await shot('burton');
+    await openList('holy water');
+    assert.equal(await page.locator('[data-place]').count(),10);
+    await shot('holy');
+    await page.locator('[data-place="262"]').click();
+    await page.locator('[data-side="3"]').click();
+    assert.match(await rules.innerText(),/Artificial lures only/);
+    assert.match(page.url(),/side=down/);
+    await page.reload();
+    await page.locator('#canvas svg').waitFor();
+    assert.match(await rules.innerText(),/10 inches for brook/);
+    await page.locator('#remoteStation summary').click();
+    await water.getByText(/04136000/).waitFor();
+    assert.doesNotMatch(await water.innerText(),/811|Prime|192/);
+    await page.locator('[data-side="2"]').click();
+    assert.match(page.url(),/side=up/);
+    assert.match(await rules.innerText(),/Release all/);
+    await choosePlace(269);
+    await page.locator('[data-side="5"]').click();
+    assert.match(await rules.innerText(),/Mio Pond · No reviewed rules/);
+    await choosePlace(274);
+    await page.locator('#remoteStation summary').click();
+    assert.match(await water.innerText(),/811/);
+    assert.match(await rules.innerText(),/Type 4/);
+    await page.locator('#down').click();
+    assert.match(await rules.innerText(),/7 inches for brook/);
+    await choosePlace(273);
+    await page.locator('#remoteStation summary').click();
+    assert.match(await water.innerText(),/04136900/);
+    assert.doesNotMatch(await water.innerText(),/811|Prime/);
+    await page.locator('#locateGauge').click();
+    await page.locator('#canvas .gauge-pin').waitFor();
+    await shot('gauge4001');
+    await choosePlace(291);
+    await page.locator('[data-side="9"]').click();
+    assert.match(await rules.innerText(),/Below 4001 Bridge · No reviewed rules/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await visit('/map.html?water=au-sable-river');
+    await page.waitForFunction(()=>document.querySelectorAll('.row').length===37);
+    assert.match(await page.locator('#pilotLink').getAttribute('href'),/reach=main-stem/);
     await visit('/map.html?reach=jordan&site=247');
     assert.match(await view.innerText(),/could not be matched/);
     api=false;
@@ -166,6 +266,9 @@ try{
     const main=rows.filter({hasText:'Main Branch Black River'});
     assert.doesNotMatch(await main.innerText(),/811|Au Sable|Prime/);
     assert.match(await main.locator('a').getAttribute('href'),/water=main-branch-black-river/);
+    for(const [k,id] of [['south-branch',208],['main-stem',252]]){
+      assert.equal(await page.locator('.river-row a[href*="reach='+k+'&site='+id+'"]').count(),1);
+    }
     const trib=rows.filter({hasText:'Gamble Creek'});
     assert.doesNotMatch(await trib.innerText(),/537 cfs|Prime/);
     assert.match(await trib.locator('a').getAttribute('href'),/gamble-creek-michigan/);
@@ -196,7 +299,7 @@ try{
     await page.locator('#sourcesNotice').getByText(/listings are unavailable/).waitFor();
     assert.equal(await rows.filter({hasText:'811 cfs'}).count(),1);
     assert.deepEqual(errors,[]);
-    console.log('PASS '+width+'px North Branch and Jordan, location, dates, rules, anchor, history, map, directory, clicks, guides, expiry, failed API/catalog/Leaflet and cluster fallback');
+    console.log('PASS '+width+'px Au Sable and Jordan, location, dates, rules, anchor, history, map, directory, clicks, guides, expiry, failed API/catalog/Leaflet and cluster fallback');
     await context.close();
   }
 }finally{await browser.close();}

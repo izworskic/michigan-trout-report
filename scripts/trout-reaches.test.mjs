@@ -12,22 +12,36 @@ const json=p=>JSON.parse(read(p+'.json'));
 const all=json('trout-access-points'),geo=json('trout-corridors'),registry=json('trout-stations');
 const n='north-branch',j='jordan',winter='2026-12-17',now=Date.parse(winter+'T14:00:00Z');
 const project=globalThis.TroutRiverChart.project;
+const south='south-branch',main='main-stem';
+const {boundary,reference}=globalThis.TroutReaches;
+const counts={[n]:13,[j]:3,[south]:20,[main]:37};
+const road={[n]:'E North Down River Rd',[j]:'Graves Crossing Rd',[south]:'Chase Bridge Rd',[main]:'S Wakeley Bridge Rd'};
+for(const key of [south,main])geo[key]=json('trout-'+key);
 
-test('both pilots match the existing site IDs, station identities and exact water groups',()=>{
+test('all four maps match the existing site IDs, station identities and exact water groups',()=>{
   for(const [key,b] of Object.entries(branches)){
     const rows=all.filter(s=>s.waterId===b.water);
-    assert.equal(rows.length,key===n?13:3);
+    assert.equal(rows.length,counts[key]);
     assert.deepEqual(rows.map(r=>r.id).sort(),b.stops.map(r=>r[0]).sort());
     for(const {id,locationStatus,s} of rows){
-      assert.equal(locationStatus,'catalog');
-      assert.ok(s.includes('brook')&&s.includes('brown'));
+      assert.equal(locationStatus,[206,210,226].includes(id)?'review':'catalog');
+      assert.ok(s.includes('brown'));
+      if(key!==main)assert.ok(s.includes('brook'));
+      const ref=reference(key,id);
+      assert.ok(registry.some(g=>g.id===ref.station && g.rivers.includes(b.river)));
+      assert.ok(RIVERS.find(r=>r.id===b.river).gauges.some(g=>g.id===ref.station));
       assert.equal(select(key,id)[0],id);
       assert.equal(link(b.water,id),'/map.html?reach='+key+'&site='+id);
     }
     assert.ok(RIVERS.find(r=>r.id===b.river).gauges.some(g=>g.id===b.station));
+    assert.deepEqual(b.mapped.map(r=>r[0]).sort(),rows.filter(r=>r.locationStatus==='catalog').map(r=>r.id).sort());
+    if(key===main||key===south){assert.equal(b.stationPlace,undefined);continue;}
     const point=all.find(p=>p.id===b.stationPlace),g=registry.find(g=>g.id===b.station);
     assert.ok(Math.hypot((g.lat-point.lat)*111200,(g.lon-point.lon)*79000)<30);
   }
+  const auSable=[n,south,main].map(k=>branches[k]);
+  assert.equal(new Set(auSable.flatMap(b=>b.stops.map(r=>r[0]))).size,70);
+  assert.equal(auSable.flatMap(b=>b.mapped).length,67);
   assert.equal(select(n,null)[0],247);
   assert.equal(select(n,'45'),null);
   assert.equal(select('constructor','247'),null);
@@ -35,22 +49,28 @@ test('both pilots match the existing site IDs, station identities and exact wate
   assert.equal(link('jordan-river',247),'');
 });
 
-test('order follows the DNR stream paths and both ends meet at the reviewed change',()=>{
+test('order follows the DNR stream paths and each path meets the next at its reviewed change',()=>{
   for(const [key,b] of Object.entries(branches)){
     const {lines,streets}=geo[key];
-    assert.deepEqual(lines[0].at(-1),lines[1][0]);
-    const [x,y]=project(b.change),[a,c]=project(lines[1][0]);
-    assert.ok(Math.hypot(x-a,y-c)<5);
-    assert.ok(streets.some(s=>s[1]===(key===n?'E North Down River Rd':'Graves Crossing Rd')));
+    assert.equal(lines.length,b.classes.length);
+    assert.equal(lines.length,b.segments.length);
+    assert.equal(lines.length,b.changes.length+1);
+    for(let i=1;i<lines.length;i++)assert.deepEqual(lines[i-1].at(-1),lines[i][0]);
+    if(b.change){
+      const [x,y]=project(b.change),[a,c]=project(lines[1][0]);
+      assert.ok(Math.hypot(x-a,y-c)<5);
+    }
+    assert.ok(streets.some(s=>s[1]===road[key]));
+    const indices=lines.flatMap((line,i)=>line.map(()=>i));
     const points=lines.flat().map(project);
     let prev=-1;
-    for(const [id,,side] of b.stops){
+    for(const [id,,side] of b.mapped){
       const p=all.find(r=>r.id===id);
       const [x,y]=project([p.lon,p.lat]);
       const ds=points.map(([a,b])=>Math.hypot(a-x,b-y));
       const index=ds.indexOf(Math.min(...ds));
       assert.ok(index>prev,'Out of sequence at '+id);
-      if(side!=null)assert.equal(Number(index>=lines[0].length),side);
+      if(side!=null)assert.equal(indices[index],side,'Reach mismatch for '+id);
       prev=index;
     }
   }
@@ -95,10 +115,72 @@ test('Mio, the wrong river and expired measurements cannot fill the North Branch
 
 test('the river view stays routeless and every local asset is available to the worker',()=>{
   const sw=read('sw.js');
-  for(const path of ['trout-reaches.js','trout-river.css','trout-river-view.js','trout-river-chart.js','trout-corridors.json']){
-    assert.ok(sw.includes('/'+path+'?v=20261217-2'));
+  for(const path of ['trout-reaches.js','trout-river.css','trout-river-view.js','trout-river-chart.js','trout-corridors.json','trout-south-branch.json','trout-main-stem.json']){
+    assert.ok(sw.includes('/'+path+'?v=20261218-1'));
   }
   assert.doesNotMatch(read('trout-river-view.js')+read('trout-reaches.js'),/maps\.google|google\.com\/maps|maps\.apple|\/maps\/dir|navigator\.geolocation/);
-  assert.match(read('stream/ausable-river.html'),/reach=north-branch&amp;site=247/);
+  const guide=read('stream/ausable-river.html');
+  assert.match(guide,/reach=north-branch&amp;site=247/);
+  assert.match(guide,/reach=south-branch&amp;site=208/);
+  assert.match(guide,/reach=main-stem&amp;site=252/);
+  assert.match(guide,/nine miles of Holy Water from Burton’s Landing to Wakeley Bridge/);
+  assert.doesNotMatch(guide,/roughly twelve miles/);
+  assert.match(RIVERS.find(r=>r.id==='ausable').notes,/Burton’s Landing to Wakeley Bridge/);
   assert.match(read('stream/jordan-river-michigan.html'),/reach=jordan&amp;site=45/);
+});
+
+test('crossings are explicit, including the disputed boundary and the unclassified water',()=>{
+  for(const [key,id,up,down] of [[south,208,0,1],[south,223,1,2],[main,252,1,2],[main,262,2,3],
+    [main,267,3,4],[main,269,4,5],[main,295,5,6],[main,273,7,8],[main,291,8,9]]){
+    assert.equal(select(key,id)[2],null);
+    assert.equal(boundary(key,id).up,up);
+    assert.equal(boundary(key,id).down,down);
+  }
+  for(const id of [206,210,226,230]){
+    assert.equal(boundary(south,id),null);
+    assert.equal(select(south,id)[2],null);
+  }
+  for(const id of [215,221,223])assert.match(boundary(south,id).caution,/disagree/);
+  assert.equal(branches[south].changes[1],null);
+  for(const side of [5,9,null,'1',1.5,10])assert.equal(rules(main,side,winter,now),null);
+  assert.equal(rules('constructor',1,winter,now),null);
+});
+
+test('named reaches keep possession exceptions, gear, size limits and season dates separate',()=>{
+  const get=(key,i,date=winter)=>rules(key,i,date,now);
+  for(const [k,i] of [[main,1],[main,8],[south,0]]){
+    assert.equal(get(k,i).fishing,false);
+    assert.equal(get(k,i,'2026-04-25').fishing,true);
+    assert.equal(get(k,i,'2026-09-30').fishing,true);
+    assert.equal(get(k,i,'2026-10-01').fishing,false);
+  }
+  for(const [k,i] of [[main,2],[south,1]]){
+    assert.match(get(k,i).note,/under 12.*8–12/);
+    assert.match(get(k,i,'2026-07-01').note,/Release all/);
+    assert.match(get(k,i).tackle,/scented/);
+    assert.match(get(k,i).headline,/flies/);
+  }
+  assert.match(get(south,2).note,/Release brook and brown/);
+  for(const [i,min] of [[3,10],[7,7]]){
+    assert.equal(get(main,i).headline,'Artificial lures only');
+    assert.ok(get(main,i).note.includes(min+' inches for brook'));
+    assert.equal(get(main,i).tackle,'');
+  }
+  for(const i of [4,6])assert.equal(get(main,i).kind,'type4');
+  for(const key of [main,south])assert.equal(rules(key,1,winter,Date.parse('2027-04-01T04:00Z')),null);
+});
+
+test('four independent reference stations cannot fill one another’s missing observations',()=>{
+  const readings=[[south,208,'04135700'],[main,252,'04136000'],[main,274,'04136500'],[main,291,'04136900']];
+  for(const [key,id,number] of readings){
+    const conditions={flow:431,observationStates:{flow:'fresh'},observationTimes:{flow:new Date(now).toISOString()}};
+    const data=[{id:'ausable',conditions,allGauges:[{id:number,conditions}]}];
+    const entries=globalThis.TroutMapData.assemble([],registry,data,now);
+    assert.equal(reference(key,id).station,number);
+    for(const [k,otherId,stationId] of readings){
+      const g=station(k,entries,otherId);
+      assert.equal(g.id,stationId);
+      assert.equal(g.flow,number===stationId?431:null);
+    }
+  }
 });

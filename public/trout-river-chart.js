@@ -9,9 +9,10 @@
     const lines=data.lines.map(line=>line.map(project));
     const streets=data.streets.map(([layer,name,p])=>({layer,name,p:p.map(project)}));
     const towns=data.towns.map(([name,x,y])=>[name,project([x,y])]);
-    const pins=places.map(({id,lon,lat},i)=>({id,pos:project([lon,lat]),name:branch.stops[i][1]}));
-    const bound=project(branch.change);
-    const gauge=station?project([station.lon,station.lat]):null;
+    const pins=places.map(({id,lon,lat})=>({id,pos:project([lon,lat]),name:branch.mapped.find(s=>s[0]===id)[1]}));
+    const boundaries=branch.changes.flatMap((name,i)=>name?[{name,pos:lines[i+1][0]}]:[]);
+    const bound=boundaries[0].pos;
+    let gauge=station?project([station.lon,station.lat]):null;
     const allPoints=[...lines.flat(),...pins.map(p=>p.pos)];
     const limits=[0,1].map(k=>[Math.min(...allPoints.map(p=>p[k])),Math.max(...allPoints.map(p=>p[k]))]);
     const byId=id=>pins.find(p=>p.id===id);
@@ -20,19 +21,20 @@
     let width,height,cx,cy,scale,spatial,localScale,scheduled;
     const px=([x,y])=>[(x-cx)*scale+width/2,(y-cy)*scale+height/2];
     function reset(wide){
+      if(!byId(active)){canvas.replaceChildren();return;}
       overview=wide;
       const pos=byId(active).pos;
       const cosine=Math.cos((places.find(p=>p.id===active)?.lat||45)*rad);
       localScale=cosine;
       if(wide){
-        const fit=pins.map(p=>p.pos).concat([bound]);
+        const fit=pins.map(p=>p.pos).concat(boundaries.map(b=>b.pos));
         const [x,y]=[0,1].map(k=>fit.map(p=>p[k]));
         cx=(Math.min(...x)+Math.max(...x))/2;
         cy=(Math.min(...y)+Math.max(...y))/2;
         scale=Math.min((width-125)/(Math.max(...x)-Math.min(...x)),(height-108)/(Math.max(...y)-Math.min(...y)));
       }else{
         [cx,cy]=pos;
-        const stretch=[237,243,45].includes(active);
+        const stretch=!!branch.choices[active];
         scale=height*cosine/(stretch?(height<400?2500:3900):(height<400?3200:7200));
         if(active===237)cy=(cy+bound[1])/2;
       }
@@ -40,9 +42,9 @@
       draw();
     }
     function draw(){
-      if(!width||!height)return;
+      if(!width||!height||!byId(active))return;
       const path=points=>points.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
-      const pin=px(byId(active).pos),change=px(bound),st=gauge&&px(gauge);
+      const pin=px(byId(active).pos),st=gauge&&px(gauge);
       let roadLines='',labels='',water='',arrows='',dots='',buttons='';
       const boxes=[[6,6,148,58],[width-59,5,width,154],[0,height-34,150,height],[width-165,height-28,width,height]];
       const free=b=>b[0]>3 && b[1]>3 && b[2]<width-3 && b[3]<height-3 &&
@@ -74,24 +76,26 @@
       const gaugeVisible=showGauge && st && on(st,2) && !clustered;
       for(const g of groups)boxes.push(box(g.x,g.y,32,32));
       if(gaugeVisible)boxes.push(box(...st,17,17));
-      const nearChange=groups.some(g=>Math.hypot(g.x-change[0],g.y-change[1])<14);
-      if(on(change,2))boxes.push(box(...change,17,17));
+      const detailed=scale>=.016;
+      const visible=(detailed?boundaries:[]).map(b=>({point:px(b.pos),name:b.name})).filter(b=>on(b.point,2));
+      for(const {point} of visible)boxes.push(box(...point,17,17));
       const selected=groups.find(g=>g.members[0].id===active);
       if(selected)labelAt(pin,byId(active).name,'selected-label',2);
-      if(on(change,2)){
+      for(const {point:change,name} of visible){
         const [x,y]=change;
+        const near=groups.some(g=>Math.hypot(g.x-x,g.y-y)<14);
         dots+=`<path class="change-mark" d="M${x-6} ${y-6}l12 12m-12 0l12 -12"/>`;
-        labelAt(change,nearChange?'× DNR boundary':'DNR boundary','change-label',1);
+        labelAt(change,near?'× DNR boundary':'× '+name,'change-label',1);
       }
       if(gaugeVisible){
         labelAt(st,'USGS gauge','gauge-label',1);
-        buttons+=point(st,'station','See USGS readings at '+branch.gauge,'gauge-pin');
+        buttons+=point(st,'station','See USGS readings at '+station.gauge,'gauge-pin');
       }
       for(const g of groups){
         const {x,y,members}=g;
         const multiple=members.length>1;
         const name=multiple?members.length+' places':members[0].name;
-        if(g!==selected)labelAt([x,y],name,'place-label');
+        if(g!==selected && (detailed||!multiple) && (detailed||!towns.length))labelAt([x,y],name,'place-label');
         if(multiple){
           buttons+=`<button type="button" class="map-dot group${g===selected?' with-selection':''}" data-group="${members.map(r=>r.id).join(',')}" style="left:${x}px;top:${y}px" aria-label="Zoom to ${name}"><i>${members.length}</i></button>`;
         }else{
@@ -100,33 +104,39 @@
         }
       }
       for(const [name,pos] of towns){
-        const [x,y]=px(pos),b=box(x,y,name.length*9+18,27);
-        if(!free(b))continue;
-        boxes.push(b);
-        labels+=`<text class="town" x="${x}" y="${y}">${esc(name.toUpperCase())}</text>`;
+        const [x,y]=px(pos),w=name.length*10+15;
+        if(!on([x,y]))continue;
+        for(const dy of (detailed?[0]:[44,-44,69,-69])){
+          const tx=clamp(x,5+w/2,width-5-w/2),b=box(tx,y+dy,w,27);
+          if(!free(b))continue;
+          boxes.push(b);
+          if(dy)dots+=`<path d="M${x} ${y}L${tx} ${y+dy-Math.sign(dy)*13}" stroke="#687e65"/>`;
+          labels+=`<text class="town" x="${tx}" y="${y+dy+4}">${esc(name.toUpperCase())}</text>`;
+          break;
+        }
       }
       const roadLabels=[],seen=new Set();
       const roadPaths={main:'',local:''};
       for(const {name,p,layer} of streets){
         const main=layer!==18;
-        if(!main && scale<0.029)continue;
+        if(!detailed || (!main && scale<0.029))continue;
         const pts=p.map(px);
         if([0,1].some(k=>pts.every(v=>v[k]<-30)||pts.every(v=>v[k]>(k?height:width)+30)))continue;
         roadPaths[main?'main':'local']+=path(pts);
         if(!name||name==='Private Ln')continue;
-        const text=layer===15?(name==='131'?'US 131':'M-'+name):name;
+        const text=layer===15 && /^\d+$/.test(name)?(name==='131'?'US 131':'M-'+name):name;
         const needed=6.5*text.length+7;
         for(let i=1;i<pts.length;i++){
           const [x0,y0]=pts[i-1],[x1,y1]=pts[i];
           const length=Math.hypot(x1-x0,y1-y0);
-          if(length<needed*.84 && !/North Down River|Graves Crossing|Twin Bridge|Lovells|Webster/.test(name))continue;
+          if(length<needed*.84 && !/North Down River|Graves Crossing|Bridge|Lovells|Webster|South Branch|Evans|4001/.test(name))continue;
           if(length<24)continue;
           const angle=(Math.atan2(y1-y0,x1-x0)/rad+270)%180-90;
           for(const t of [.5,.25,.75,.125,.875]){
             const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;
             if(!on([x,y],16))continue;
             const w=Math.abs(Math.cos(rad*angle))*needed+15,h=Math.abs(Math.sin(rad*angle))*needed+15;
-            const priority=Number(/North Down River|Graves Crossing|Twin Bridge|Lovells|Webster/.test(name))*4+Number(main)*2+1/(1+Math.hypot(x-width/2,y-height/2));
+            const priority=Number(/North Down River|Graves Crossing|Bridge|Lovells|Webster|South Branch|Evans|4001/.test(name))*4+Number(main)*2+1/(1+Math.hypot(x-width/2,y-height/2));
             roadLabels.push({name:text,x,y,w,h,angle,priority});
           }
         }
@@ -156,7 +166,7 @@
       const length=unit*scale/localScale;
       const bar=`<g class="bar" transform="translate(17 ${height-17})"><path d="M0 -5v5h${length}v-5"/><text x="1" y="-9">${unit>=1000?unit/1000+' km':unit+' m'}</text></g>`;
       canvas.innerHTML=`<svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 ${width} ${height}">${roadLines}${water}${arrows}${dots}${labels}${bar}</svg>${buttons}`;
-      zoomLabel.textContent=overview||spatial?'Center place':'Show all '+places.length;
+      zoomLabel.textContent=overview||spatial?'Center place':'Show '+places.length+' pins';
     }
     function paint(){
       if(scheduled)return;
@@ -166,7 +176,7 @@
       cx=clamp(cx,...limits[0]);cy=clamp(cy,...limits[1]);
     }
     function zoom(k,x=width/2,y=height/2){
-      const next=clamp(scale*k,.005,1.4);
+      const next=clamp(scale*k,.0015,1.4);
       cx+=(x-width/2)*(1/scale-1/next);cy+=(y-height/2)*(1/scale-1/next);
       scale=next;clampCenter();spatial=true;paint();
     }
@@ -225,6 +235,10 @@
     };
     resize();
     return {
+      setStation(row){
+        station=row;
+        gauge=row?project([row.lon,row.lat]):null;
+      },
       select(id,value){active=id;side=value;reset(false);},
       reach(value){side=value;draw();},
       layers(s,g){markers=s;showGauge=g;draw();},

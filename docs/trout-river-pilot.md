@@ -1,4 +1,4 @@
-# North Branch and Jordan river map pilot
+# Au Sable and Jordan river maps
 
 ## Source ledger · December 17, 2026
 
@@ -23,3 +23,40 @@ All coordinates are longitude and latitude in WGS 84. The river detail projects 
 ## Regeneration
 
 Run `node scripts/trout-corridors.mjs /private/features.json /private/roads.json`. The first file is the array of four Esri features with all fields, one path each, requested with `outSR=4326`, `geometryPrecision=6` and `maxAllowableOffset=0.000025`. The second is the Michigan StreetMap extract as `[roads, towns]` with roads encoded as `[layer, name, paths]` and towns as `[name, lon, lat]`. Keep original feature attributes private. Review both river maps and the source dates before changing the service worker release. Run `npm test` and both browser suites in the map data notes.
+
+
+## Au Sable expansion · December 18, 2026
+
+The 13 North Branch listings, 20 South Branch listings and 37 main-stem listings account for all 70 Au Sable entries in the source catalog. The map has 67 pins. Only mapped places participate in upstream and downstream navigation. A river name, a nearby gauge and a road crossing cannot establish access.
+
+| Start | What to check |
+| --- | --- |
+| `/map.html?reach=south-branch&site=208` | At Chase Bridge, compare the upstream season with the downstream fly restriction and the possession exception for children. |
+| `/map.html?reach=south-branch&site=223` | Compare the named reaches at Lower High Banks. No precise boundary or colored rule segment is shown there. |
+| `/map.html?reach=south-branch&site=206` | Searchable review record. No pin, gauge, street link or inferred rule. The same holds for 210 and 226. |
+| `/map.html?reach=main-stem&site=262&side=down` | Switch upstream to the Holy Water or downstream toward McMasters Bridge. A shared link encodes the chosen side and optional fishing date. |
+| `/map.html?reach=main-stem&site=269` | Camp 10 is by the head of Mio Pond. Withhold answers for the pond, and also below 4001 Bridge at site 291. |
+| `/map.html?reach=main-stem&site=274` | Distinguish the highway crossing from the Mio power line. The nearby gauge is a separate point. |
+
+### Evidence and limits
+
+- Compare [Fisheries Order 200](https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/Orders/Fish-Orders/FO_200.pdf), especially the seasonal tables and pp. 12–13, with [Order 210](https://www.michigan.gov/dnr/managing-resources/laws/orders/fisheries-orders) and the [2026 guide](https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/LED/digests/2026-Michigan-Fishing-Regulations_web_accessible.pdf), p. 44 and the Crawford and Oscoda lists. The Holy Water covers nine miles. Wakeley to McMasters and the Mio power line to McKinley have different minimum brook trout lengths. Review any amended order and the next guide before extending the March 31, 2027 cutoff.
+- At Lower High Banks the printed guide gives roughly 44.563815, −84.499752. The state stream data changes at 44.564040, −84.490470. The two positions are about 740 m apart. The listing is a third position. Do not use a nearest point to resolve it. Ask for a side at Durant’s Castle, High Banks and Lower High Banks and leave the precise boundary off the map. Also withhold inferred answers at the inland Upper Baldwins, Rayburn’s South and Lower TU pins.
+- [Canoe Harbor campground](https://www.michigan.gov/recsearch/sfcampgroundsa-m/canoeharbor) is more than a kilometer from the historical fishing record. Dogtown and Smith Bridge share a coordinate. Keep the three records separate from the launch and station. Confirm the signed approach and parking independently before adding any pin or directions.
+- [Near Luzerne](https://waterdata.usgs.gov/monitoring-location/USGS-04135700/) is a South Branch reference. On the main stem use the named [Red Oak](https://waterdata.usgs.gov/monitoring-location/USGS-04136000/), [Mio](https://waterdata.usgs.gov/monitoring-location/USGS-04136500/) and [near McKinley](https://waterdata.usgs.gov/monitoring-location/USGS-04136900/) references. The last is by 4001 Bridge. Distances are approximate straight lines from the catalog point. Red Oak includes tributary flows downstream of the Holy Water. No new listing inherits a gauge reading or rating. There is no fallback to Mio if a station is unavailable.
+
+### Rebuilding these two layers
+
+Run `node scripts/trout-ausable.mjs /private/review-directory` from the repository root. The script writes the South Branch and main-stem JSON files separately from the previous two maps. Use only the reviewed extracts below. Regenerate, compare visually and run the tests in [the map data notes](trout-map-data.md). Bump the asset versions and the service worker cache when republishing.
+
+1. Save each Esri feature from the DNR stream service above as `feat-OBJECTID.json` with all fields, longitude first, EPSG 4326, geometry precision 6 and maximum allowable offset 0.000025. The script specifies the path indices, water IDs and classification for each part. Several features have disconnected paths. Check continuity and recheck endpoint cuts if the source changes.
+2. Extract Michigan StreetMap layers 18 and 19 as arrays of `[layer, LABEL, geometry.paths]` in `roads-r18-N.json` and `roads-r19-N.json`. Use EPSG 4326, geometry precision 5, maximum allowable offset 0.00008 and intersect the five envelopes in order below. For highway layer 15 use the combined extent and ROUTE_NAME before the town suffix to distinguish business routes, in `roads-r15-0.json`.
+3. Save `towns.json` as `[name,lon,lat]` rows for Grayling and Mio from layer 6 polygon centroids and McKinley from layer 7. Towns are approximate orientation labels.
+
+~~~text
+-84.62,44.49,-84.43,44.647
+-84.785,44.627,-84.54,44.729
+-84.54,44.62,-84.269,44.71
+-84.269,44.605,-84.08,44.711
+-84.08,44.58,-83.807,44.699
+~~~

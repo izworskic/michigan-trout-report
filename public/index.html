@@ -894,6 +894,8 @@ function renderRow(wb, query){
   // Links
   // Catalog groups and tributary guides never borrow a rating or a share action.
   const reach = wb.id==='north-branch-au-sable-river' ? '/map.html?reach=north-branch&site=247'
+    : wb.id==='south-branch-au-sable-river' ? '/map.html?reach=south-branch&site=208'
+    : wb.id==='au-sable-river' ? '/map.html?reach=main-stem&site=252'
     : wb.id==='jordan-river' ? '/map.html?reach=jordan&site=45' : '';
   const mapHref=reach||'/map.html?water='+encodeURIComponent(wb.id);
   const links = wb.siteIds
@@ -955,7 +957,10 @@ function renderList(){
   const html = sorted.map(wb=>{
     const rOk = _activeR==='ALL' || wb.rc===_activeR;
     const sOk = _activeS==='ALL' || (wb.species||[]).includes(_activeS);
-    const alias=wb.id==='north-branch-au-sable-river'?'Lovells Kelloggs Bridge Twin Bridges Sheep Ranch':wb.id==='jordan-river'?'Pinney Bridge Graves Crossing Websters Bridge':'';
+    const alias=wb.id==='north-branch-au-sable-river'?'Lovells Kelloggs Bridge Twin Bridges Sheep Ranch'
+      :wb.id==='south-branch-au-sable-river'?'Chase Bridge Mason Tract Lower High Banks Canoe Harbor Smith Bridge Dogtown'
+      :wb.id==='au-sable-river'?'Au Sable Main Stem Holy Waters Burtons Landing Wakeley Bridge Stephan Bridge McMasters Bridge Parmalee Mio McKinley 4001 Bridge'
+      :wb.id==='jordan-river'?'Pinney Bridge Graves Crossing Websters Bridge':'';
     const qOk = !_activeQ || [wb.name,wb.county,wb.station,alias].some(v=>fold(v).includes(fold(_activeQ)));
     const nOk = !_nearMeIds || _nearMeIds.has(wb.usgs_id);
     const show = rOk && sOk && qOk && nOk;
