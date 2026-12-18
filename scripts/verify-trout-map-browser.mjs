@@ -274,6 +274,13 @@ try{
     assert.match(await trib.locator('a').getAttribute('href'),/gamble-creek-michigan/);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await shot('home');
+    // Exercise the stored city groups directly, without location permission or routing requests.
+    const filterCity=(city,hours)=>page.evaluate(([c,h])=>{_nearMeCity=c;setNearMe(h);},[city,hours]);
+    for(const [city,hours,count] of [['marquette','1hr',1],['marquette','2hr',1],
+      ['traverse_city','2hr',0],['traverse_city','3hr',1],['traverse_city','OFF',1]]){
+      await filterCity(city,hours);
+      assert.equal(await rows.filter({hasText:'458 cfs'}).count(),count,city+' '+hours);
+    }
     api=false;
     await visit('/map.html?site=183');
     await popup.getByText(/Delta County/).waitFor();

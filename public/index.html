@@ -789,6 +789,8 @@ const CITY_LABELS={detroit:'Detroit',grand_rapids:'Grand Rapids',traverse_city:'
 const CITY_COORDS={detroit:[42.33,-83.05],grand_rapids:[42.96,-85.67],traverse_city:[44.76,-85.62],lansing:[42.73,-84.56],saginaw:[43.42,-83.95],kalamazoo:[42.29,-85.59],marquette:[46.54,-87.40],ann_arbor:[42.28,-83.74]};
 
 function nearestCity(lat,lon){let best=null,bestD=Infinity;for(const [c,[la,lo]] of Object.entries(CITY_COORDS)){const d=Math.sqrt((lat-la)**2+(lon-lo)**2);if(d<bestD){bestD=d;best=c;}}return best;}
+// Both Paint River report keys refer to USGS 04061500. A city may list either key.
+function proximityKey(id){return id==='paint-river-up'?'paint-river':id;}
 function setNearMe(hours){
   if(!_nearMeCity){activateNearMe();return;}
   const b=PROXIMITY[_nearMeCity];if(!b) return;
@@ -797,7 +799,7 @@ function setNearMe(hours){
   if(hours==='1hr') ids=[...b['1hr']];
   else if(hours==='2hr') ids=[...b['1hr'],...b['2hr']];
   else ids=[...b['1hr'],...b['2hr'],...b['3hr']];
-  _nearMeIds=new Set(ids);
+  _nearMeIds=new Set(ids.map(proximityKey));
   document.querySelectorAll('.nm-chip').forEach(c=>{const on=c.dataset.h===hours;c.classList.toggle('nm-active',on);c.setAttribute('aria-pressed',on?'true':'false');});
   renderList();
 }
@@ -962,7 +964,7 @@ function renderList(){
       :wb.id==='au-sable-river'?'Au Sable Main Stem Holy Waters Burtons Landing Wakeley Bridge Stephan Bridge McMasters Bridge Parmalee Mio McKinley 4001 Bridge'
       :wb.id==='jordan-river'?'Pinney Bridge Graves Crossing Websters Bridge':'';
     const qOk = !_activeQ || [wb.name,wb.county,wb.station,alias].some(v=>fold(v).includes(fold(_activeQ)));
-    const nOk = !_nearMeIds || _nearMeIds.has(wb.usgs_id);
+    const nOk = !_nearMeIds || _nearMeIds.has(proximityKey(wb.usgs_id));
     const show = rOk && sOk && qOk && nOk;
     if(!show) return '';
     visible++;
