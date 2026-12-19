@@ -1,0 +1,169 @@
+(function(root){
+  'use strict';
+  const T=root.TroutToday,M=root.TroutReaches;
+  const el=id=>document.getElementById(id);
+  const status=el('tripStatus'),lead=el('tripLead'),compare=el('tripCompare'),more=el('tripMore');
+  const river=el('tripRiver'),gear=el('tripMethod'),refresh=el('tripRefresh');
+  const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+  const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',hour:'numeric',minute:'2-digit'});
+  const time=t=>clock.format(new Date(t));
+  const fullTime=T?.fullTime;
+  const dateTitle=now=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',weekday:'long',month:'short',day:'numeric'}).format(now);
+  const guide='https://www.michigan.gov/dnr/things-to-do/fishing/fishing-regulations';
+  const dnr='<a href="'+guide+'">DNR guide</a>';
+  if(!T||!M||!T.places.length){status.textContent='The comparison could not load. Browse the statewide report below.';return;}
+  const titles=new Map(T.places.map(p=>[p.key,p.title]));
+  for(const [k,name] of [...titles].sort((a,b)=>a[1].localeCompare(b[1])))river.add(new Option(name,k));
+  for(const [k,name] of Object.entries(T.methods))gear.add(new Option(name,k));
+  const params=new URLSearchParams(location.search);
+  if(titles.has(params.get('fish')))river.value=params.get('fish');
+  if(Object.hasOwn(T.methods,params.get('method')))gear.value=params.get('method');
+  document.querySelector('.trip-filters').hidden=false;
+  refresh.hidden=false;
+  let data=null,busy=false,selection=null,stamp='';
+  const mapLink=p=>esc(p.link+(gear.value==='any'?'':'&method='+gear.value));
+  const station=g=>'<a href="https://waterdata.usgs.gov/monitoring-location/USGS-'+g.station+'/">USGS '+g.station+'</a>';
+  function timing(row){
+    const h=row.hatch;
+    return h?'<strong>Possible hatch · '+esc(h.name)+' · '+esc(h.period)+' ET.</strong> ':
+      '<strong>No clear hatch window left today.</strong> ';
+  }
+  function advice(row,other){
+    const {water:w}=row;
+    const relative=other&&w.temp-other.water.temp;
+    const otherStation=other?other.water.gauge.toLowerCase().startsWith('near ')?
+      'on the '+other.title+' near '+other.water.gauge.slice(5).split(' · ')[0]:'at '+other.place:'';
+    const difference=relative>0?' Water here is '+relative+'°F warmer than '+esc(otherStation)+'.':'';
+    return '<p class="trip-why">'+row.reason+(relative>0 && w.temp<52?difference:'')+'</p>'+
+      '<p class="trip-hatch">'+timing(row)+esc(T.tactic(row))+'</p>';
+  }
+  function strip(w){
+    const start=Math.max(0,Math.min(w.low,w.flow,w.median*.70)*.91);
+    const end=Math.max(w.high,w.flow,w.median*1.30)*1.07;
+    const position=n=>((n-start)/(end-start)*100).toFixed(2)+'%';
+    return `<div class="trip-track" aria-hidden="true">
+      <i style="left:${position(w.low)};width:${position(start+w.high-w.low)}"></i>
+      <b style="left:${position(w.median)}"></b><span style="left:${position(w.flow)}"></span>
+    </div>`;
+  }
+  function rules(r){
+    const note=r.rule;
+    const release=['release','pmRelease'].includes(note.kind)?' · Release your catch':
+      note.note.startsWith('Release brook')||(!note.season && ['flies','lures7','lures10','type4','type4one','littleFlies','littleAbove','littleBelow'].includes(note.kind))?
+      ' · Release brook and brown trout':'';
+    return `<p class="trip-rule"><strong>${esc(note.headline)}</strong>${release}
+      ${note.hook?' · Special hook limits apply':''} · ${dnr}</p>`;
+  }
+  function primary(row,other,first){
+    const w=row.water;
+    const pct=!row.pct?'At median':Math.abs(row.pct)+'% '+(row.pct>0?'above':'below')+' median';
+    const same=w.flowAt===w.tempAt;
+    const crossDay=M.day(Date.parse(w.flowAt))!==M.day(Date.parse(w.tempAt));
+    const measuredAt=t=>crossDay?fullTime(t):time(t)+' ET';
+    return `<article class="trip-result">
+      <div class="trip-kicker">${first?'First choice':'Your comparison'} · ${esc(row.place)}</div>
+      <h3 id="tripName" tabindex="-1">${esc(row.title)}</h3>
+      <p class="trip-reach">${esc(row.rule.reach)} · ${esc(row.rule.label)}</p>
+      <div class="trip-water">
+        <div><span>Water temperature</span><strong>${w.temp}°F</strong>${same?'':'<small>'+measuredAt(w.tempAt)+'</small>'}</div>
+        <div><span>Flow · ${pct}</span><strong>${fmt(w.flow)} <small>cfs</small></strong>${same?'':'<small>'+measuredAt(w.flowAt)+'</small>'}</div>
+      </div>
+      ${strip(w)}
+      <div class="trip-scale"><span>Usual ${fmt(w.low)}–${fmt(w.high)} cfs</span><span>Median ${fmt(w.median)} cfs</span></div>
+      <div class="trip-stamp">${station(w)} · ${esc(w.gauge)}${same?' · '+fullTime(w.flowAt):crossDay?'':' · '+fullTime(w.flowAt).split(',')[0]}</div>
+      ${advice(row,other)}
+      ${rules(row)}
+      <div class="trip-action"><a class="trip-go" href="${mapLink(row)}">Map &amp; rules at ${esc(row.place)} →</a></div>
+      <p class="trip-note">At the gauge only. Confirm access, closures and posted limits.</p>
+    </article>`;
+  }
+  function alternative(p,best){
+    const w=p.water;
+    return `<button type="button" class="trip-alt" data-select="${esc(p.id)}">
+      <span><strong>${esc(p.title)}</strong>${esc(p.place)}</span>
+      <span><b>${w.temp}°F · ${fmt(w.flow)} cfs</b>${best?'First choice':p.normal?'Usual flow':w.flow>w.median?'Above usual':'Below usual'}</span>
+    </button>`;
+  }
+  function skipped(p){
+    const w=p.water;
+    const detail=[w?.flow!=null?fmt(w.flow)+' cfs':'',w?.temp!=null?w.temp+'°F':'',w?.median!=null?'Median '+fmt(w.median)+' cfs':''].filter(Boolean).join(' · ');
+    const summary=p.rule?.fishing && !['review','gear','unknown'].includes(p.state)?esc(p.rule.headline)+' · ':'';
+    return `<li data-reason="${p.state}"><a href="${mapLink(p)}">${esc(p.title)} · ${esc(p.place)} →</a>
+      <p>${summary}${esc(p.reason)}</p>${!detail?'':'<small>'+detail+' · '+station(w)+' · '+fullTime(w.flowAt||w.tempAt)+(w.flowAt&&w.tempAt&&w.flowAt!==w.tempAt?' · Temp '+fullTime(w.tempAt):'')+'</small>'}</li>`;
+  }
+  // Do not replace focused controls on a minute tick with unchanged content.
+  const last=new WeakMap();
+  function replace(box,html){
+    if(last.get(box)===html)return;
+    last.set(box,html);box.innerHTML=html;
+  }
+  function render(force=false){
+    const now=Date.now();
+    const version=[Math.floor(now/60000),M.day(now),gear.value,river.value,selection,T.valid(data,now)].join('|');
+    if(!force&&version===stamp)return;
+    stamp=version;
+    el('tripDay').textContent=dateTitle(now)+' · Eastern time';
+    const rows=T.compare(data,{now,water:river.value,method:gear.value});
+    const good=rows.filter(r=>r.eligible),rest=rows.filter(r=>!r.eligible);
+    const chosen=good.find(r=>String(r.id)===selection);
+    if(!chosen)selection=null;
+    const main=chosen||good[0];
+    const alternatives=good.filter(p=>p!==main);
+    const problem=T.coverage(data,now),valid=!problem;
+    const label=good.length+(good.length===1?' pick':' picks')+' from '+rows.length+(rows.length===1?' stretch':' stretches');
+    const current=valid?' · Checked '+time(data.checkedAt)+' ET':'';
+    const ruleWindow=M.day(now)>=M.start&&M.day(now)<=M.end;
+    let statusText=label+current;
+    if(!ruleWindow)statusText='Picks paused. Check the current DNR guide for today’s rules.';
+    else if(!valid)statusText=busy?'Checking the latest USGS readings…':problem;
+    else if(!good.length)statusText='No stretch meets all the checks'+current+'.';
+    if(status.textContent!==statusText)status.textContent=statusText;
+    const html=main?primary(main,alternatives[0],main===good[0]):
+      `<div class="trip-empty"><h3>${river.value==='all'?'Check before you go':esc(titles.get(river.value))}</h3>
+       <p>${!ruleWindow?'The reviewed dates have ended.':!valid?'No current recommendation is available.':
+       'Check the season and missing readings below.'} ${dnr}</p>
+       ${river.value==='all'&&gear.value==='any'?'<a class="trip-go" href="/map.html">Browse the stream map →</a>':'<button class="trip-go" type="button" data-reset>Compare all waters and methods</button>'}</div>`;
+    replace(lead,html);
+    const moreHtml=alternatives.length?'<h3>Compare stretches</h3>'+alternatives.map(p=>alternative(p,p===good[0])).join('')+
+      '<p class="trip-note">Select a stretch for its readings, insect timing and rules.</p>':'';
+    replace(compare,moreHtml);
+    compare.hidden=!moreHtml;
+    const skippedHtml='<ul>'+rest.map(skipped).join('')+'</ul>';
+    replace(el('tripOthers'),skippedHtml);
+    more.hidden=!rest.length;
+    el('tripMoreLabel').textContent='Why '+rest.length+(rest.length===1?' stretch wasn’t picked':' stretches weren’t picked');
+    if(!main && rest.length<=6)more.open=true;
+  }
+  function change(){
+    selection=null;more.open=false;
+    const url=new URL(location.href);
+    for(const [key,value,fallback] of [['fish',river.value,'all'],['method',gear.value,'any']]){
+      if(value===fallback)url.searchParams.delete(key);else url.searchParams.set(key,value);
+    }
+    history.replaceState(null,'',url);
+    render(true);
+  }
+  async function load(){
+    if(busy)return;
+    busy=true;
+    el('today').setAttribute('aria-busy','true');
+    status.textContent='Checking flow, temperature and today’s rules…';
+    refresh.disabled=true;refresh.textContent='Checking…';
+    data=await T.load();
+    busy=false;el('today').removeAttribute('aria-busy');refresh.disabled=false;refresh.textContent='Recheck gauges';
+    render(true);
+  }
+  river.onchange=gear.onchange=change;
+  lead.onclick=e=>{if(e.target.closest('[data-reset]')){river.value='all';gear.value='any';change();river.focus();}};
+  compare.onclick=e=>{
+    const btn=e.target.closest('[data-select]');if(!btn)return;
+    selection=btn.dataset.select;render(true);
+    el('tripName')?.focus({preventScroll:true});
+    if(innerWidth<800)lead.scrollIntoView({block:'start'});
+  };
+  refresh.onclick=load;
+  el('tripDay').textContent=dateTitle(Date.now())+' · Eastern time';
+  root.TroutObservationEvidence.watch(()=>{if(!busy)render();});
+  load();
+})(globalThis);

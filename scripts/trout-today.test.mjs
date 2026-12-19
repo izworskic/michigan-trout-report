@@ -1,0 +1,199 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import '../public/trout-observation-evidence.js';
+import '../public/trout-west-places.js';
+import '../public/trout-west.js';
+import '../public/trout-north.js';
+import '../public/trout-system-places.js';
+import '../public/trout-systems.js';
+import '../public/trout-reaches.js';
+import '../public/trout-today.js';
+import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
+
+const {TroutToday:T,TroutReaches:M}=globalThis;
+const now=Date.parse('2026-12-19T13:00:00Z'),H=3600000;
+const date=t=>new Date(t).toISOString();
+const sample=(t=now,tempF=42,flow=105)=>({flow,tempF,stats:{p25:80,p50:100,p75:130},
+  observationTimes:{flow:date(t-30*60000),temp_c:date(t-25*60000)},
+  observationStates:{flow:'fresh',temp_c:'fresh'}});
+function feed(t=now){
+  return {version:1,checkedAt:date(t),day:M.day(t),windows:hatchWindows(new Date(t)),rivers:[
+    {id:'muskegon',allGauges:[{id:'04121970',conditions:sample(t)}]},
+    {id:'manistee',allGauges:[{id:'04124200',conditions:sample(t,39)}]},
+    {id:'ausable',allGauges:[{id:'04135800',conditions:sample(t,44)},{id:'04136500',conditions:sample(t,45)}]},
+    {id:'pigeon',allGauges:[{id:'04128990',conditions:sample(t,54)}]}
+  ]};
+}
+const croton=(data,t=now,method='any')=>T.assess(data,'muskegon',156,0,method,t);
+const gauges=JSON.parse(readFileSync('public/trout-stations.json'));
+const sites=[...JSON.parse(readFileSync('public/trout-access-points.json')),...globalThis.TroutWestPlaces,...globalThis.TroutSystemPlaces];
+
+test('each comparison opens the reviewed place and correct bank-to-bank rule segment',()=>{
+  assert.equal(T.places.length,40);
+  assert.equal(new Set(T.places.map(p=>p.key)).size,22);
+  assert.equal(new Set(T.places.map(p=>String(p.id))).size,T.places.length);
+  for(const p of T.places){
+    const url=new URL(p.link,'https://example.org');
+    assert.equal(url.searchParams.get('reach'),p.key);
+    assert.equal(url.searchParams.get('site'),String(p.id));
+    const side=url.searchParams.get('side');
+    assert.equal(p.side,side?M.boundary(p.key,p.id)[side]:M.select(p.key,p.id)[2]);
+    for(const id of [p.id,...p.near]){
+      const site=sites.find(s=>s.id===id);
+      assert.equal(site.locationStatus,'catalog');
+      assert.equal(site.waterId,M.branches[p.key].water);
+      assert.ok(!site.closure);
+      if(!p.station)continue;
+      const ref=M.reference(p.key,id),g=gauges.find(g=>g.id===p.station);
+      assert.equal(p.station,ref.station);
+      assert.ok(g.rivers.includes(ref.river||M.branches[p.key].river));
+      assert.equal(M.select(p.key,id)[2],p.side);
+      const gap=Math.hypot((site.lat-g.lat)*69.1,(site.lon-g.lon)*69.1*Math.cos((site.lat+g.lat)*Math.PI/360));
+      assert.ok(gap<=5,id+' too far from station');
+      assert.ok(!['junction','rule'].includes(site.source));
+    }
+  }
+});
+test('winter uses the local station, historical range, remaining hatch clock and presentation',()=>{
+  const x=croton(feed());
+  assert.ok(x.eligible&&x.normal);assert.equal(x.pct,5);assert.equal(x.hatch.id,'midge');
+  assert.match(x.hatch.period,/11 am–3 pm/);
+  assert.match(T.tactic(x),/Zebra Midge/);
+  const later=now+4*H;
+  assert.ok(croton(feed(later),later).hatch.active);
+  const evening=now+8*H;
+  assert.equal(croton(feed(evening),evening).hatch,null);
+  assert.doesNotMatch(T.tactic(croton(feed(evening),evening)),/Zebra/);
+  assert.match(T.tactic(croton(feed(),now,'lure')),/spinner/);
+  assert.doesNotMatch(T.tactic(croton(feed(),now,'bait')),/Midge/);
+});
+test('changing temperature, flow range or hatch timing can change the order of real alternatives',()=>{
+  const data=feed(),m=data.rivers[1].allGauges[0].conditions;
+  data.rivers=data.rivers.slice(0,2);
+  const first=()=>T.compare(data,{now,method:'bait'}).find(p=>p.eligible)?.id;
+  assert.equal(first(),156);
+  m.tempF=51;assert.equal(first(),176);
+  m.flow=160;assert.equal(first(),156);
+  m.tempF=42;m.flow=100;assert.equal(first(),176);
+  m.stats.p25=105;m.stats.p50=110;assert.equal(first(),156);
+  const april=Date.parse('2026-04-22T17:00Z'),spring=feed(april);
+  spring.rivers[1].allGauges[0].conditions.tempF=53;
+  const afternoon=T.compare(spring,{now:april,water:'manistee'})[0];
+  assert.equal(afternoon.hatch.id,'hendrickson');
+  const earlier=Date.parse('2026-04-03T17:00Z');
+  assert.ok(!hatchWindows(new Date(earlier)).some(h=>h.id==='hendrickson'));
+  const same=feed();
+  const a=same.rivers[0].allGauges[0].conditions,b=same.rivers[1].allGauges[0].conditions;
+  a.tempF=55;b.tempF=56;b.flow=100;
+  const pick=()=>T.compare(same,{now,method:'bait'})[0].id;
+  assert.equal(pick(),156);
+  same.windows=[];
+  assert.equal(pick(),176);
+});
+test('a missing, stale or disjoint observation cannot be repaired by a neighboring value',()=>{
+  for(const [change,state] of [
+    [c=>{c.tempF=null;},'missing'],[c=>{c.flow=null;},'missing'],
+    [c=>{c.observationTimes.flow=date(now-6*H-1);},'missing'],
+    [c=>{c.observationTimes.temp_c=date(now+100);},'missing'],
+    [c=>{c.observationTimes.temp_c=date(now-3*H);},'gap'],
+    [c=>{c.observationStates.flow='seasonal';},'missing'],
+    [c=>{c.stats.p25=0;c.stats.p50=0;},'baseline'],
+    [c=>{c.stats.p75=50;},'baseline'],[c=>{c.stats=null;},'baseline'],
+    [c=>{c.flow=0;},'flow'],[c=>{c.flow=49;},'flow'],[c=>{c.flow=151;},'flow'],
+    [c=>{c.tempF=37;},'cold'],[c=>{c.tempF=65;},'warm'],[c=>{c.tempF=68;c.flow=null;},'hot'],
+    [c=>{c.do_mgl=3;c.observationTimes.do_mgl=date(now);c.observationStates.do_mgl='fresh';},'oxygen']
+  ]){
+    const d=feed();change(d.rivers[0].allGauges[0].conditions);
+    const r=croton(d);assert.equal(r.state,state);assert.equal(T.tactic(r),'');assert.ok(!r.eligible);
+  }
+  const d=feed();d.rivers[0].allGauges.push(d.rivers[0].allGauges[0]);
+  assert.equal(croton(d).state,'unavailable');
+  const wrong=feed();wrong.rivers[0].id='muskegon-bridgeton';
+  assert.equal(croton(wrong).state,'unavailable');
+});
+test('season, tackle, disputes, impoundments, withheld markers and distance precede any score',()=>{
+  const check=(key,id,side,method='any')=>T.assess(feed(),key,id,side,method,now);
+  assert.equal(check('pigeon',96,2).state,'closed');
+  assert.equal(check('pigeon',94,3).state,'unknown');
+  assert.equal(check('pigeon',90,3,'bait').state,'gear');
+  assert.equal(check('main-stem',272,7,'bait').state,'gear');
+  assert.ok(check('main-stem',272,7,'lure').eligible);
+  assert.equal(check('north-branch',247,1,'lure').state,'gear');
+  assert.ok(check('north-branch',247,1,'fly').eligible);
+  assert.equal(check('main-stem',254,2).state,'remote');
+  assert.equal(check('south-branch',229,2).state,'review');
+  assert.equal(check('boardman',146,1).state,'review');
+  assert.equal(check('manistee','bas-657',6).state,'unknown');
+  assert.equal(check('manistee','fs-49179',7).state,'access');
+  assert.equal(check('black-main',67,1).state,'unmeasured');
+  assert.equal(check('little-manistee','rule-weir',3).state,'closed');
+  assert.equal(check('muskegon',165,0).state,'unavailable');
+  assert.equal(check('muskegon',166,0).state,'remote');
+  const jan=Date.parse('2027-01-03T12:01Z');
+  assert.equal(T.assess(feed(jan),'little-manistee','bas-652',2,'any',jan).state,'closed');
+});
+test('Detroit date, guide cutoff, old snapshot, season and gear exceptions update independently',()=>{
+  const midnight=Date.parse('2026-12-20T05:00Z');
+  assert.equal(croton(feed(midnight-30000),midnight).state,'unavailable');
+  assert.equal(croton(feed(),now+H+1).state,'unavailable');
+  const end=Date.parse('2027-04-01T04:00Z');
+  assert.ok(!T.compare(feed(end),{now:end}).some(r=>r.eligible));
+  assert.ok(croton(feed(end-60000),end-60000).eligible);
+  const aug=Date.parse('2026-08-12T15:00Z');
+  assert.ok(croton(feed(aug),aug).rule.hook);
+  assert.ok(T.assess(feed(aug),'pigeon',96,2,'fly',aug).eligible);
+  assert.ok(!T.compare(null,{now:aug}).some(x=>x.eligible));
+});
+test('live endpoint uses two bounded public requests, no caller-supplied IDs, and caches shared results',async t=>{
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async url=>{
+    requests.push(url);
+    const normal=url.includes('observationNormals');
+    const properties={monitoring_location_id:'USGS-04121970'};
+    const dt=new Date();
+    const data=normal?{...properties,data:[{parameter_code:'00060',unit_of_measure:'ft^3/s',parent_statistic_id:'00003',
+      values:[{time_of_year:M.day(+dt).slice(5),time_of_year_type:'day_of_year',approval_status:'approved',sample_count:30,computation:'percentile',
+        percentiles:[10,25,50,75,90],values:[70,80,100,120,130]}]}]}:null;
+    const values=normal?[data]:[['00060','ft^3/s','105'],['00010','degC','10']].map(([parameter_code,unit_of_measure,value])=>({
+      ...properties,parameter_code,unit_of_measure,value,time:new Date(+dt-3600000).toISOString()}));
+    return {ok:true,json:async()=>({type:'FeatureCollection',next:null,links:[],numberReturned:values.length,
+      features:values.map(properties=>({type:'Feature',properties}))})};
+  });
+  const call=async()=>{
+    const res={setHeader(k,v){this[k]=v;},status(x){this.code=x;return this;},json(x){this.payload=x;}};
+    await handler({method:'GET',query:{station:'99999999'}},res);return res;
+  };
+  const [a,b]=await Promise.all([call(),call()]);await call();
+  assert.equal(a.code,200);assert.equal(b.code,200);assert.equal(requests.length,2);
+  assert.ok(requests.every(s=>s.startsWith('https://api.waterdata.usgs.gov/')&&!s.includes('99999999')));
+  assert.match(a['Cache-Control'],/s-maxage=/);
+  for(const p of T.places.filter(p=>p.station))assert.ok(requests.every(url=>url.includes(p.station)));
+  const d=a.payload;
+  assert.equal(croton(d,Date.now()).water.temp,50);
+  assert.equal(d.rivers.find(r=>r.id==='boardman').allGauges[0].conditions.tempF,null);
+  t.mock.method(globalThis,'fetch',async()=>{throw Error('Outage');});
+  const failure=await snapshot();
+  assert.ok(!T.compare(failure).some(p=>p.eligible));
+  assert.match(T.coverage(failure),/paused/);
+  assert.match(T.coverage({...failure,rivers:[]}),/No recent/);
+});
+
+test('a missing historical service pauses picks without treating a poor rating as an outage',()=>{
+  const d=feed();
+  for(const g of d.rivers.flatMap(r=>r.allGauges))g.conditions.tempF=70;
+  assert.equal(T.coverage(d,now),'');
+  assert.ok(!T.compare(d,{now}).some(r=>r.eligible));
+  for(const g of d.rivers.flatMap(r=>r.allGauges))g.conditions.stats=null;
+  assert.match(T.coverage(d,now),/Historical/);
+  for(const g of d.rivers.flatMap(r=>r.allGauges))g.conditions.tempF=null;
+  assert.match(T.coverage(d,now),/temperatures/);
+});
+
+test('an after-dark Hex window stays on the Au Sable and uses Michigan dates',()=>{
+  const evening=Date.parse('2026-06-28T02:30Z'),d=feed(evening);
+  for(const g of d.rivers.flatMap(r=>r.allGauges))g.conditions.tempF=63;
+  assert.equal(M.day(evening),'2026-06-27');
+  assert.equal(T.assess(d,'main-stem',274,6,'fly',evening).hatch.id,'hex');
+  assert.equal(croton(d,evening).hatch,null);
+});

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {chromium} from 'playwright';
+import {verifyToday} from './verify-trout-today-browser.mjs';
 const origin='http://trout.test';
 const start=Date.parse('2026-11-29T17:00:00Z'),H=3600000;
 const at=ms=>new Date(start+ms).toISOString();
@@ -12,7 +13,7 @@ const c={flow:432,flowPct:100,flowLabel:'Normal',tempC:12,tempF:54,tempLabel:'Pr
 const river={id:'manistee',name:'Manistee River',region:'Northwest Lower Michigan',notes:'Fixture',conditions:c,trend:{overall:'improving'}};
 const detail={success:true,name:river.name,region:river.region,notes:river.notes,primaryConditions:c,gauges:[{id:'qa',name:'QA gauge',conditions:c}],history:{totalDays:50,hasEnough:true,similarDays:[],message:'Historical records'},reports:{sources:[]}};
 const rec={success:true,conditions:{...c,adviceSupported:true},recommendation:'QA current fishing advice',staticRec:{topFlies:[]}};
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'});
 try{
  for(const width of [390,1280]){
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
@@ -67,4 +68,5 @@ try{
   console.log('PASS Trout Report '+width+'px home, modal, detail, independent expiry, advice withdrawal and no polling');
   await context.close();
  }
+ await verifyToday(browser);
 }finally{await browser.close();}

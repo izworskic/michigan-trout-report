@@ -163,26 +163,6 @@ a { color:#2c5f2d; text-decoration:none; }
 .hdr-nav a { color:#7ab87a; font-size:12px; }
 .hdr-nav a:hover { color:#fff; }
 
-/* Hero: best rivers now */
-.hero { background:#1a3a1a; padding:20px 16px 24px; border-bottom:3px solid #2c5f2d; }
-.hero-label { font-size:10px; text-transform:uppercase; letter-spacing:2px; color:#5a9a5a; margin-bottom:8px; }
-.hero-heading { font-size:20px; color:#f0ede6; font-weight:normal; margin-bottom:4px; }
-.hero-sub { font-size:13px; color:#7ab87a; margin-bottom:16px; font-style:italic; }
-.hero-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:10px; }
-.hero-card {
-  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1);
-  border-radius:5px; padding:12px 14px; cursor:pointer; transition:background .12s;
-}
-.hero-card:hover { background:rgba(255,255,255,.12); }
-.hero-rank { font-size:10px; text-transform:uppercase; letter-spacing:1.2px; color:#5a9a5a; margin-bottom:3px; }
-.hero-name { font-size:16px; color:#f0ede6; margin-bottom:2px; }
-.hero-region { font-size:11px; color:#6a9a6a; font-style:italic; margin-bottom:8px; }
-.hero-badge { display:inline-flex; align-items:center; gap:5px; font-size:14px; font-weight:bold; margin-bottom:6px; }
-.hero-stats { font-size:11px; color:#7ab87a; display:flex; gap:12px; border-top:1px solid rgba(255,255,255,.08); padding-top:7px; margin-top:4px; }
-.hero-stat span { color:rgba(255,255,255,.35); display:block; font-size:10px; text-transform:uppercase; letter-spacing:.4px; }
-.hero-empty { color:#5a9a5a; font-style:italic; font-size:13px; padding:12px 0; }
-
-/* Intro + persona quick starts */
 .intro { background:#fff; padding:12px 16px 2px; font-size:13px; color:#555; line-height:1.65; border-bottom:0; }
 .intro p { max-width:760px; margin:0; }
 .persona-bar { background:#fff; padding:10px 16px 12px; display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; border-bottom:1px solid #ddd8cc; }
@@ -390,7 +370,7 @@ footer a { color:#4a7c4a; }
 .fly-tag:hover { background:#c8e6c9; text-decoration:none; }
 
 @media (max-width:480px) {
-  .hero-grid { grid-template-columns:1fr; }
+
   .modal-stats { grid-template-columns:1fr 1fr; }
   .hdr-nav { gap:10px; }
 }
@@ -436,37 +416,60 @@ footer a { color:#4a7c4a; }
   .chip { font-size:10px; padding:4px 8px; }
 }
 </style>
+<link rel="stylesheet" href="/trout-today.css?v=20261219-5">
 </head>
 <body>
 
 <header class="hdr">
-  <h1 class="hdr-title" style="margin:0;font-size:17px;font-weight:normal;letter-spacing:.5px">Chris Izworski's Michigan Trout Report</h1>
-  <nav class="hdr-nav">
-    <a href="/top-rivers.html">Top 10</a>
-    <a href="/salmon-run/">Salmon Run</a>
+  <h1 class="hdr-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l5 4Q15 3 23 12Q15 21 7 14l-5 4 1-6zM10 8l3-4 3 3m-6 9 2 3 3-2"/><circle cx="18" cy="11" r=".85"/><path d="M15 8q-2 4 0 8M7 10l1 4"/></svg>Michigan Trout Report</h1>
+  <nav class="hdr-nav" aria-label="Trout tools">
+    <a href="/map.html">Stream map</a>
+    <a href="#riverSearch">Search</a>
+    <a href="/top-rivers.html">Top 10 gauges</a>
+    <a href="/salmon-run/">Salmon run</a>
   </nav>
 </header>
 
-<!-- Planning Bar -->
-<section class="hero" style="padding:16px 16px 14px">
-  <div class="hero-heading" style="font-size:17px;margin-bottom:6px">Where to Fish Today</div>
-  <div class="hero-sub" id="heroSub" style="font-size:13px;margin-bottom:12px">Loading conditions...</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <a href="/map.html" style="font-size:13px;color:#fff;background:#2c5f2d;padding:10px 16px;border-radius:5px;text-decoration:none;font-weight:bold;min-height:44px;display:inline-flex;align-items:center">🗺 Stream Map &amp; Trout Trails</a>
-    <a href="/top-rivers.html" id="topRiversLink" style="font-size:12px;color:#a8c8a8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:10px 14px;border-radius:5px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">🏆 Top 10 Rivers Right Now</a>
+<section id="today" aria-labelledby="todayHeading">
+  <div class="trip-inner">
+    <div class="trip-head">
+      <div>
+        <span class="trip-day" id="tripDay">Michigan · Eastern time</span>
+        <h2 id="todayHeading">Where to fish today</h2>
+      </div>
+      <div class="trip-filters" hidden>
+        <label>River<select id="tripRiver"><option value="all">All 22 waters</option></select></label>
+        <label>Method<select id="tripMethod"></select></label>
+      </div>
+    </div>
+    <p class="trip-status" role="status" id="tripStatus">Use current readings and check today’s regulations before you go.</p>
+    <div class="trip-layout">
+      <div id="tripLead"></div>
+      <section id="tripCompare" aria-label="Other stretches" hidden></section>
+    </div>
+    <details id="tripMore" hidden><summary id="tripMoreLabel"></summary><div id="tripOthers"></div></details>
+    <div class="trip-tools">
+      <details id="tripAbout">
+        <summary>How we choose</summary>
+        <p>We compare selected stretches on the detailed river maps. A place needs today’s reviewed fishing season and compatible tackle, a nearby USGS gauge on the same water, a historical range and two recent readings. Check the access notes on each map. Private property, temporary restrictions and parking can vary.</p>
+        <p>Flow is measured in cubic feet per second (cfs). We compare the latest reading with historical daily averages at that gauge for this calendar date. The teal band marks the middle half of past flows. The vertical line marks the median and the orange diamond shows the latest reading.</p>
+        <p>We favor water near its usual flow and temperatures around 52–60°F. We leave out flows below half or above 1½ times the median, water below 38°F or at least 65°F, and low oxygen when measured. These are conservative planning choices. A ranking cannot tell you whether it’s safe to wade or whether fish will bite.</p>
+        <p>Each reading must be at most six hours old and the two must be within two hours of each other. Recheck after an hour or at midnight Eastern. Insect timing comes from our Michigan calendar and the measured temperature. A window underway or still ahead today can break a close tie. The times are broad estimates, not observations. Check the water for insects and rises.</p>
+        <p>Rules reviewed through March 31, 2027. Check posted closures, current orders, tackle and harvest limits before fishing. <a href="https://www.michigan.gov/dnr/managing-resources/laws/orders/fisheries-orders">DNR orders</a> · <a href="https://www.michigan.gov/dnr/things-to-do/fishing/maps">DNR fishing maps</a> · <a href="/michigan-mayfly-hatches.html">Hatch guide</a></p>
+      </details>
+      <button type="button" id="tripRefresh" hidden>Recheck gauges</button>
+    </div>
+    <noscript>Enable JavaScript to compare stretches or <a href="/map.html">browse the map</a>.</noscript>
   </div>
 </section>
-
-<!-- AI brief -->
-<!-- Auto Ads are enabled via the script tag in <head>. Google places ads automatically. -->
-<!-- and replace AD_SLOT_HERE below. Responsive format adapts to any screen size. -->
-<div class="intro">
-  <p>Check flow and water temperature at a named USGS gauge, or explore 310 Michigan DNR Trout Trails listings by county and species. Readings describe conditions at the station. Confirm parking and regulations for your stretch before heading out.</p>
+<div class="intro" id="stationSummary">
+  <p><strong>Statewide gauge report</strong> · <span id="heroSub">Loading the daily report…</span>
+  Ratings below describe individual stations. Check the <a href="/map.html">stream map and 310 Trout Trails listings</a> for your stretch.</p>
 </div>
 
 <div class="persona-bar" role="group" aria-label="Quick starts by how you fish">
   <span class="ctrl-lbl">Fish your way:</span>
-  <button class="chip persona-chip" data-p="best" aria-pressed="false" onclick="setPersona('best')">Best right now</button>
+  <button class="chip persona-chip" data-p="best" aria-pressed="false" onclick="setPersona('best')">Today’s picks</button>
   <button class="chip persona-chip" data-p="brook" aria-pressed="false" onclick="setPersona('brook')">Brook trout water</button>
   <button class="chip persona-chip" data-p="steelhead" aria-pressed="false" onclick="setPersona('steelhead')">Steelhead rivers</button>
   <button class="chip persona-chip" data-p="weekend" aria-pressed="false" onclick="setPersona('weekend')">This weekend</button>
@@ -474,7 +477,7 @@ footer a { color:#4a7c4a; }
 </div>
 
 <div class="brief" id="brief">
-  <div class="brief-label">Today's Report</div>
+  <div class="brief-label">Morning report · statewide</div>
   <div id="briefText"></div>
 </div>
 
@@ -682,6 +685,13 @@ footer a { color:#4a7c4a; }
 </div>
 
 <script src="/trout-observation-evidence.js?v=20261129-1"></script>
+<script defer src="/trout-west-places.js?v=20261219-3"></script>
+<script defer src="/trout-west.js?v=20261219-3"></script>
+<script defer src="/trout-north.js?v=20261219-3"></script>
+<script defer src="/trout-systems.js?v=20261219-3"></script>
+<script defer src="/trout-reaches.js?v=20261219-3"></script>
+<script defer src="/trout-today.js?v=20261219-5"></script>
+<script defer src="/trout-today-home.js?v=20261219-5"></script>
 <script>
 
 // ── Embedded USGS metadata ────────────────────────────────────────────────────
@@ -1056,7 +1066,7 @@ function scrollToList(){const c=document.querySelector('.controls');if(c)c.scrol
 function setPersona(p){
   document.querySelectorAll('.persona-chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.p===p?'true':'false'));
   if(p!=='near') clearSearch();
-  if(p==='best'){ setR('ALL'); setS('ALL'); scrollToList(); }
+  if(p==='best'){ document.getElementById('today').scrollIntoView({behavior:'smooth'}); }
   else if(p==='brook'){ setS('brook'); scrollToList(); }
   else if(p==='steelhead'){ setS('steelhead'); scrollToList(); }
   else if(p==='weekend'){
@@ -1214,14 +1224,6 @@ async function loadWeekend(){
   } catch(e){ /* non-fatal */ }
 }
 
-// ── Season banner ─────────────────────────────────────────────────────────────
-function setBanner(){
-  const m=new Date().getMonth()+1;
-  const msgs={3:'Check the opening date and rules for your stretch in the Michigan DNR guide.',4:'Check the opening date and rules for your stretch in the Michigan DNR guide.',5:'🪰 Peak spring: Caddis and Hendrickson hatches.',6:'🌙 Hex season: AuSable Hex hatch starts late June.',7:'☀️ Summer: Fish early morning and evening.',8:'🌿 Late summer: UP streams best now.',9:'🍂 Fall: Brown trout pre-spawn. Fall BWO hatches.',10:'🍂 October: Brown trout spawning. Steelhead entering.',11:'🌧️ Late fall: Steelhead in West Michigan rivers.'};
-  const msg=msgs[m];
-  if(msg){const b=document.createElement('div');b.style.cssText='background:#fffde7;border-bottom:1px solid #e6c84a;padding:8px 16px;font-size:12px;color:#5a4a00;text-align:center';b.textContent=msg;document.querySelector('.hero').after(b);}
-}
-
 // Independent sources. Never interpret a legacy catalog usgs_id as a local observation.
 async function readHomeJSON(url){
   const ctrl=new AbortController();
@@ -1295,7 +1297,6 @@ function load(){
   }).finally(display);
 }
 
-setBanner();
 load();
 
 // ── PWA Service Worker ──────────────────────────────────────────────────────
