@@ -17,24 +17,21 @@ import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
 import {parseFlowHistory,parseTemperatureHistory,parseLiveObservations,flowTrace,temperatureTrace} from '../lib/usgs.js';
 import {temperatureEvidence,fahrenheit} from '../lib/trout-temperature.js';
 import {hourlyGrid,attachWeather} from '../lib/trout-weather.js';
-import {monitors,parseMonitor} from '../lib/trout-monitors.js';
+import {monitors,parseMonitor,instrument} from '../lib/trout-monitors.js';
 import '../public/trout-monitors.js';
 
 const {TroutToday:T,TroutReaches:M}=globalThis;
 const now=Date.parse('2026-12-19T13:00:00Z'),H=3600000;
 const date=t=>new Date(t).toISOString();
 
-function monitorCSV(site,end=now){
-  const meta={SiteCode:site.code,SiteName:site.name,SiteType:'Stream',Latitude:site.lat,Longitude:site.lon,
-    Organization:'Trout Unlimited',VariableCode:site.sensor,VariableName:'Temperature',SampleMedium:'Liquid aqueous',
-    VariableUnitsName:'Degree Fahrenheit',VariableUnitsAbbreviation:'degF'};
-  const time=t=>date(t).slice(0,19).replace('T',' ');
-  return [...Object.entries(meta).map(([k,v])=>'# '+k+': '+v),'# VariableCode: '+site.sensor,
-    'DateTimeUTC,UTCOffset,DateTimeLocalized,'+site.sensor,
-    ...Array.from({length:9},(_,i)=>{
-      const t=end-(8-i)*900000;
-      return [time(t),-5,time(t-5*H),38+i/10].join(',');
-    })].join('\r\n');
+function metadata(site){
+  return {samplingfeaturecode:site.code,samplingfeaturename:site.name,resultid:site.result,
+    resultuuid:'11111111-2222-3333-4444-555555555555',variablecode:site.sensor,variablenamecv:'Temperature',
+    sampledmediumcv:'Liquid aqueous',unitsname:'Degree Fahrenheit',unitsabbreviation:'degF'};
+}
+function observations(end=now,offset=-5){
+  return Array.from({length:9},(_,i)=>({valuedatetime:end+offset*H-(8-i)*900000,
+    valuedatetimeutcoffset:offset,datavalue:38+i/10}));
 }
 test('independent temperature monitors match the mapped river and published instrument',()=>{
   const {groups}=globalThis.TroutMonitors;
@@ -47,20 +44,23 @@ test('independent temperature monitors match the mapped river and published inst
     if(site.code==='Whirlpool')assert.equal(place,undefined);
     const {lines}=JSON.parse(readFileSync('public/'+M.branches[site.river].file));
     assert.ok(lines.flat().some(([x,y])=>Math.hypot((x-site.lon)*79000,(y-site.lat)*111000)<50));
-    assert.deepEqual(parseMonitor(monitorCSV(site),site,now),{code:site.code,at:date(now),tempF:38.8,change2h:0.8});
+    assert.deepEqual(parseMonitor(observations(),site,now),{code:site.code,at:date(now),tempF:38.8,change2h:0.8});
   }
 });
-test('single-site CSV checks identity, clock, medium, units, last point and uninterrupted trend',()=>{
-  const site=monitors[0],csv=monitorCSV(site),parse=x=>parseMonitor(x,site,now);
-  for(const [before,after] of [[site.code,'PMTU60-1'],['43.85753','43.5'],['Pere Marquette M37-1','Pond'],
-    ['Liquid aqueous','Air'],['degF','degC'],['Temperature','Water depth'],['Trout Unlimited','Unknown'],
-    ['DateTimeLocalized','DateTimeLocalized,Other'],['-5,','-4,'],['38.8','-9999'],['38.8',''],['38.8','103']])
-    assert.equal(parse(csv.replace(before,after)),null,before);
-  assert.equal(parse(monitorCSV(site,now-2*H-1000)),null);
-  assert.equal(parse(monitorCSV(site,now+1000)),null);
-  assert.equal(parse(csv+'\n'+csv.split('\n').at(-1)),null);
-  assert.equal(parse(csv.replace('38.3','-9999')).change2h,null);
-  const gap=parse(csv.split('\r\n').filter(l=>!l.endsWith('38.4')).join('\n'));
+test('time series checks identity, medium, units, UTC, last point and uninterrupted trend',()=>{
+  const site=monitors[0],sensor=metadata(site),parse=x=>parseMonitor(x,site,now);
+  assert.equal(instrument([sensor],site),sensor);
+  assert.equal(instrument([sensor,sensor],site),null);
+  for(const key of Object.keys(sensor))assert.equal(instrument([{...sensor,[key]:'wrong'}],site),null,key);
+  assert.equal(parse(observations(now-2*H-1000)),null);
+  assert.equal(parse(observations(now+1000)),null);
+  assert.equal(parse(observations(now,-4)).at,date(now));
+  assert.equal(parse(observations(now,0)),null);
+  const rows=observations();
+  assert.equal(parse([...rows,rows.at(-1)]),null);
+  for(const value of [-9999,undefined,103,null,'38.8'])assert.equal(parse([...rows.slice(0,-1),{...rows.at(-1),datavalue:value}]),null);
+  assert.equal(parse(rows.map((r,i)=>i===3?{...r,datavalue:-9999}:r)).change2h,null);
+  const gap=parse(rows.filter((_,i)=>i!==3));
   assert.equal(gap.tempF,38.8);assert.equal(gap.change2h,null);
   const {recent}=globalThis.TroutMonitors;
   const data={river:site.river,checkedAt:date(now),readings:[gap]};
@@ -72,11 +72,15 @@ test('single-site CSV checks identity, clock, medium, units, last point and unin
 });
 test('monitor requests are allowlisted, isolated from the USGS snapshot and coalesced by river',async t=>{
   const urls=[],end=Math.floor(Date.now()/900000)*900000;
-  t.mock.method(globalThis,'fetch',async url=>{
-    urls.push(url);
-    const id=new URL(url).searchParams.get('result_ids');
-    if(id==='3209')throw Error('timeout');
-    return new Response(monitorCSV(monitors.find(s=>s.result===Number(id)),end),{headers:{'Content-Type':'text/csv'}});
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    const q=JSON.parse(options.body.get('request_data'));
+    urls.push([url,q]);
+    if(q.method==='get_sampling_feature_metadata'){
+      const site=monitors.find(s=>s.code===q.sampling_feature_code);
+      if(site.result===3209)throw Error('timeout');
+      return Response.json(JSON.stringify([metadata(site)]));
+    }
+    return Response.json(JSON.stringify(observations(end)));
   });
   const call=async river=>{
     const res={setHeader(k,v){this[k]=v;},status(x){this.code=x;return this;},json(x){this.payload=x;}};
@@ -85,8 +89,9 @@ test('monitor requests are allowlisted, isolated from the USGS snapshot and coal
   assert.equal((await call('constructor')).code,400);
   const [a,b]=await Promise.all([call('pere-marquette'),call('pere-marquette')]);
   assert.equal(a.code,200);assert.equal(b.code,200);
-  assert.equal(urls.length,3);
-  assert.ok(urls.every(url=>url.startsWith('https://monitormywatershed.org/api/csv-values/?result_ids=')&&!url.includes('777777')));
+  assert.equal(urls.length,5);
+  assert.ok(urls.every(([url,q])=>url==='https://monitormywatershed.org/dataloader/ajax/'&&!JSON.stringify(q).includes('777777')));
+  assert.deepEqual(urls.filter(([,q])=>q.method==='get_result_timeseries').map(([,q])=>q.resultid),[3201,4939]);
   assert.deepEqual(a.payload.readings.map(r=>r.code),['PMTU37-1','Maple Leaf']);
   assert.deepEqual(a.payload.unavailable,[{code:'PMTU60-1',reason:'network'}]);
   assert.ok(!a.payload.rivers&&!a.payload.windows);
