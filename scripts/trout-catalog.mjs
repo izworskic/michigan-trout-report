@@ -6,7 +6,7 @@ import {RIVERS} from '../lib/rivers.js';
 
 const species = {brooktrout:'brook', browntrout:'brown', rainbowtrout:'rainbow',
   steelhead:'steelhead', laketrout:'lake_trout', splake:'splake', arcticgrayling:'grayling'};
-const holds = new Set([175, 206, 210, 226]); // Tippy Dam recreation area, Canoe Harbor, Dogtown and Smith Bridge need independent field checks.
+const holds = new Set([146, 175, 206, 210, 226]); // Bitner Road, Tippy Dam recreation area, Canoe Harbor, Dogtown and Smith Bridge need independent field checks.
 const upper = new Set('Alger Baraga Chippewa Delta Dickinson Gogebic Houghton Iron Keweenaw Luce Mackinac Marquette Menominee Ontonagon Schoolcraft'.split(' '));
 const unique = (rows, key) => {
   const map = new Map(rows.map(row => [row[key],row]));

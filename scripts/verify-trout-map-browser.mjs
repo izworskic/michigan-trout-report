@@ -42,6 +42,10 @@ try{
         calls++;
         return api?route.fulfill({json:{success:true,rivers:reports}}):route.fulfill({status:503,json:{}});
       }
+      if(p==='/api/river/boardman'){
+        return route.fulfill({json:{success:true,id:'boardman',primaryConditions:c(949),gauges:[
+          {id:'04127200',conditions:c(949)},{id:'04126970',conditions:c(111)}]}});
+      }
       if(p.startsWith('/api/') || (!catalog && ['/water-bodies.json','/trout-access-points.json'].includes(p)))return route.fulfill({status:503,json:{}});
       const file=resolve('public',p==='/'?'index.html':'.'+p);
       if(!file.startsWith(resolve('public')+'/')||!existsSync(file))return route.fulfill({status:404,body:''});
@@ -125,7 +129,7 @@ try{
       const ids=await page.locator('#canvas .map-dot:not(.gauge-pin)').evaluateAll(nodes=>nodes.flatMap(el=>(el.dataset.group||el.dataset.pin).split(',')));
       assert.equal(ids.length,count);
       assert.equal(new Set(ids).size,count);
-      assert.equal(ids.some(id=>['175','206','210','226'].includes(id)),false);
+      assert.equal(ids.some(id=>['146','175','206','210','226'].includes(id)),false);
       await shot(count+'-places');
       await page.locator('#frame').click();
     };
@@ -211,6 +215,51 @@ try{
     await visit('/map.html?water=au-sable-river');
     await page.waitForFunction(()=>document.querySelectorAll('.row').length===37);
     assert.match(await page.locator('#pilotLink').getAttribute('href'),/reach=main-stem/);
+    await visit('/map.html?reach=rifle&site=205');
+    await page.locator('#canvas svg').waitFor();
+    await overview(9);
+    await shot('sage-lake');
+    await page.locator('[data-side="0"]').click();
+    assert.match(await rules.innerText(),/Trout season closed/);
+    await page.locator('[data-side="1"]').click();
+    assert.match(await rules.innerText(),/Type 3/);
+    await page.locator('#when').fill('2026-06-21');
+    await page.locator('#waterChoice').selectOption('wilkins');
+    await page.locator('[data-pin="mouth-wilkins"]').waitFor();
+    assert.match(await page.locator('#noteAccess').textContent(),/Houghton/);
+    assert.doesNotMatch(await water.textContent(),/537|04142000|cfs/);
+    assert.equal(await page.locator('#when').inputValue(),'2026-06-21');
+    await shot('wilkins');
+    await page.locator('#waterChoice').selectOption('rifle');
+    await page.locator('[data-pin="205"]').waitFor();
+    await visit('/map.html?reach=boardman&site=rule-beitner');
+    await page.locator('#canvas svg').waitFor();
+    await overview(5);
+    await page.locator('#gaugeCompare summary').click();
+    assert.equal(await page.locator('#gaugeRows button').count(),2);
+    assert.match(await page.locator('#gaugeRows').textContent(),/04126970.*04127200/s);
+    await page.locator('[data-side="1"]').click();
+    assert.match(await rules.innerText(),/Type 4/);
+    await shot('beitner');
+    await choosePlace(146);
+    assert.equal(await page.locator('#mapArea').isVisible(),false);
+    await page.locator('#returnMap').click();
+    await page.locator('#canvas svg').waitFor();
+    await visit('/map.html?reach=sturgeon');
+    await page.locator('#canvas svg').waitFor();
+    await overview(6);
+    assert.match(await water.textContent(),/04127997/);
+    await shot('wolverine');
+    await page.locator('#waterChoice').selectOption('sturgeon-west');
+    await page.locator('[data-pin="114"]').waitFor();
+    assert.doesNotMatch(await water.textContent(),/04127997|cfs/);
+    await page.locator('#frame').click();
+    assert.doesNotMatch(await page.locator('#canvas').innerHTML(),/Infinity|NaN/);
+    await visit('/map.html?reach=sturgeon-delta&site=183');
+    await page.locator('#canvas svg').waitFor();
+    await overview(4);
+    assert.match(await water.textContent(),/04057510/);
+    assert.doesNotMatch(await water.textContent(),/04127997/);
     const beforeBlack=calls;
     await visit('/map.html?reach=black-main&site=71');
     await page.locator('#canvas svg').waitFor();
@@ -270,6 +319,16 @@ try{
     await page.locator('#search').fill('Newaygo Riverfront');
     assert.equal(await page.locator('.row').count(),1);
     assert.match(await page.locator('#pilotLink').getAttribute('href'),/reach=muskegon/);
+    await page.locator('#search').fill('Sturgeon River');
+    assert.equal(await page.locator('#pilotLink').isVisible(),false);
+    await page.locator('#search').fill('Sturgeon River Delta');
+    assert.match(await page.locator('#pilotLink').getAttribute('href'),/reach=sturgeon-delta/);
+    await page.locator('#search').fill('Wilkins');
+    assert.match(await page.locator('#pilotLink').getAttribute('href'),/reach=wilkins/);
+    await page.locator('#search').fill('Bitner Road');
+    assert.equal(await page.locator('.row').count(),2);
+    await page.locator('[data-key="site-146"]').click();
+    assert.match(await page.locator('#detail').innerText(),/withheld/);
     await visit('/map.html?reach=manistee');
     await page.locator('#canvas svg').waitFor();
     assert.match(await water.innerText(),/Wellston/);
@@ -379,7 +438,7 @@ try{
     }
     const trib=rows.filter({hasText:'Gamble Creek'});
     assert.doesNotMatch(await trib.innerText(),/537 cfs|Prime/);
-    assert.match(await trib.locator('a').getAttribute('href'),/gamble-creek-michigan/);
+    assert.match(await trib.locator('a').first().getAttribute('href'),/gamble-creek-michigan/);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     for(const [k,id] of [['black-east',31],['pigeon',90],['muskegon',156]]){
       assert.equal(await page.locator('.river-row a[href*="reach='+k+'&site='+id+'"]').count(),1);
@@ -392,11 +451,32 @@ try{
       await filterCity(city,hours);
       assert.equal(await rows.filter({hasText:'458 cfs'}).count(),count,city+' '+hours);
     }
+    await visit('/stream/rifle-river-recreation-area.html');
+    await page.locator('#parkLocator svg').waitFor();
+    assert.equal(await page.locator('#parkLocator svg a').count(),4);
+    assert.equal(await page.locator('a[href*="google.com/maps"]').count(),0);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await shot('rifle-park');
+    await page.locator('#parkLocator a[href*="site=204"]').click();
+    await page.locator('[data-pin="204"]').waitFor();
+    await visit('/stream/boardman-river.html');
+    const widget=page.locator('#widgetContent');
+    await widget.getByText('111 cfs',{exact:true}).waitFor();
+    assert.match(await widget.innerText(),/04126970/);
+    assert.doesNotMatch(await widget.innerText(),/949 cfs/);
+    await shot('mayfield');
+    await page.clock.fastForward(120000);
+    assert.doesNotMatch(await widget.innerText(),/111 cfs|Prime/);
+    for(const guide of ['sturgeon-river-michigan','sturgeon-river-nahma','rifle-river-michigan']){
+      await visit('/stream/'+guide+'.html');
+      await widget.getByText(/readings unavailable/).waitFor();
+      assert.ok(await page.locator('.river-hero a[href*="reach="]').count()>=2);
+    }
     api=false;
     await visit('/map.html?site=183');
     await popup.getByText(/Delta County/).waitFor();
     assert.doesNotMatch(await popup.innerText(),/WOLVERINE|cfs/);
-    assert.equal(await page.locator('.row').count(),455);
+    assert.equal(await page.locator('.row').count(),473);
     await visit('/');
     await page.locator('#sourcesNotice').getByText(/readings are unavailable/).waitFor();
     assert.equal(await rows.filter({hasText:'North Branch Au Sable'}).count(),1);
@@ -417,7 +497,7 @@ try{
     await page.locator('#sourcesNotice').getByText(/listings are unavailable/).waitFor();
     assert.equal(await rows.filter({hasText:'811 cfs'}).count(),1);
     assert.deepEqual(errors,[]);
-    console.log('PASS '+width+'px eleven river maps, location, dates, rules, anchor, history, map, directory, clicks, guides, expiry, failed API/catalog/Leaflet and cluster fallback');
+    console.log('PASS '+width+'px sixteen river maps and six tributaries, location, dates, rules, anchor, history, map, directory, clicks, guides, expiry, failed API/catalog/Leaflet and cluster fallback');
     await context.close();
   }
 }finally{await browser.close();}

@@ -9,7 +9,7 @@
 
 import { ToolState } from '../lib/tool-state.cjs';
 import Anthropic from '@anthropic-ai/sdk';
-import { RIVERS } from '../lib/rivers.js';
+import { seriesKey, RIVERS } from '../lib/rivers.js';
 import { fetchLiveReadings, fetchAllStats } from '../lib/usgs.js';
 import { buildConditions } from '../lib/rater.js';
 import { supportsFishingAdvice, weatherForEvidence, sunForEvidence } from '../lib/recommendation-evidence.js';
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
   const month     = now.getMonth() + 1;
   const dateKey   = now.toISOString().slice(0, 10);
   const hourBucket = Math.floor(hourET / 4); // 6 buckets per day
-  const cacheKey  = `trout:recommend:v3:${id}:${dateKey}:${hourBucket}`;
+  const cacheKey  = `trout:recommend:v3:${seriesKey(id)}:${dateKey}:${hourBucket}`;
 
   // Try cache
   if (redis) {

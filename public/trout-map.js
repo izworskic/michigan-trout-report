@@ -10,6 +10,8 @@
     .replace(/\bnb\b/g,'north branch').replace(/\bsb\b/g,'south branch').replace(/\bbr\b/g,'bridge');
   const position = p => Number.isFinite(p.lat) && p.lat>41 && p.lat<49 && Number.isFinite(p.lon) && p.lon>-91 && p.lon<-82;
   function aliases(p){
+    const system=root.TroutSystems?.places.get(p.id);
+    if(system)return system.aliases;
     const local=root.TroutNorth?.places.get(p.id);
     if(local){
       const area=local.key==='black-main'?'Upper Black River Main Branch':local.key==='black-east'?'Upper Black River East Branch':
@@ -34,7 +36,7 @@
       }
     }
     const entries=sites.map(p=>({
-      key:'site-'+p.id, id:p.id, name:p.id===165?'Muskegon River · Newaygo Riverfront Park':p.n, water:p.waterId, county:p.c+' County',
+      key:'site-'+p.id, id:p.id, name:p.id===146?'Boardman River · Bitner Road (old listing)':p.id===165?'Muskegon River · Newaygo Riverfront Park':p.n, water:p.waterId, county:p.c+' County',
       source:p.source,closure:p.closure,url:p.url,carry:p.carry,species:p.s, year:p.year, point:p.locationStatus==='catalog' && position(p)?[p.lat,p.lon]:null,
       search:[p.id,p.n,p.c+' County',p.waterId,aliases(p)].map(normalize)
     }));
@@ -101,7 +103,7 @@
           ${r.url?external(esc(r.url),'Forest Service notice'):r.source==='launch'?external('https://www.michigan.gov/dnr/things-to-do/boating','DNR boating'):''}
           ${external(dnr+'/maps','Regulation map')}${external(dnr+'/fishing-regulations','Fishing guide')}</div></article>`;
       }
-      const info=root.TroutNorth?.places.get(r.id);
+      const info=root.TroutSystems?.places.get(r.id)||root.TroutNorth?.places.get(r.id);
       const details=r.species.map(k=>species[k]).filter(Boolean).join(' · ');
       return `<article class="card"><span class="tag">Trout Trails · ${address(r)}</span>
         <h2>${esc(r.name)}</h2><div class="meta">${esc(r.county)} · DNR listing year ${r.year}</div>
@@ -114,7 +116,7 @@
         ${external(dnr+'/where/trout-trails','DNR Trout Trails')}
         ${external(dnr+'/maps','Regulation map')}${external(dnr+'/fishing-regulations','Fishing guide')}</div></article>`;
     }
-    const reach=root.TroutNorth?.stationLinks[r.id]||root.TroutWest?.stationLinks[r.id];
+    const reach=root.TroutSystems?.stationLinks[r.id]||root.TroutNorth?.stationLinks[r.id]||root.TroutWest?.stationLinks[r.id];
     const line=(value,field,unit)=>value==null?'':`<div class="reading"><strong>${value.toLocaleString('en-US')} ${unit}</strong>
       <span class="meta">${esc(root.TroutObservationEvidence.stamp(r.c,field))}</span></div>`;
     return `<article class="card"><span class="tag station-tag">USGS ${esc(r.id)}</span>
@@ -185,7 +187,7 @@
     const markers=[];
     for(const r of visible){
       if(!r.point)continue;
-      const kind=r.station?'station'+(r.hasData?'':' missing'):r.source==='rule'?'rule-marker':root.TroutNorth?.places.get(r.id)?.walk?'walk-in':'';
+      const kind=r.station?'station'+(r.hasData?'':' missing'):['rule','junction'].includes(r.source)?'rule-marker':root.TroutNorth?.places.get(r.id)?.walk?'walk-in':'';
       const icon=L.divIcon({className:'',iconSize:[30,30],html:`<span class="marker ${kind}"></span>`});
       const title=(r.station?'USGS '+r.id:source(r)+' '+address(r))+' · '+r.name;
       markers.push(L.marker(r.point,{icon,title,alt:title,keyboard:true}).on('click',()=>choose(r)));
@@ -213,10 +215,12 @@
     // Only promote a river actually represented in the current results. A Black River
     // gauge in the UP or a Pigeon River station in Ottawa County is a separate water.
     const branch=focus?rivers.find(r=>r.water===focus):
+      query.includes('rifle')?rivers.find(r=>r.system==='rifle'&&!r.tributary&&groups.has(r.water)):
+      query.includes('sturgeon')?null:
       query.includes('black')?rivers.find(r=>groups.has(r.water)&&r.sibling&&(!query.includes('east')||r.water==='east-branch-black-river')):
       query.includes('muskegon')||query.includes('pigeon')?rivers.find(r=>groups.has(r.water)&&['muskegon','pigeon'].includes(r.river)):
 
-      rivers.find(r=>r.water===(query.includes('little manistee')?'little-manistee-river':
+      rivers.find(r=>(!query||groups.has(r.water))&&r.water===(query.includes('little manistee')?'little-manistee-river':
         query.includes('manistee')?'manistee-river':query.includes('pere marquette')?'pere-marquette-river':query.includes('jordan')?'jordan-river':query.includes('south branch')?'south-branch-au-sable-river':
         query.includes('ausable')?'au-sable-river':'north-branch-au-sable-river'));
     pilot.hidden=!branch;
@@ -341,7 +345,7 @@
         stations:r=>/^\d{8,15}$/.test(r.id) && typeof r.name==='string' && Array.isArray(r.rivers) && Array.isArray(r.primaryFor) && position(r),
         reports:r=>typeof r.id==='string'};
       if(!Array.isArray(rows)||!rows.length||!rows.every(valid[key]))throw Error('Invalid directory');
-      sources[key]=key==='sites'?rows.concat(root.TroutWestPlaces||[]):rows;
+      sources[key]=key==='sites'?rows.concat(root.TroutWestPlaces||[],root.TroutSystemPlaces||[]):rows;
       status[key]='ready';
     }catch{status[key]='failed';}
     finally{clearTimeout(timer);update();}
@@ -352,8 +356,8 @@
       entries=next;render();
     }
   });
-  load('sites','/trout-access-points.json?v=20261219-1');
-  load('stations','/trout-stations.json?v=20261217-1');
+  load('sites','/trout-access-points.json?v=20261219-3');
+  load('stations','/trout-stations.json?v=20261219-3');
   load('reports','/api/generate');
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })(globalThis);

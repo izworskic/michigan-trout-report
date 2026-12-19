@@ -3,6 +3,7 @@
 (function(root){
   'use strict';
   const branches={
+    ...root.TroutSystems?.branches,
     ...root.TroutNorth?.branches,
     ...root.TroutWest?.branches,
     'north-branch':{
@@ -158,7 +159,10 @@
     }
     const tackle=fly?'No scented material in the water or on shore, even in your possession.':'';
     const base={kind,fishing,season,seasonal,reach:branch.segments[side],label,headline,note,tackle};
-    if(root.TroutNorth?.branches[key])return root.TroutNorth.rules(date,base);
+    if(root.TroutSystems?.branches[key] && kind==='type3')return {...base,
+      period:'Year-round fishing and possession. ',
+      note:'Five trout or salmon combined per day, at most three trout measuring 15 inches or more. Minimum 15 inches for brook and brown trout and 10 for rainbow.'};
+    if(root.TroutSystems?.branches[key] || root.TroutNorth?.branches[key])return root.TroutNorth.rules(date,base);
     if(root.TroutWest?.branches[key])return root.TroutWest.rules(key,side,date,season,base);
     return base;
   }
@@ -195,6 +199,7 @@
   }
   function geography(key,data){
     const b=branches[key];
+    if(root.TroutSystems?.branches[key])return root.TroutSystems.geography(key,data);
     if(!b.sibling)return b.file?data:data[key];
     return {lines:data[key],streets:data.streets,towns:data.towns,context:data[b.sibling],
       junction:data['black-east'][0].at(-1)};

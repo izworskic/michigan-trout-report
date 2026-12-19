@@ -43,7 +43,7 @@
     },
     muskegon:{
       title:'Muskegon River',area:'Croton Dam to M-120',water:'muskegon-river',file:'trout-muskegon.json',
-      river:'muskegon',station:'04121970',gauge:'Near Croton',place:156,start:156,jumps:[156,165,168,163],walk:[157],
+      compare:'Compare three Muskegon gauges',river:'muskegon',station:'04121970',gauge:'Near Croton',place:156,start:156,jumps:[156,165,168,163],walk:[157],
       references:[
         {station:'04122001',gauge:'Bridge Street · Newaygo',place:158,ids:[157,161,165,158,160]},
         {station:'04122025',gauge:'At Bridgeton',river:'muskegon-bridgeton',place:168,ids:[168,163,162,164,166]}

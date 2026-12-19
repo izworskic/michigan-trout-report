@@ -197,20 +197,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 <button id="toggle" aria-expanded="false" aria-controls="directory">Search sites &amp; gauges</button>
 <noscript><p>Enable JavaScript for interactive listings or <a href="https://www.michigan.gov/dnr/things-to-do/fishing/where/trout-trails">open Michigan DNR Trout Trails</a>.</p></noscript>
 <script src="/trout-observation-evidence.js?v=20261129-1"></script>
-<script src="/trout-west-places.js?v=20261219-2"></script>
-<script src="/trout-west.js?v=20261219-2"></script>
-<script src="/trout-north.js?v=20261219-2"></script>
-<script src="/trout-reaches.js?v=20261219-2"></script>
-<script src="/trout-map.js?v=20261219-2"></script>
+<script src="/trout-west-places.js?v=20261219-3"></script>
+<script src="/trout-west.js?v=20261219-3"></script>
+<script src="/trout-north.js?v=20261219-3"></script>
+<script src="/trout-system-places.js?v=20261219-3"></script>
+<script src="/trout-systems.js?v=20261219-3"></script>
+<script src="/trout-reaches.js?v=20261219-3"></script>
+<script src="/trout-map.js?v=20261219-3"></script>
 <script>
 if(document.documentElement.classList.contains('reach-page')){
   const css=document.createElement('link');
-  css.rel='stylesheet';css.href='/trout-river.css?v=20261219-2';document.head.append(css);
+  css.rel='stylesheet';css.href='/trout-river.css?v=20261219-3';document.head.append(css);
   const failed=()=>{document.querySelector('#riverView .pending p').textContent='The river map could not load.'};
   const view=document.createElement('script');
-  view.src='/trout-river-view.js?v=20261219-2';view.onerror=failed;
+  view.src='/trout-river-view.js?v=20261219-3';view.onerror=failed;
   const chart=document.createElement('script');
-  chart.src='/trout-river-chart.js?v=20261219-2';
+  chart.src='/trout-river-chart.js?v=20261219-3';
   chart.onload=chart.onerror=()=>document.head.append(view);
   document.head.append(chart);
 }else{

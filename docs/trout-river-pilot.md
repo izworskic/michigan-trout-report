@@ -101,3 +101,31 @@ These maps use 47 existing Trout Trails records. Eleven maps now have 173 marked
 Run `node scripts/trout-north.mjs /private/review` from the repository root. Supply individual WGS 84 DNR features as `feat-OBJECTID.json` with six decimal places. The script checks water identities, classifications, selected path endpoints and the Black River junction. Recheck all indices against the source on refresh. For Michigan StreetMap use `r-{black,musk,pigeon}-{15,18,19}-N.json` arrays of `[layer,label,paths]` with five decimal places, `r-{black,musk,pigeon}-7-0.json` arrays of `[name,lon,lat]` and `city8.json` as a layer 8 feature array containing the city of Newaygo. Its bounding box center is a label anchor only.
 
 Run `npm test` and `node scripts/verify-trout-map-browser.mjs` after regenerating. Check upstream order, branch switching, date expiry, missing observations, the three-station comparison and the gap at Old Vanderbilt Road. Confirm the service worker upgrades and the river maps load with the network disabled.
+
+## Rifle, Boardman and Sturgeon systems · December 19, 2026
+
+These five river views and six Rifle tributary views bring the collection to 209 entries. The 204 map markers include seven regulation references and six stream junctions. Five catalog listings remain unpinned. A square does not establish public entry.
+
+| Starting point | Coverage | What to verify when refreshing |
+| --- | --- | --- |
+| `/map.html?reach=rifle&site=205` | Nine places. DNR WaterID 5161. | Sage Lake Road separates Type 1 from Type 3. The park’s Ranch Road Bridge (204) and The Ranch carry-down (874) are distinct. The launch listings at Headwaters and Sage Lake share the crossing areas already represented by 204 and 205. |
+| `/map.html?reach=wilkins` | Switch among Gamble, Houghton, Wilkins, Klacking, West Branch Rifle and Eddy. | Wilkins connects to Houghton. Each of the other five connects to the Rifle. Check the exact endpoint of every source path. No creek inherits a Sterling observation. |
+| `/map.html?reach=boardman&site=rule-beitner` | Five markers and one hold. WaterID 428. | Beitner Road separates Types 1 and 4. Stop the drawing before Boardman Lake. Do not extend a fishing answer across the lake or the downtown weir. Check the [DNR weir page](https://www.michigan.gov/dnr/managing-resources/fisheries/hatcheries/boardman-river-weir) and the current closure order. |
+| `/map.html?reach=sturgeon&site=rule-webb` | Six places on the river to Burt Lake. WaterID 3793. | East Main Street at Wolverine corresponds to the named Afton / Webb crossing. The northern Trowbridge crossing (116) and the carry-down (232) are on opposite sides of I-75. |
+| `/map.html?reach=sturgeon-west&site=114` | Shingle Mill Bridge. WaterID 4225. | The branch enters just above the main-stem rule change. Keep the Wolverine gauge off this branch. |
+| `/map.html?reach=sturgeon-delta&site=183` | Four places near Nahma Junction. WaterID 5284. | County Road 442 is marked 33rd Road on StreetMap. This is independent of Wolverine, Loretto and the western U.P. stations. |
+
+### Evidence and checks
+
+- Compare [Order 200](https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/Orders/Fish-Orders/FO_200.pdf), [Order 210 and applicable closures](https://www.michigan.gov/dnr/managing-resources/laws/orders/fisheries-orders) and [the DNR guide](https://www.michigan.gov/dnr/things-to-do/fishing/fishing-regulations). The same March 31, 2027 cutoff applies. The crossing points on StreetMap were within 10 m of the four DNR changes. The drawing is approximate.
+- Use [Rifle River Recreation Area](https://www.michigan.gov/recsearch/parks/rifleriver) for facilities and park access. The park locator uses the upper main stem, the two mapped creek mouths and two agency points. [Sterling](https://waterdata.usgs.gov/monitoring-location/USGS-04142000/) measures the lower river in Arenac County.
+- [Mayfield](https://waterdata.usgs.gov/monitoring-location/USGS-04126970/) returned recent discharge. [Beitner](https://waterdata.usgs.gov/monitoring-location/USGS-04127200/) only had historical series in the [USGS metadata](https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?monitoring_location_id=USGS-04127200&parameter_code=00060&f=json). The Boardman primary changed to 04126970. The new history, detail and recommendation keys include its station ID. The old series remains intact. Cached daily reports may only reuse the exact Mayfield observation and must drop the old trend.
+- [Wolverine](https://waterdata.usgs.gov/monitoring-location/USGS-04127997/) and [Nahma Junction](https://waterdata.usgs.gov/monitoring-location/USGS-04057510/) have separate registry records. A blank discharge at Nahma must never become zero or a Wolverine observation.
+- Rebuild with `node scripts/trout-systems.mjs /private/review`. Supply individual fisheries features as above, the DNR boating features with geometry in `launch3.json` and Michigan StreetMap arrays named `r-{rifle,board,wolv,delta}-{15,18,19}-N.json`. Use layer 7 town arrays as above and layer 8 city feature arrays for Omer and Traverse City in `city3-rifle.json` and `city3-board.json`. Use the review envelopes below in WGS 84, with StreetMap geometry precision 5 and fisheries precision 6. Review all path cuts and new road names on changes. Rebuild the registry with the [catalog procedure](trout-map-data.md), then run both browser suites and `npm test`.
+
+| Layer set | West | South | East | North |
+| --- | ---: | ---: | ---: | ---: |
+| rifle | −84.255 | 43.946 | −83.84 | 44.50 |
+| board | −85.689 | 44.598 | −85.363 | 44.78 |
+| wolv | −84.8 | 45.06 | −84.469 | 45.464 |
+| delta | −86.854 | 45.819 | −86.613 | 46.12 |

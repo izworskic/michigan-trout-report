@@ -28,6 +28,7 @@
   if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
   const refs=b.station?[b,...(b.references||[])]:[];
   const reportIds=new Set(refs.map(r=>r.river||b.river));
+  const related=b.system?Object.entries(model.branches).filter(([,r])=>r.system===b.system):[];
   const today=()=>model.day();
   const dateLabel=d=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
   const shapes={
@@ -55,7 +56,7 @@
           <h1>${b.title} <span aria-hidden="true">▾</span><select aria-label="Switch river" id="riverChoice">
             ${Object.entries(model.branches).map(([k,r])=>`<option value="${k}" ${key===k?'selected':''}>${r.title}</option>`).join('')}
           </select></h1></div>
-        <button id="browse" aria-haspopup="dialog">${ico('list')}${b.stops.length} places</button>
+        <button id="browse" aria-haspopup="dialog">${ico('list')}${b.stops.length===1?'1 place':b.stops.length+' places'}</button>
       </div>
       <section class="chart hold" id="hold" hidden>
         <h2>Location under review</h2>
@@ -71,6 +72,7 @@
           <label><input id="showMarkers" type="checkbox" checked>Other places</label>
           <label ${b.station?'':'hidden'}><input id="showGauge" type="checkbox" checked>USGS gauge</label>
           ${b.changes.some(Boolean)||b.ends?'<span>× &nbsp; Approximate DNR boundary</span>':''}
+          ${b.system||key==='boardman'?'<span>Light blue · Connecting streams</span>':''}
           ${b.sibling?'<span>Light blue · Other Black River branch</span>':''}
           ${b.walk?'<span>Hollow dot · Walk-in approach</span>':''}
           ${b.dispute?'<span>Dashed · Boundary under review</span>':''}
@@ -79,7 +81,9 @@
         <a class="credit" href="#sources" id="mapSources">MI DNR · NHD · MI StreetMap</a>
       </section>
       <div class="river-panel" id="riverPanel">
-        <nav class="river-nav" aria-label="Move along the river">
+        ${related.length?`<label class="water-choice">${b.system==='rifle'?'Rifle system':'Wolverine area'}
+          <select id="waterChoice" aria-label="Choose a connected stream">${related.map(([k,r])=>`<option value="${k}" ${k===key?'selected':''}>${k==='rifle'?'Main stem':k==='sturgeon'?'Main stem':k==='sturgeon-west'?'West Branch':r.title}</option>`).join('')}</select></label>`:''}
+        <nav class="river-nav" aria-label="Move along the river" ${b.mapped.length===1?'hidden':''}>
           <button id="up">${ico('left')}Upstream</button>
           <span id="ordinal"></span>
           <button id="down">Downstream${ico('right')}</button>
@@ -91,24 +95,25 @@
           <div id="fish" class="sub"></div>
           <p class="alert" id="advisory" hidden></p>
           <section id="water" tabindex="-1" aria-label="Gauge observations"><p>Checking the gauge…</p></section>
-          ${key==='muskegon'?'<details id="gaugeCompare"><summary>Compare three Muskegon gauges</summary><div id="gaugeRows"></div></details>':''}
+          ${b.compare?`<details id="gaugeCompare"><summary>${b.compare}</summary><div id="gaugeRows"></div></details>`:''}
           <section class="rule">
             <div class="topic">${ico('book')}<h3>Fishing rules</h3><label class="day" for="when"><span id="whenText"></span>
               <input aria-label="Fishing date" id="when" type="date"></label></div>
             <div id="ruleText" aria-live="polite"></div>
           </section>
+          ${key==='boardman'?`<p class="alert">In Traverse City, fishing closes from the downstream side of Front Street Bridge to the upstream side of the pedestrian bridge while the weir is in place. ${ext('https://www.michigan.gov/dnr/managing-resources/fisheries/hatcheries/boardman-river-weir','DNR weir information')}</p>`:''}
           <section class="approach">
-            <div class="topic">${ico('access')}<h3>Access</h3><span class="uncertain">Parking unverified</span></div>
+            <div class="topic">${ico('access')}<h3>${b.tributary?'Where it joins':'Access'}</h3><span class="uncertain">${b.tributary?'No access point':'Parking unverified'}</span></div>
             <p id="noteAccess"></p><div id="accessLinks" class="source-links"></div>
           </section>
           <details id="sources"><summary>Sources and map limits</summary>
             <p id="catalogYear"></p>
             ${b.caution?`<p class="alert">${b.caution} No boundary marker is shown there.</p>`:''}
             <p>Linework is approximate. Streets may be private or seasonal. The map shows no parcel boundaries, footpaths or confirmed parking locations.</p>
-            <p>Michigan DNR · Institute for Fisheries Research · National Hydrography Dataset · Michigan StreetMap · USGS${b.reviewed?' · US Forest Service · DNR boating sites. Square pins mark rule references.':'.'}</p>
+            <p>Michigan DNR · Institute for Fisheries Research · National Hydrography Dataset · Michigan StreetMap · USGS${root.TroutSystems?.branches[key]?' · Square marks indicate a junction or rule boundary, with no public entry implied.':b.reviewed?' · US Forest Service · DNR boating sites. Square pins mark rule references.':'.'}</p>
             <div class="source-links">${ext(links.lines,'DNR streams')} ${ext(links.roads,'Road data')} ${ext(links.orders,'Orders 200 and 210')}</div>
           </details>
-          <nav aria-label="Other river maps">${Object.entries(model.branches).filter(([k])=>k!==key).map(([,r])=>
+          <nav aria-label="Other river maps">${Object.entries(model.branches).filter(([k,r])=>k!==key&&!r.tributary).map(([,r])=>
             `<a class="switch" href="${model.link(r.water)}">${r.title} ${ico('right')}</a>`).join('')}</nav>
           <footer>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></footer>
         </article>
@@ -147,6 +152,11 @@
     }
   }
   function gaugePanel(force=false){
+    if(!b.station && !b.sibling){
+      el('water').classList.add('reference');
+      el('water').innerHTML='<p class="remote">'+(b.tributary?'No local reading. Sterling measures the main Rifle River.':'No West Branch reading. The Wolverine gauge is on the main stem.')+'</p>';
+      return;
+    }
     if(b.sibling){
       const other=model.branches[b.sibling];
       el('water').classList.add('reference');
@@ -164,7 +174,7 @@
     station=row?{...row,gauge:ref.gauge}:null;
     chart?.setStation(station);
     const entries=root.TroutMapData.assemble([],registry,reports);
-    if(key==='muskegon')compareStations(entries);
+    if(b.compare)compareStations(entries);
     const g=model.station(key,entries,place[0]);
     const flow=g?.flow!=null && g.flow>=0?g.flow:null,temp=g?.temp??null;
     const site=sites.find(s=>s.id===place[0]);
@@ -230,7 +240,7 @@
     const species={brook:'Brook trout',brown:'Brown trout',rainbow:'Rainbow trout',steelhead:'Steelhead'};
     const id=place[0],agency=record?.source;
     const src=root.TroutWest?.source(record)||'Trout Trails';
-    const info=root.TroutNorth?.places.get(id);
+    const info=root.TroutSystems?.places.get(id)||root.TroutNorth?.places.get(id);
     const warning=info?.warning||(info?.walk?'Walk-in approach. The pin marks the start of a walk to the river.':root.TroutWest?.warning(record)||'');
     el('advisory').hidden=!warning;
     el('advisory').textContent=warning;
@@ -243,6 +253,8 @@
       agency==='rule'?ext(links.map,'DNR map'):typeof id==='number'?ext(links.trails,'Trout Trails'):'';
     const guide=root.TroutNorth?.links[id];
     el('accessLinks').innerHTML=`${origin} ${guide?ext(...guide):''}
+      ${key==='rifle'?ext('https://www.michigan.gov/recsearch/parks/rifleriver','DNR park map and notices'):''}
+      ${b.tributary && key!=='rifle-west'?`<a href="/stream/${key}-creek-michigan.html">${b.title} guide</a>`:''}
       ${b.sibling?ext('https://www.upperblack.org/index.php/homepage/ubrc-access-navigation-tool','Upper Black River Council'):''} ${ext(links.contact,'Contact DNR')}
       ${id===247?ext(links.bridge,'County bridge record'):''}
       ${id===206?ext(links.camp,'DNR campground'):''}
@@ -312,7 +324,7 @@
         key==='main-stem' && (reach===2||[252,261,262].includes(id))?'Holy Water Holy Waters':'';
       const alt={87:'Agnes Andreae',92:'VanCampen Helmers',94:'Meadows',96:'Vanderbilt',156:'Croton Dam',165:'Newaygo',250:'Pollak',261:'Knight Tract',273:'Evans Road McKinley Bridge',276:'River Dune Loop',291:'F 4001'};
       const row=sites.find(p=>p.id===id);
-      if(term && ![id,name,b.title,row?.n,row?.c,alias,alt[id],b.segments[reach]].some(v=>fold(v).includes(term)))return '';
+      if(term && ![id,name,b.title,row?.n,row?.c,root.TroutSystems?.places.get(id)?.aliases,alias,alt[id],b.segments[reach]].some(v=>fold(v).includes(term)))return '';
       return `<button data-place="${id}" aria-current="${id===place[0]}"><span>${i<0?'–':String(i+1).padStart(2,'0')}</span>${name}${id===place[0]?'<small>Selected</small>':ico('right')}</button>`;
     }).join('');
     const review=buttons(b.stops.filter(s=>b.held?.includes(s[0])));
@@ -332,13 +344,15 @@
       gaugePanel(true);
     }catch{mapFallback();}
   }
-  el('riverChoice').onchange=e=>{
+  function changeRiver(e){
     const next=model.branches[e.target.value];
     if(next){
       e.target.value=key;
       location.href=model.link(next.water)+(!follow?'&date='+date:'');
     }
-  };
+  }
+  el('riverChoice').onchange=changeRiver;
+  if(el('waterChoice'))el('waterChoice').onchange=changeRiver;
   el('returnMap').onclick=()=>pick(b.start);
   el('browse').onclick=()=>{el('match').value='';list();el('picker').showModal();el('placeList').scrollTop=0;el('match').focus();};
   el('closePick').onclick=()=>el('picker').close();
@@ -380,19 +394,19 @@
   window.addEventListener('popstate',restore);
   window.addEventListener('keydown',e=>{if(e.key==='Escape' && !el('layerOptions').hidden)el('layers').click();});
   restore();
-  const loadedSites=get('/trout-access-points.json?v=20261219-1').then(rows=>{
-    rows=rows.concat(root.TroutWestPlaces||[]);
+  const loadedSites=get('/trout-access-points.json?v=20261219-3').then(rows=>{
+    rows=rows.concat(root.TroutWestPlaces||[],root.TroutSystemPlaces||[]);
     const subset=b.stops.map(([id])=>rows.find(p=>p.id===id && p.waterId===b.water));
     if(!subset.every(p=>p && (b.held?.includes(p.id)?p.locationStatus==='review' && p.lat==null && p.lon==null:
       p.locationStatus==='catalog' && Number.isFinite(p.lat) && Number.isFinite(p.lon))))throw Error('Missing locations');
     sites=subset;
     details();gaugePanel();
   }).catch(()=>{sites=[];});
-  const loadedStations=!refs.length?Promise.resolve():get('/trout-stations.json?v=20261217-1').then(rows=>{
+  const loadedStations=!refs.length?Promise.resolve():get('/trout-stations.json?v=20261219-3').then(rows=>{
     registry=rows.filter(s=>refs.some(ref=>ref.station===s.id && s.rivers.includes(ref.river||b.river))
       && Number.isFinite(s.lat) && Number.isFinite(s.lon));
   }).catch(()=>{registry=[];}).finally(()=>gaugePanel());
-  const geo=get('/'+(b.file||'trout-corridors.json')+'?v=20261219-2').then(rows=>{geography=model.geography(key,rows);}).catch(()=>{geography=null;});
+  const geo=get('/'+(b.file||'trout-corridors.json')+'?v=20261219-3').then(rows=>{geography=model.geography(key,rows);}).catch(()=>{geography=null;});
   Promise.all([loadedSites,loadedStations,geo]).then(initChart);
   if(refs.length)get('/api/generate',25000).then(data=>{
     if(data?.success && Array.isArray(data.rivers))reports=data.rivers.filter(r=>reportIds.has(r.id));

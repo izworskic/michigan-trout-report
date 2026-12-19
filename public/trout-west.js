@@ -141,9 +141,9 @@
     }
     return {...r,hook:hook&&r.fishing};
   }
-  const source=r=>r?.source==='launch'?(r.carry?'DNR carry-down':'DNR boat launch'):
+  const source=r=>r?.source==='junction'?'DNR stream junction':r?.source==='launch'?(r.carry?'DNR carry-down':'DNR boat launch'):
     r?.source==='forest'?'US Forest Service':r?.source==='rule'?'DNR rule marker':'Trout Trails';
-  const warning=r=>r?.source==='rule'?'For orientation only. This marker does not indicate public access.':
+  const warning=r=>r?.source==='junction'?'Stream junction only. No public access is implied.':r?.source==='rule'?'For orientation only. This marker does not indicate public access.':
     r?.closure?(r.id==='fs-49179'?'Forest Service sources disagree on access.':
       'The Dec 19, 2026 Forest Service inventory flagged a closure.')+' Check the site notice before traveling.':'';
   const stationLinks={'04123500':['manistee','bas-1107'],'04124000':['manistee','bas-1073'],'04124200':['manistee',176],

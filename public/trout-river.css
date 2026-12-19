@@ -202,3 +202,9 @@
 #riverView #gaugeRows button{width:100%;display:grid;justify-content:stretch;text-align:left;gap:3px;padding:10px 8px;border-top:1px solid var(--line);font-weight:400}
 #riverView #gaugeRows small{color:var(--sub);font-size:12px}
 #riverView #gaugeRows button:hover{background:#eef2eb}
+
+#riverView .water-choice{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-weight:650;font-size:13px}
+#riverView .water-choice select{max-width:65%;min-height:44px;border:1px solid #a4b7a8;background:var(--parchment);color:var(--ink);padding:0 8px;border-radius:6px;font:600 14px system-ui}
+#riverView .river-nav[hidden]{display:none}
+#riverView .river-nav[hidden]+article{padding-top:12px}
+#riverView .layer-options{max-height:calc(100% - 28px);overflow:auto}

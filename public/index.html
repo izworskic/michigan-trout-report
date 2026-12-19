@@ -898,6 +898,12 @@ function renderRow(wb, query){
   const reach = wb.id==='north-branch-au-sable-river' ? '/map.html?reach=north-branch&site=247'
     : wb.id==='south-branch-au-sable-river' ? '/map.html?reach=south-branch&site=208'
     : wb.id==='au-sable-river' ? '/map.html?reach=main-stem&site=252'
+    : wb.id==='rifle-river' ? '/map.html?reach=rifle&site=205'
+    : wb.id==='boardman-river' || wb.usgs_id==='boardman' ? '/map.html?reach=boardman&site=rule-beitner'
+    : wb.id==='sturgeon-river-northern-lower-peninsula' || wb.usgs_id==='sturgeon-river-nlp' ? '/map.html?reach=sturgeon&site=rule-webb'
+    : wb.id==='west-branch-sturgeon-river' ? '/map.html?reach=sturgeon-west&site=114'
+    : wb.id==='sturgeon-river-delta-county' || wb.usgs_id==='sturgeon-river-nahma' ? '/map.html?reach=sturgeon-delta&site=183'
+    : wb.guideId ? '/map.html?reach='+wb.guideId.replace('-creek','')
     : wb.id==='main-branch-black-river' ? '/map.html?reach=black-main&site=71'
     : wb.id==='east-branch-black-river' ? '/map.html?reach=black-east&site=31'
     : wb.id==='muskegon-river' || wb.usgs_id==='muskegon' ? '/map.html?reach=muskegon&site=156'
@@ -911,7 +917,7 @@ function renderRow(wb, query){
   const links = wb.siteIds
     ? `<a href="${mapHref}" class="row-link map-link" onclick="event.stopPropagation()">${reach?'Explore river':'View sites'}</a>`
     : wb.guideId
-    ? `<a href="/stream/${slug}.html" class="row-link" onclick="event.stopPropagation()">Guide</a>`
+    ? `<div class="row-links" onclick="event.stopPropagation()"><a href="/stream/${slug}.html" class="row-link">Guide</a><a href="${mapHref}" class="row-link map-link">Map</a></div>`
     : `<div class="row-links" onclick="event.stopPropagation()">
         ${slug?`<a href="/stream/${slug}.html" class="row-link">Details</a>`:''}
         ${wb.usgs_id==='paint-river'?'<a href="/stream/'+SLUGS['paint-river-up']+'.html" class="row-link">Crystal Falls</a>':''}
@@ -970,6 +976,11 @@ function renderList(){
     const alias=wb.id==='north-branch-au-sable-river'?'Lovells Kelloggs Bridge Twin Bridges Sheep Ranch'
       :wb.id==='south-branch-au-sable-river'?'Chase Bridge Mason Tract Lower High Banks Canoe Harbor Smith Bridge Dogtown'
       :wb.id==='au-sable-river'?'Au Sable Main Stem Holy Waters Burtons Landing Wakeley Bridge Stephan Bridge McMasters Bridge Parmalee Mio McKinley 4001 Bridge'
+      :wb.id==='rifle-river'?'Sage Lake Road Peters Road Omer Sterling Ranch Road Bridge'
+      :wb.id==='boardman-river'||wb.usgs_id==='boardman'?'Beitner Road Bitner Road Traverse City Scheck’s Shumsky Mayfield The Forks'
+      :wb.id==='sturgeon-river-northern-lower-peninsula'||wb.usgs_id==='sturgeon-river-nlp'?'Wolverine Trowbridge Webb Road Rondo'
+      :wb.id==='sturgeon-river-delta-county'||wb.usgs_id==='sturgeon-river-nahma'?'Nahma Junction County Road 442'
+      :wb.id==='west-branch-sturgeon-river'?'Shingle Mill Bridge Real Water Road'
       :wb.id==='main-branch-black-river'?'Upper Black River Tin Shanty Town Corner Kings Bridge Blue Lakes Crockett Rapids'
       :wb.id==='east-branch-black-river'?'Upper Black River East Branch Highbanks Barber Bridge Slingerland Bend'
       :wb.id==='muskegon-river'||wb.usgs_id==='muskegon'?'Croton Dam Newaygo Bridge Street Muskegon River'
@@ -1252,7 +1263,7 @@ function load(){
     state.catalog=groups.length?'loaded':'failed';
   }).catch(()=>{state.catalog='failed';}).finally(display);
 
-  readHomeJSON('/trout-stations.json?v=20261217-1').then(rows=>{
+  readHomeJSON('/trout-stations.json?v=20261219-3').then(rows=>{
     const lookup=new Map();
     for(const r of rows)for(const id of r.primaryFor)lookup.set(id,r.name);
     stations=lookup;

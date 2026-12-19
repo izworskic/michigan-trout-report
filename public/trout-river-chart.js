@@ -32,6 +32,7 @@
       if(wide){
         const fit=pins.map(p=>p.pos).concat(boundaries.map(b=>b.pos));
         if(junction)fit.push(junction);
+        if(pins.length===1)fit.push(...lines.flat());
         const [x,y]=[0,1].map(k=>fit.map(p=>p[k]));
         cx=(Math.min(...x)+Math.max(...x))/2;
         cy=(Math.min(...y)+Math.max(...y))/2;
@@ -45,6 +46,7 @@
         if(active==='rule-weir')scale=cosine*Math.min(width/470,height/375);
         if(active===71||active===67||active===66)scale=cosine*Math.min(width/1120,height/830);
         if(active===94||active===72)scale=cosine*Math.min(width/1440,height/1220);
+        if(active===205||active==='rule-webb'||active==='bas-365'||active===147)scale=cosine*Math.min(width/890,height/640);
         if(active===237)cy=(cy+bound[1])/2;
       }
       spatial=false;
@@ -99,6 +101,13 @@
       if(junction){
         const p=px(junction);
         if(on(p))labelAt(p,'Branches meet','place-label',1);
+      }
+      if(data.contextNames){
+        other.forEach((line,i)=>{
+          const p=line.map(px).filter(pt=>on(pt,20));
+          if(p.length>2)labelAt(p[Math.floor(p.length*.5)],data.contextNames[i],'place-label');
+        });
+      }else if(junction){
         const mid=other.length===1?other[0]:other[2];
         const at=px(mid[Math.floor(mid.length*.6)]);
         if(on(at))labelAt(at,other.length===1?'East Branch':'Main Branch','place-label');
@@ -116,7 +125,7 @@
           buttons+=`<button type="button" class="map-dot group${g===selected?' with-selection':''}" data-group="${members.map(r=>r.id).join(',')}" style="left:${x}px;top:${y}px" aria-label="Zoom to ${name}"><i>${members.length}</i></button>`;
         }else{
           const caption=g===selected?'Selected · '+name:name;
-          buttons+=point([x,y],members[0].id,caption,(g===selected?'chosen':'other')+(members[0].source==='rule'?' rule-marker':branch.walk?.includes(members[0].id)?' approach-marker':''));
+          buttons+=point([x,y],members[0].id,caption,(g===selected?'chosen':'other')+(['rule','junction'].includes(members[0].source)?' rule-marker':branch.walk?.includes(members[0].id)?' approach-marker':''));
         }
       }
       for(const [name,pos] of towns){
@@ -184,7 +193,7 @@
       const length=unit*scale/localScale;
       const bar=`<g class="bar" transform="translate(17 ${height-17})"><path d="M0 -5v5h${length}v-5"/><text x="1" y="-9">${unit>=1000?unit/1000+' km':unit+' m'}</text></g>`;
       canvas.innerHTML=`<svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 ${width} ${height}">${roadLines}${water}${arrows}${dots}${labels}${bar}</svg>${buttons}`;
-      zoomLabel.textContent=overview||spatial?'Center place':'Show '+places.length+' pins';
+      zoomLabel.textContent=overview||spatial?(branch.tributary?'Show mouth':'Center place'):pins.length===1?'Show stream':'Show '+places.length+' pins';
     }
     function paint(){
       if(scheduled)return;
@@ -257,7 +266,7 @@
         station=row;
         gauge=row?project([row.lon,row.lat]):null;
       },
-      select(id,value){active=id;side=value;reset(false);},
+      select(id,value){active=id;side=value;reset(!!branch.tributary);},
       reach(value){side=value;draw();},
       layers(s,g){markers=s;showGauge=g;draw();},
       centerGauge(){if(!gauge)return;[cx,cy]=gauge;spatial=true;scale=localScale*height/2600;draw();},

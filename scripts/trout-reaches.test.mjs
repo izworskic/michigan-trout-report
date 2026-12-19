@@ -6,40 +6,42 @@ import '../public/trout-map.js';
 import '../public/trout-west-places.js';
 import '../public/trout-west.js';
 import '../public/trout-north.js';
+import '../public/trout-system-places.js';
+import '../public/trout-systems.js';
 import '../public/trout-reaches.js';
 import '../public/trout-river-chart.js';
-import {RIVERS} from '../lib/rivers.js';
+import {RIVERS,seriesKey,reconcileDaily} from '../lib/rivers.js';
 const {branches,day,rules,link,select,station,comparison}=globalThis.TroutReaches;
 const read=p=>readFileSync('public/'+p,'utf8');
 const json=p=>JSON.parse(read(p+'.json'));
-const all=json('trout-access-points').concat(globalThis.TroutWestPlaces),geo=json('trout-corridors'),registry=json('trout-stations');
+const all=json('trout-access-points').concat(globalThis.TroutWestPlaces,globalThis.TroutSystemPlaces),geo=json('trout-corridors'),registry=json('trout-stations');
 const n='north-branch',j='jordan',winter='2026-12-17',now=Date.parse(winter+'T14:00:00Z');
 const project=globalThis.TroutRiverChart.project;
 const south='south-branch',main='main-stem';
 const {boundary,reference}=globalThis.TroutReaches;
-const counts={'black-main':17,'black-east':5,pigeon:11,muskegon:14,manistee:34,'little-manistee':8,'pere-marquette':15,[n]:13,[j]:3,[south]:20,[main]:37};
-const road={'black-main':'Tin Shanty Rd','black-east':'East Branch Rd',pigeon:'Old Vanderbilt Rd',muskegon:'M-120',manistee:'W County Road 612','little-manistee':'Nine Mile Bridge Rd','pere-marquette':'M-37',[n]:'E North Down River Rd',[j]:'Graves Crossing Rd',[south]:'Chase Bridge Rd',[main]:'S Wakeley Bridge Rd'};
+const counts={rifle:9,boardman:6,sturgeon:6,'sturgeon-delta':4,'sturgeon-west':1,gamble:1,wilkins:1,houghton:1,klacking:1,eddy:1,'rifle-west':1,'black-main':17,'black-east':5,pigeon:11,muskegon:14,manistee:34,'little-manistee':8,'pere-marquette':15,[n]:13,[j]:3,[south]:20,[main]:37};
+const road={rifle:'E Sage Lake Rd',boardman:'Beitner Rd',sturgeon:'E Main St','sturgeon-west':'Real Water Rd','sturgeon-delta':'33rd Rd','black-main':'Tin Shanty Rd','black-east':'East Branch Rd',pigeon:'Old Vanderbilt Rd',muskegon:'M-120',manistee:'W County Road 612','little-manistee':'Nine Mile Bridge Rd','pere-marquette':'M-37',[n]:'E North Down River Rd',[j]:'Graves Crossing Rd',[south]:'Chase Bridge Rd',[main]:'S Wakeley Bridge Rd'};
 for(const key of [south,main,...Object.keys(globalThis.TroutWest.branches)])geo[key]=json('trout-'+key);
 
-for(const [key,b] of Object.entries(globalThis.TroutNorth.branches)){
+for(const [key,b] of Object.entries({...globalThis.TroutSystems.branches,...globalThis.TroutNorth.branches})){
   geo[key]=globalThis.TroutReaches.geography(key,json(b.file.slice(0,-5)));
 }
-test('all eleven maps match the existing site IDs, station identities and exact water groups',()=>{
+test('all river maps and tributaries match the existing site IDs, station identities and exact water groups',()=>{
   for(const [key,b] of Object.entries(branches)){
     const rows=all.filter(s=>s.waterId===b.water);
     assert.equal(rows.length,counts[key]);
     assert.deepEqual(rows.map(r=>r.id).sort(),b.stops.map(r=>r[0]).sort());
     for(const {id,locationStatus,s,source} of rows){
-      assert.equal(locationStatus,[175,206,210,226].includes(id)?'review':'catalog');
+      assert.equal(locationStatus,[146,175,206,210,226].includes(id)?'review':'catalog');
       if(source)assert.deepEqual(s,[]);
       else if(b.sibling)assert.deepEqual(s,['brook']);
       else if(key==='muskegon'&&id===163)assert.deepEqual(s,[]);
       else{
         assert.ok(s.includes('brown'));
-        if(![main,'manistee','muskegon','pigeon'].includes(key))assert.ok(s.includes('brook'));
+        if(![main,'manistee','muskegon','pigeon','rifle','sturgeon-delta'].includes(key))assert.ok(s.includes('brook'));
       }
       const ref=reference(key,id);
-      if(b.sibling){
+      if(b.sibling||b.tributary||key==='sturgeon-west'){
         assert.equal(ref.station,undefined);
         assert.equal(station(key,registry,id),undefined);
       }else{
@@ -50,7 +52,7 @@ test('all eleven maps match the existing site IDs, station identities and exact 
       assert.equal(select(key,id)[0],id);
       assert.equal(link(b.water,id),'/map.html?reach='+key+'&site='+id);
     }
-    if(!b.sibling)assert.ok(RIVERS.find(r=>r.id===b.river).gauges.some(g=>g.id===b.station));
+    if(b.station)assert.ok(RIVERS.find(r=>r.id===b.river).gauges.some(g=>g.id===b.station));
     assert.deepEqual(b.mapped.map(r=>r[0]).sort(),rows.filter(r=>r.locationStatus==='catalog').map(r=>r.id).sort());
     if(key===main||key===south||b.reviewed){assert.equal(b.stationPlace,undefined);continue;}
     const point=all.find(p=>p.id===b.stationPlace),g=registry.find(g=>g.id===b.station);
@@ -77,7 +79,7 @@ test('order follows the DNR stream paths and each path meets the next at its rev
       const [x,y]=project(b.change),[a,c]=project(lines[1][0]);
       assert.ok(Math.hypot(x-a,y-c)<5);
     }
-    assert.ok(streets.some(s=>s[1]===road[key]));
+    assert.ok(streets.some(s=>s[1]===road[b.tributary?'rifle':key]),key);
     const indices=lines.flatMap((line,i)=>line.map(()=>i));
     const points=lines.flat().map(project);
     let prev=-1;
@@ -132,8 +134,8 @@ test('Mio, the wrong river and expired measurements cannot fill the North Branch
 
 test('the river view stays routeless and every local asset is available to the worker',()=>{
   const sw=read('sw.js');
-  for(const path of ['trout-north.js','trout-black.json','trout-muskegon.json','trout-pigeon.json','trout-west-places.js','trout-west.js','trout-manistee.json','trout-little-manistee.json','trout-pere-marquette.json','trout-reaches.js','trout-river.css','trout-river-view.js','trout-river-chart.js','trout-corridors.json','trout-south-branch.json','trout-main-stem.json']){
-    assert.ok(sw.includes('/'+path+'?v=20261219-2'));
+  for(const path of ['trout-system-places.js','trout-systems.js','trout-rifle.json','trout-boardman.json','trout-sturgeon.json','trout-sturgeon-delta.json','trout-north.js','trout-black.json','trout-muskegon.json','trout-pigeon.json','trout-west-places.js','trout-west.js','trout-manistee.json','trout-little-manistee.json','trout-pere-marquette.json','trout-reaches.js','trout-river.css','trout-river-view.js','trout-river-chart.js','trout-corridors.json','trout-south-branch.json','trout-main-stem.json']){
+    assert.ok(sw.includes('/'+path+'?v=20261219-3'));
   }
   assert.doesNotMatch(read('trout-river-view.js')+read('trout-reaches.js'),/maps\.google|google\.com\/maps|maps\.apple|\/maps\/dir|navigator\.geolocation/);
   const guide=read('stream/ausable-river.html');
@@ -326,4 +328,81 @@ test('Croton, Newaygo and Bridgeton are distinct and subject to the Muskegon exc
   for(const [gauge,[k,id]] of Object.entries(globalThis.TroutNorth.stationLinks)){
     assert.equal(station(k,entries,id).id,gauge);
   }
+});
+
+test('Sage Lake separates the seasonal upper Rifle from Type 3 and the Sterling gauge stays on the main stem',()=>{
+  assert.equal(boundary('rifle',205).name,'Sage Lake Road');
+  assert.equal(rule('rifle',0,winter).fishing,false);
+  assert.equal(rule('rifle',1,winter).fishing,true);
+  assert.equal(rule('rifle',1,winter).label,'Type 3');
+  assert.doesNotMatch(rule('rifle',1,winter).note,/Release|one rainbow/);
+  assert.equal(rule('rifle',0,'2026-04-25').fishing,true);
+  const rifle=json('trout-rifle'), mouths=globalThis.TroutSystemPlaces.filter(p=>p.source==='junction');
+  assert.equal(mouths.length,6);
+  for(const row of mouths){
+    const key=row.id.slice(6),p=rifle.streams[key].at(-1);
+    assert.deepEqual(p,[row.lon,row.lat]);
+    const parent=key==='wilkins'?rifle.streams.houghton:rifle.lines.flat();
+    assert.ok(parent.some(t=>t[0]===p[0]&&t[1]===p[1]));
+    assert.equal(rule(key,0,winter).fishing,false);
+    assert.equal(rule(key,0,'2027-04-01'),null);
+    assert.equal(reference(key,row.id).station,undefined);
+    assert.match(globalThis.TroutWest.warning(row),/junction/);
+    if(key!=='rifle-west')assert.ok(read('stream/'+key+'-creek-michigan.html').includes('reach='+key));
+  }
+});
+test('Boardman separates the disputed catalog pin, rule crossing, lake and two USGS references',()=>{
+  assert.equal(select('boardman',146)[2],null);
+  assert.deepEqual(branches.boardman.held,[146]);
+  assert.deepEqual(geo.boardman.lines[1][0],[-85.630667,44.674978]);
+  assert.ok(geo.boardman.lines[1].every(([,y])=>y<44.73));
+  assert.equal(reference('boardman',147).station,'04126970');
+  assert.equal(reference('boardman','rule-beitner').station,'04127200');
+  assert.equal(RIVERS.find(r=>r.id==='boardman').primaryGauge,'04126970');
+  const entries=globalThis.TroutMapData.assemble(all,registry,[],now);
+  for(const q of ['Bitner Road','Beitner Road']){
+    const rows=entries.filter(r=>globalThis.TroutMapData.matches(r,{mode:'sites',query:q}));
+    assert.deepEqual(rows.map(r=>r.id).sort(),[146,'rule-beitner']);
+    assert.equal(rows.find(r=>r.id===146).point,null);
+  }
+  assert.match(read('trout-river-view.js'),/while the weir is in place/);
+});
+test('two Sturgeons and the West Branch preserve distinct station and reach identities',()=>{
+  assert.equal(geo.sturgeon.lines[0].some(p=>String(p)===String(geo['sturgeon-west'].lines[0].at(-1))),true);
+  assert.equal(rule('sturgeon-west',0,winter).fishing,false);
+  assert.equal(reference('sturgeon-west',114).station,undefined);
+  assert.equal(select('sturgeon',183),null);
+  assert.equal(select('sturgeon-delta',116),null);
+  for(const [key,id,gauge] of [['sturgeon','rule-webb','04127997'],['sturgeon-delta',183,'04057510'],['boardman','rule-beitner','04127200']]){
+    assert.equal(reference(key,id).station,gauge);
+    assert.equal(rule(key,boundary(key,id).up,winter).fishing,false);
+    assert.match(rule(key,boundary(key,id).down,winter).note,/Release brook/);
+    assert.equal(rule(key,1,'2027-04-01'),null);
+  }
+});
+test('new government records, titles, links and coordinates are distinct and searchable',()=>{
+  assert.equal(new Set(all.map(r=>r.id)).size,all.length);
+  const entries=globalThis.TroutMapData.assemble(all,registry,[],now);
+  for(const [id,[key,site]] of Object.entries(globalThis.TroutSystems.stationLinks)){
+    assert.equal(station(key,entries,site).id,id);
+  }
+  const launches=globalThis.TroutSystemPlaces.filter(r=>r.source==='launch');
+  assert.equal(launches.length,10);
+  assert.equal(new Set(launches.map(r=>r.globalId)).size,10);
+  for(const p of globalThis.TroutSystemPlaces)assert.deepEqual(p.s,[]);
+});
+
+test('Mayfield starts a separate series and old daily caches cannot masquerade as the new primary',()=>{
+  const old={id:'boardman',conditions:{flow:400},trend:'rising',
+    allGauges:[{id:'04127200',conditions:{flow:400}},{id:'04126970',conditions:{flow:90}}]};
+  const rifle={id:'rifle-river',conditions:{flow:223}};
+  const result=reconcileDaily({rivers:[old,rifle]}).rivers;
+  assert.equal(result[0].conditions.flow,90);
+  assert.equal(result[0].primaryGauge,'04126970');
+  assert.equal(result[0].trend,null);
+  assert.equal(old.conditions.flow,400);
+  assert.equal(result[1],rifle);
+  assert.equal(reconcileDaily({rivers:[{...old,allGauges:[]}]}).rivers[0].conditions,null);
+  assert.equal(seriesKey('boardman'),'boardman:04126970');
+  for(const r of RIVERS.filter(r=>r.id!=='boardman'))assert.equal(seriesKey(r.id),r.id);
 });
