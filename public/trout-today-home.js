@@ -132,7 +132,7 @@
     else if(!valid)statusText=busy?'Checking the latest USGS readings…':problem;
     else if(!good.length)statusText='No stretch meets all the checks'+current+'.';
     if(status.textContent!==statusText)status.textContent=statusText;
-    const excluded=river.value!=='all'&&rest.find(p=>['hot','warm','warming','cold'].includes(p.state));
+    const excluded=river.value==='all'?null:rest.find(p=>['hot','warm','warming','cold'].includes(p.state));
     const html=main?primary(main,alternatives[0],main===good[0],now):
       `<div class="trip-empty"><h3>${river.value==='all'?'Check before you go':esc(titles.get(river.value))}</h3>
        <p>${!ruleWindow?'The reviewed dates have ended.':!valid?'No current recommendation is available.':
