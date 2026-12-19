@@ -56,9 +56,8 @@ export async function snapshot(date=new Date()){
     const tempF=fahrenheit(tempC),temperature=temperatureEvidence(reading,temperatures,+date,day);
     return {id:g.id,conditions:{flow,tempF,observationTimes,observationStates,stats,do_mgl,trace,temperature,forecast:null}};
   })}));
-  const left=deadline-Date.now();
   await attachWeather(rivers.flatMap(r=>r.allGauges),live,+date,deadline-Date.now());
-  return {left:process.env.VERCEL_ENV==='preview'?left:undefined,version:1,day,checkedAt:date.toISOString(),rivers,windows:hatchWindows(date)};
+  return {version:1,day,checkedAt:date.toISOString(),rivers,windows:hatchWindows(date)};
 }
 
 // Coalesce simultaneous page loads in one warm instance. Cache partial outages
