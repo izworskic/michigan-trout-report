@@ -30,6 +30,7 @@
       '<strong>No clear hatch window left today.</strong> ';
   }
   function advice(row,other){
+    if(row.window?.postpone)return '';
     const {water:w}=row;
     const relative=other&&w.temp-other.water.temp;
     const otherStation=other?other.water.gauge.toLowerCase().startsWith('near ')?
@@ -59,7 +60,7 @@
   function backup(row,now){
     const p=T.otherRiver(data,row,now);
     if(!p)return '';
-    return `<a class="temp-other" href="${mapLink(p)}">If leaving now, try ${esc(p.title)} · ${esc(p.place)} (${p.water.temp}°F) →</a>`;
+    return `<a class="temp-other" href="${mapLink(p)}">${row.window?.postpone?'Compare':'If leaving now, try'} ${esc(p.title)} · ${esc(p.place)} (${p.water.temp}°F) →</a>`;
   }
   function primary(row,other,first,now){
     const w=row.water;
@@ -68,10 +69,11 @@
     const crossDay=M.day(Date.parse(w.flowAt))!==M.day(Date.parse(w.tempAt));
     const measuredAt=t=>crossDay?fullTime(t):time(t)+' ET';
     return `<article class="trip-result">
-      <div class="trip-kicker">${first&&row.window?.kind!=='switch'?'First choice':'Your comparison'} · ${esc(row.place)}</div>
+      <div class="trip-kicker">${first&&row.window?.start!=null?'First choice':'Your comparison'} · ${esc(row.place)}</div>
       <h3 id="tripName" tabindex="-1">${esc(row.title)}</h3>
       <p class="trip-reach">${esc(row.rule.reach)} · ${esc(row.rule.label)}</p>
       ${root.TroutTemperature?.verdict(row)||''}
+      ${root.TroutWeather?.details(row)||''}
       <div class="trip-water">
         <div><span>Water temperature</span><strong>${w.temp}°F</strong>${same?'':'<small>'+measuredAt(w.tempAt)+'</small>'}</div>
         <div><span>Flow · ${pct}</span><strong>${fmt(w.flow)} <small>cfs</small></strong>${same?'':'<small>'+measuredAt(w.flowAt)+'</small>'}</div>
@@ -91,8 +93,8 @@
   function alternative(p,best){
     const w=p.water;
     return `<button type="button" class="trip-alt" data-select="${esc(p.id)}">
-      <span><strong>${esc(p.title)}</strong>${esc(p.place)}<em>${esc(p.window?.title)}</em></span>
-      <span><b>${best?'First choice · ':''}${w.temp}°F · ${fmt(w.flow)} cfs</b>${esc(w.thermal?.short||'Temperature trend unavailable')}<br>Flow · ${esc(w.trend?.short||'Trend unavailable')}</span>
+      <span><strong>${esc(p.title)}</strong>${esc(p.place)}<em>${esc(p.window?.title)}</em>${esc(p.window?.reason)}</span>
+      <span><b>${best&&p.window?.start!=null?'First choice · ':''}${w.temp}°F · ${fmt(w.flow)} cfs</b>${esc(w.thermal?.short||'Temperature trend unavailable')}<br>Flow · ${esc(w.trend?.short||'Trend unavailable')}</span>
     </button>`;
   }
   function skipped(p){
@@ -124,7 +126,8 @@
     const main=chosen||good[0];
     const alternatives=good.filter(p=>p!==main);
     const problem=T.coverage(data,now),valid=!problem;
-    const label=good.length+(good.length===1?' pick':' picks')+' from '+rows.length+(rows.length===1?' stretch':' stretches');
+    const timed=good.filter(p=>p.window?.start!=null).length;
+    const label=timed+(timed===1?' window':' windows')+' from '+rows.length+(rows.length===1?' stretch':' stretches');
     const current=valid?' · Checked '+time(data.checkedAt)+' ET':'';
     const ruleWindow=M.day(now)>=M.start&&M.day(now)<=M.end;
     let statusText=label+current;
@@ -164,10 +167,10 @@
     if(busy)return;
     busy=true;
     el('today').setAttribute('aria-busy','true');
-    status.textContent='Checking flow, temperature and today’s rules…';
+    status.textContent='Checking flow, temperature, weather and today’s rules…';
     refresh.disabled=true;refresh.textContent='Checking…';
     data=await T.load();
-    busy=false;el('today').removeAttribute('aria-busy');refresh.disabled=false;refresh.textContent='Recheck gauges';
+    busy=false;el('today').removeAttribute('aria-busy');refresh.disabled=false;refresh.textContent='Recheck conditions';
     render(true);
   }
   river.onchange=gear.onchange=change;

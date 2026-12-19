@@ -7,9 +7,15 @@ import {hatchWindows} from '../api/trout-today.js';
 export async function verifyToday(browser){
   const origin='http://trout.test',initial=Date.parse('2026-12-19T13:00Z');
   const stamp=ms=>new Date(ms).toISOString();
-  const gauge=(id,flow,tempF,now,values,temps=true)=>({id,conditions:{flow,tempF,stats:{p25:80,p50:100,p75:135},
+  const gauge=(id,flow,tempF,now,values,mode='good')=>({id,conditions:{flow,tempF,stats:{p25:80,p50:100,p75:135},
+    forecast:!values||mode==='weather-out'?null:{station:id,point:'43.4347,-85.6653',grid:'GRR/40,69',
+      issued:stamp(now-3600000),hours:Array.from({length:8},(_,i)=>{
+        const rain=mode==='rain'&&i>=2||mode==='clearing'&&i<2;
+        return {at:stamp((Math.floor(now/3600000)+i)*3600000),air:37,wind:6,gust:12,sky:81,
+          type:mode==='storm'&&i===1?'thunder':rain?'rain':'unspecified',pop:rain?75:10};
+      })},
     trace:values?{station:id,end:stamp(now-3600000),values}:null,
-    temperature:temps&&tempF!=null?{station:id,end:stamp(now-1800000),
+    temperature:mode!=='temperature-out'&&tempF!=null?{station:id,end:stamp(now-1800000),
       values:tempF===43?[...Array(89).fill(42.4),...Array(8).fill(43)]:Array(25).fill(tempF),
       days:tempF===43?[18,17,16].map(d=>({day:'2026-12-'+d,morning:40,afternoon:d===16?40:41})):[],
       light:{sunriseMin:460,sunsetMin:1020}}:null,
@@ -29,8 +35,8 @@ export async function verifyToday(browser){
         requests++;
         if(mode==='fail')return route.fulfill({status:503,json:{}});
         return route.fulfill({json:{version:1,day:'2026-12-19',checkedAt:stamp(now),windows:hatchWindows(new Date(now)),
-          rivers:[{id:'muskegon',allGauges:[gauge('04121970',100,mode==='hot'?70:43,now,
-            mode==='history-out'?null:Array.from({length:97},(_,i)=>Math.max(100,118-i*.25)),mode!=='temperature-out')]},
+          rivers:[{id:'muskegon',allGauges:[gauge('04121970',100,mode==='hot'?70:['rain','clearing','storm'].includes(mode)?49:43,now,
+            mode==='history-out'?null:Array.from({length:97},(_,i)=>Math.max(100,118-i*.25)),mode)]},
             {id:'manistee',allGauges:[gauge('04124200',109,41,now,mode==='hot'?Array(25).fill(109):Array.from({length:25},(_,i)=>85+i))]},
             {id:'ausable',allGauges:[gauge('04135800',119,39,now)]},
             {id:'rifle-river',allGauges:[gauge('04142000',98,null,now)]}]}});
@@ -55,6 +61,15 @@ export async function verifyToday(browser){
     const tempPlot=await lead.locator(temp+' polyline').getAttribute('points');
     assert.equal(tempPlot.split(' ').length,97);
     assert.match(await lead.locator('.temp-call').innerText(),/Aim for 1–3 pm ET.*2 of 3/);
+    const weather='.wx-hours',weatherToggle=weather+' summary';
+    await lead.locator(weatherToggle).press('Enter');
+    const wx=await lead.locator(weather).innerText();
+    assert.match(wx,/Wind \/ gust/);assert.match(wx,/81%/);
+    assert.equal(await lead.locator('.wx-pick').count(),2);
+    assert.match(await lead.locator('.wx-pick').first().innerText(),/1 pm/);
+    await fits();
+    await lead.locator(weatherToggle).press('Space');
+    assert.equal(await lead.locator(weather+' table').isVisible(),false);
     assert.match(await lead.locator(temperatureToggle).innerText(),/Warming/);
     await lead.locator(temperatureToggle).press('Enter');
     const readings=await lead.locator(temp).innerText();
@@ -103,6 +118,8 @@ export async function verifyToday(browser){
     assert.match(page.url(),/reach=muskegon&site=156&method=lure/);
     assert.match(await panel.innerText(),/spinner/);
     assert.match(await panel.innerText(),/Aim for 1–3 pm/);
+    await panel.locator(weatherToggle).click();
+    assert.equal(await panel.locator(weather).innerText(),wx);
     assert.equal(await panel.locator(temp+' polyline').getAttribute('points'),tempPlot);
     await panel.locator(temperatureToggle).click();
     assert.equal(await panel.locator(temp).innerText(),readings);
@@ -111,12 +128,14 @@ export async function verifyToday(browser){
     assert.match(await page.locator('[data-gauge-place="156"] .gauge-trend').textContent(),/Leveling off/);
     await panel.locator(toggle).click();
     await page.clock.fastForward(60000);
+    assert.equal(await panel.locator(weather+' table').isVisible(),true);
     assert.equal(await panel.locator(temp+' svg').isVisible(),true);
     assert.equal(await panel.locator('.flow-figure table').isVisible(),true);
     await page.locator('#canvas svg').waitFor();
     await fits();
     await page.fill('#when','2026-12-20');
     assert.equal(await panel.isVisible(),false);
+    assert.equal(await panel.locator(weather).count(),0);
     assert.equal(await panel.locator(temp).count(),0);
     assert.equal(await panel.locator(plot).count(),0);
     assert.equal(await page.locator('#gaugeRows .gauge-trend').count(),0);
@@ -124,6 +143,7 @@ export async function verifyToday(browser){
     await panel.waitFor();
     await page.click('#browse');
     await page.click('[data-place="165"]');
+    assert.equal(await panel.locator(weather).count(),0);
     assert.equal(await panel.locator(temp).count(),0);
     assert.doesNotMatch(await panel.innerText(),/spinner|43°F/);
     assert.equal(await panel.locator(plot).count(),0);
@@ -135,6 +155,7 @@ export async function verifyToday(browser){
     assert.equal(await page.locator('#tripName').isVisible(),false);
     assert.equal(requests,count);
     assert.match(await page.locator('#tripStatus').innerText(),/paused/);
+    assert.equal(await lead.locator(weather).count(),0);
     assert.equal(await lead.locator(plot).count(),0);
     assert.equal(await lead.locator(temp).count(),0);
     now=initial+3601000;mode='history-out';
@@ -149,11 +170,22 @@ export async function verifyToday(browser){
     await lead.getByText(/Temperature trend unavailable/).waitFor();
     assert.equal(await lead.locator(temp).count(),0);
     assert.equal(await lead.locator(plot).count(),1);
+    for(const [scenario,message] of [['rain',/Fish before 11 am/],['clearing',/Aim for 11 am–1 pm/],
+      ['storm',/Postpone this trip/],['weather-out',/hourly forecast is incomplete/]]){
+      mode=scenario;
+      await page.click('#tripRefresh');
+      await lead.locator('.temp-call').filter({hasText:message}).waitFor();
+      assert.equal(await lead.locator(plot).count(),1);
+      assert.equal(await lead.locator(temp).count(),1);
+      if(mode==='storm'||mode==='weather-out')assert.equal(await lead.locator('.wx-pick').count(),0);
+      if(mode==='weather-out')assert.equal(await lead.locator(weather).count(),0);
+    }
     mode='hot';
     await page.click('#tripRefresh');
     await page.locator('[data-reason="hot"]').waitFor();
     assert.doesNotMatch(await lead.innerText(),/Zebra Midge/);
     assert.equal(await lead.locator('.temp-call').count(),0);
+    assert.equal(await lead.locator(weather).count(),0);
     await lead.locator(temperatureToggle).click();
     assert.match(await lead.locator(temp).innerText(),/70°F/);
     await fits();
@@ -175,7 +207,7 @@ export async function verifyToday(browser){
     await page.locator('#tripStatus').getByText(/paused/).waitFor();
     assert.equal(await page.locator('#tripName').isVisible(),false);
     assert.deepEqual(errors,[]);
-    console.log('PASS '+width+'px trip windows, temperature and flow charts, map, date, gear, alternate rivers, outages, heat and expiry');
+    console.log('PASS '+width+'px weather windows, rain, storms, temperature and flow charts, map, date, gear, alternate rivers, outages, heat and expiry');
     await ctx.close();
   }
 }

@@ -2,6 +2,7 @@
 // No model calls, personalization or client-supplied USGS parameters.
 import { fetchAllStats, fetchLiveReadings, fetchFlowHistory, fetchTemperatureHistory, flowTrace } from '../lib/usgs.js';
 import { fahrenheit, temperatureEvidence } from '../lib/trout-temperature.js';
+import { attachWeather } from '../lib/trout-weather.js';
 import { buildConditions } from '../lib/rater.js';
 import { RIVERS } from '../lib/rivers.js';
 import { MAYFLIES, detroitCalendar, inSeason } from '../lib/mayfly-forecast.js';
@@ -39,6 +40,7 @@ export function hatchWindows(date){
 }
 
 export async function snapshot(date=new Date()){
+  const deadline=Date.now()+8500;
   const day=localDate(date);
   const [live,normals,history,temperatures]=await Promise.all([
     fetchLiveReadings(ids,{timeoutMs:7500}),
@@ -52,8 +54,9 @@ export async function snapshot(date=new Date()){
     // Keep the original precision for small streams and exact trend endpoints.
     const flow=reading?.flow??null,trace=flowTrace(reading,history,+date);
     const tempF=fahrenheit(tempC),temperature=temperatureEvidence(reading,temperatures,+date,day);
-    return {id:g.id,conditions:{flow,tempF,observationTimes,observationStates,stats,do_mgl,trace,temperature}};
+    return {id:g.id,conditions:{flow,tempF,observationTimes,observationStates,stats,do_mgl,trace,temperature,forecast:null}};
   })}));
+  await attachWeather(rivers.flatMap(r=>r.allGauges),live,+date,deadline-Date.now());
   return {version:1,day,checkedAt:date.toISOString(),rivers,windows:hatchWindows(date)};
 }
 

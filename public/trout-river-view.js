@@ -234,11 +234,12 @@
     const trend=w?.trend?root.TroutFlow.figure(w):w?.flow>0?'<p class="sub">Flow trend unavailable. Recent gauge history is incomplete or too old.</p>':'';
     const temp=row.window&&!w.thermal?'':root.TroutTemperature?.details(w)||'';
     const other=planner.otherRiver(tripData,row,now);
-    const backup=other?`<a class="temp-other" href="${esc(other.link+(method==='any'?'':'&method='+method))}">If leaving now, try ${esc(other.title)} · ${esc(other.place)} (${other.water.temp}°F) →</a>`:'';
+    const backup=other?`<a class="temp-other" href="${esc(other.link+(method==='any'?'':'&method='+method))}">${row.window?.postpone?'Compare':'If leaving now, try'} ${esc(other.title)} · ${esc(other.place)} (${other.water.temp}°F) →</a>`:'';
     const summary=row.eligible?`${root.TroutTemperature?.verdict(row)||''}
+      ${root.TroutWeather?.details(row)||''}
       <p>${w.temp}°F · ${w.flow.toLocaleString('en-US')} cfs · ${esc(w.gauge)}</p>
       ${temp}${trend}
-      <p>${!row.window||w.trend?.note||!row.normal?row.reason+' ':''}${esc(timing+planner.tactic(row))}</p>
+      ${row.window?.postpone?'':'<p>'+(!row.window||w.trend?.note||!row.normal?row.reason+' ':'')+esc(timing+planner.tactic(row))+'</p>'}
       <div class="sub">${esc(observed)}</div>`:
       '<p>'+esc(row.reason)+'</p>'+(w?.thermal?'<p>'+w.temp+'°F · '+esc(planner.fullTime(w.tempAt))+'</p>':'')+temp+
         (w?.trend?'<p>'+esc(w.gauge)+' · '+w.flow.toLocaleString('en-US')+' cfs · '+esc(planner.fullTime(w.flowAt))+'</p>':'')+trend;

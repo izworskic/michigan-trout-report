@@ -10,10 +10,12 @@ import '../public/trout-systems.js';
 import '../public/trout-reaches.js';
 import '../public/trout-flow.js';
 import '../public/trout-temperature.js';
+import '../public/trout-weather.js';
 import '../public/trout-today.js';
 import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
 import {parseFlowHistory,parseTemperatureHistory,parseLiveObservations,flowTrace,temperatureTrace} from '../lib/usgs.js';
 import {temperatureEvidence,fahrenheit} from '../lib/trout-temperature.js';
+import {hourlyGrid,attachWeather} from '../lib/trout-weather.js';
 
 const {TroutToday:T,TroutReaches:M}=globalThis;
 const now=Date.parse('2026-12-19T13:00:00Z'),H=3600000;
@@ -149,11 +151,15 @@ test('Detroit date, guide cutoff, old snapshot, season and gear exceptions updat
   assert.ok(T.assess(feed(aug),'pigeon',96,2,'fly',aug).eligible);
   assert.ok(!T.compare(null,{now:aug}).some(x=>x.eligible));
 });
-test('live endpoint uses four bounded public requests, no caller-supplied IDs, and caches shared results',async t=>{
+test('live endpoint shares four USGS batches and looks up weather only at a qualifying gauge',async t=>{
   const requests=[],dt=new Date();
   let missingSensor=null;
   t.mock.method(globalThis,'fetch',async url=>{
     requests.push(url);
+    if(url.includes('api.weather.gov')){
+      const properties=url.includes('/points/')?point:gridData(+dt);
+      return {ok:true,json:async()=>({properties})};
+    }
     const normal=url.includes('observationNormals');
     const properties={monitoring_location_id:'USGS-04121970'};
     if(url.includes('/continuous/items')){
@@ -176,10 +182,12 @@ test('live endpoint uses four bounded public requests, no caller-supplied IDs, a
     await handler({method:'GET',query:{station:'99999999'}},res);return res;
   };
   const [a,b]=await Promise.all([call(),call()]);await call();
-  assert.equal(a.code,200);assert.equal(b.code,200);assert.equal(requests.length,4);
-  assert.ok(requests.every(s=>s.startsWith('https://api.waterdata.usgs.gov/')&&!s.includes('99999999')));
+  assert.equal(a.code,200);assert.equal(b.code,200);assert.equal(requests.length,6);
+  assert.deepEqual(requests.slice(4),['https://api.weather.gov/points/43.4500,-85.6600',point.forecastGridData]);
+  const usgs=requests.slice(0,4);
+  assert.ok(usgs.every(s=>s.startsWith('https://api.waterdata.usgs.gov/')&&!s.includes('99999999')));
   assert.match(a['Cache-Control'],/s-maxage=/);
-  for(const p of T.places.filter(p=>p.station))assert.ok(requests.every(url=>url.includes(p.station)));
+  for(const p of T.places.filter(p=>p.station))assert.ok(usgs.every(url=>url.includes(p.station)));
   const d=a.payload;
   assert.equal(croton(d,Date.now()).water.temp,50);
   for(const [code,hours] of [['00060',26],['00010',90]]){
@@ -189,6 +197,7 @@ test('live endpoint uses four bounded public requests, no caller-supplied IDs, a
   }
   assert.equal(croton(d,Date.now()).water.trend.dayText,'−31.4%');
   assert.equal(croton(d,Date.now()).water.thermal.full,0);
+  assert.equal(croton(d,Date.now()).water.forecast.hours[0].air,41);
   assert.ok(croton(d,Date.now()).water.thermal.light.sunriseMin>0);
   assert.equal(d.rivers.find(r=>r.id==='boardman').allGauges[0].conditions.tempF,null);
   missingSensor='00060';
@@ -199,6 +208,7 @@ test('live endpoint uses four bounded public requests, no caller-supplied IDs, a
   const noTemp=croton(await snapshot(),Date.now());
   assert.ok(noTemp.eligible&&noTemp.water.trend);assert.equal(noTemp.water.thermal,null);
   assert.equal(noTemp.window.kind,'check');
+  assert.equal(requests.filter(u=>u.includes('api.weather.gov')).length,2);
   t.mock.method(globalThis,'fetch',async()=>{throw Error('Outage');});
   const failure=await snapshot();
   assert.ok(!T.compare(failure).some(p=>p.eligible));
@@ -366,6 +376,7 @@ const warmDays=[18,17,16].map((d,i)=>({day:'2026-12-'+d,morning:40,afternoon:[40
 function setTraces(g,values,days=[]){
   const c=g.conditions,station=g.id;
   c.tempF=values.at(-1);
+  c.forecast=calm(station,Date.parse(c.observationTimes.temp_c)+25*60000);
   c.trace={station,end:c.observationTimes.flow,values:Array(97).fill(c.flow)};
   c.temperature={station,end:c.observationTimes.temp_c,values,days,light:{sunriseMin:490,sunsetMin:1020}};
   return c;
@@ -437,4 +448,152 @@ test('a replacement needs a different river, compatible temperature, open season
   alt.temperature=null;
   assert.equal(pick('bait'),null);
   assert.equal(T.otherRiver(d,croton(d,ten,'fly'),ten+H+1),null);
+});
+
+const point={gridId:'GRR',gridX:40,gridY:69,forecastGridData:'https://api.weather.gov/gridpoints/GRR/40,69'};
+function gridData(t=ten){
+  const top=Math.floor(t/H)*H;
+  const layer=(value,unit)=>({uom:unit?'wmoUnit:'+unit:null,values:[{validTime:date(top-6*H)+'/P1DT6H',value}]});
+  return {...point,updateTime:date(t-H),temperature:layer(5,'degC'),skyCover:layer(80,'percent'),
+    windSpeed:layer(11.112,'km_h-1'),windGust:layer(22.224,'km_h-1'),probabilityOfPrecipitation:layer(12,'percent'),
+    weather:layer([{weather:null,coverage:null}])};
+}
+function calm(id,t=ten){
+  return {station:id,point:'43.4347,-85.6653',...hourlyGrid(gridData(t),'GRR/40,69',t)};
+}
+
+test('NWS merged intervals retain real missing values and distinguish snow, rain, thunder and unspecified precipitation',()=>{
+  const g=gridData(),get=()=>hourlyGrid(g,'GRR/40,69',ten+15*60000);
+  assert.deepEqual(get().hours[0],{at:date(ten),air:41,sky:80,pop:12,wind:7,gust:14,type:'unspecified'});
+  assert.equal(get().hours.length,14);
+  for(const [weather,intensity,type] of [['snow_showers','light','snow'],['rain_showers','light','rain'],
+    ['thunderstorms',null,'thunder'],['rain','heavy','heavy'],['freezing_drizzle','light','ice']]){
+    g.weather.values[0].value=[{weather,intensity}];assert.equal(get().hours[0].type,type);
+  }
+  g.weather.values[0].value=[{weather:'rain'},{weather:'snow'}];
+  assert.equal(get().hours[0].type,'mix');
+  g.windGust.values[0].value=null;
+  assert.equal(get().hours[0].gust,null);
+  g.skyCover.values=[{validTime:date(ten)+'/PT2H',value:0},{validTime:date(ten+3*H)+'/PT5H',value:70}];
+  assert.equal(get().hours.length,2);assert.equal(get().hours[0].sky,0);
+  g.skyCover.values.push({validTime:date(ten+H)+'/PT2H',value:50});
+  assert.equal(get().hours.length,1);
+  g.probabilityOfPrecipitation.values[0].value=null;
+  assert.equal(get(),null);
+});
+test('reject the wrong grid, units, invalid issue times and partial hours, including across Michigan midnight and DST',()=>{
+  const get=(g,t=ten)=>hourlyGrid(g,'GRR/40,69',t);
+  for(const change of [{gridX:41},{updateTime:date(ten+1)},{updateTime:date(ten-12*H-1)},
+    {updateTime:'2026-12-19T14:00:00'}, {skyCover:null},{weather:null}]){
+    assert.equal(get({...gridData(),...change}),null);
+  }
+  for(const prop of ['windSpeed','temperature','skyCover','probabilityOfPrecipitation']){
+    const g=gridData();g[prop].uom='unknown';assert.equal(get(g),null);
+  }
+  for(const validTime of [date(ten+1)+'/PT2H',date(ten)+'/PT30M',date(ten)+'/P1W']){
+    const g=gridData();g.windSpeed.values[0].validTime=validTime;
+    assert.equal(get(g),null);
+  }
+  for(const [at,count] of [['2026-12-20T04:29Z',1],['2026-03-08T05:01Z',23],['2026-11-01T04:01Z',25]]){
+    const t=Date.parse(at),g=gridData(t);
+    for(const layer of Object.values(g))if(layer?.values)layer.values[0].validTime=date(Math.floor(t/H)*H)+'/P2D';
+    const rows=get(g,t).hours;
+    assert.equal(rows.length,count);assert.ok(rows.every(h=>M.day(Date.parse(h.at))===M.day(t)));
+  }
+});
+test('only a validated point can select a grid and an office failure stays local',async t=>{
+  const d=withWater(Array(25).fill(42)),a=d.rivers[0].allGauges[0],b=d.rivers[1].allGauges[0];
+  setTraces(b,Array(25).fill(42));a.conditions.forecast=b.conditions.forecast=null;
+  const live={[a.id]:{tempLocation:[-85.6653,43.4347]},[b.id]:{tempLocation:[-85.8209,44.3631]}};
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    requests.push(url);assert.ok(opts.signal);
+    let properties;
+    if(url.endsWith('43.4347,-85.6653'))properties=point;
+    else if(url.endsWith('44.3631,-85.8209'))properties={...point,forecastGridData:'https://example.com/gridpoints/GRR/40,69'};
+    else if(url===point.forecastGridData)properties=gridData();
+    return {ok:true,json:async()=>({properties})};
+  });
+  await attachWeather([a,b],live,ten,200);
+  assert.equal(requests.length,0);
+  await attachWeather([a,b],live,ten,2000);
+  assert.equal(a.conditions.forecast.station,a.id);assert.equal(b.conditions.forecast,null);
+  assert.equal(requests.length,3);assert.ok(requests.every(q=>q.startsWith('https://api.weather.gov/')));
+  a.conditions.forecast=null;
+  t.mock.method(globalThis,'fetch',async()=>{throw Error('NWS outage');});
+  await attachWeather([a],live,ten,2000);
+  assert.equal(a.conditions.forecast,null);assert.ok(a.conditions.trace&&a.conditions.temperature);
+});
+
+function weatherTrip(edit,temp=49,at=ten,days=[]){
+  const d=withWater(Array(97).fill(temp),days,at);
+  const c=d.rivers[0].allGauges[0].conditions;
+  edit(c.forecast.hours,c,d);
+  return croton(d,at);
+}
+const period=(rows,lo,hi,patch)=>rows.slice(lo,hi).forEach(h=>Object.assign(h,patch));
+test('the same water can favor now, two hours later, or a recheck as weather changes',()=>{
+  const wet={type:'rain',pop:75};
+  const earlier=weatherTrip(h=>period(h,2,7,wet));
+  assert.equal(earlier.window.kind,'go');assert.match(earlier.window.title,/before 12 pm/);
+  assert.match(earlier.window.reason,/Rain possible/);
+  const closing=weatherTrip(h=>period(h,1,7,wet),49,ten+30*60000);
+  assert.equal(closing.window.kind,'check');assert.match(closing.window.reason,/Little time/);
+  const later=weatherTrip(h=>period(h,0,2,wet));
+  assert.equal(later.window.kind,'later');assert.equal(later.window.start,2);
+  assert.match(later.window.reason,/75% to 12%/);
+  const windy=weatherTrip(h=>period(h,0,2,{wind:16,gust:28}));
+  assert.equal(windy.window.start,2);assert.match(windy.window.reason,/Gusts ease/);
+  const cold=weatherTrip(h=>period(h,2,7,{air:48}),42);
+  assert.equal(cold.window.start,2);assert.match(cold.window.reason,/Air averages/);
+  assert.equal(cold.water.temp,42);
+  assert.equal(weatherTrip(h=>period(h,2,7,{air:48}),54).window.kind,'go');
+  const snow=weatherTrip(h=>period(h,2,7,{pop:36,type:'snow'}));
+  assert.match(snow.window.reason,/Snow/);assert.doesNotMatch(snow.window.reason,/Rain/);
+});
+test('cloud cover and rising flow can break close weather comparisons',()=>{
+  const candidate=(clouds,rising=false)=>weatherTrip((h,c,d)=>{
+    d.windows=[];
+    period(h,0,2,{sky:10,pop:40,type:'rain'});
+    period(h,2,7,{sky:clouds});
+    if(rising)c.trace.values=ramp(101,105);
+  });
+  assert.equal(candidate(10).window.kind,'go');
+  assert.equal(candidate(90).window.start,2);
+  assert.equal(candidate(10,true).window.start,2);
+});
+test('storm, ice, heavy rain and strong wind can suppress timing without erasing the gauges',()=>{
+  for(const type of ['thunder','ice','heavy']){
+    const row=weatherTrip(h=>{h[2].type=type;});
+    assert.equal(row.window.kind,'check');assert.match(row.window.title,/Postpone/);
+    assert.ok(row.water.thermal&&row.water.trend);assert.equal(row.window.start,undefined);
+    assert.doesNotMatch(globalThis.TroutTemperature.verdict(row),/Go now/);
+  }
+  for(const patch of [{wind:21,gust:33},{wind:14,gust:30}]){
+    assert.equal(weatherTrip(h=>period(h,0,7,patch)).window.kind,'check');
+  }
+  const hot=weatherTrip(()=>{},68);
+  assert.equal(hot.state,'hot');assert.equal(hot.window,undefined);
+  const fast=weatherTrip((h,c)=>{c.trace.values=ramp(80,105);period(h,2,7,{air:55});},42);
+  assert.match(fast.window.reason,/Flow is changing/);
+  const sunset=weatherTrip(h=>period(h,2,6,{air:62}),42,ten+5.5*H);
+  assert.notEqual(sunset.window.kind,'later');
+});
+test('a missing forecast cannot outrank a verified window and a clock tick never keeps a past hour',()=>{
+  const d=withWater(Array(25).fill(55)),c=d.rivers[0].allGauges[0].conditions;
+  setTraces(d.rivers[1].allGauges[0],Array(25).fill(41));
+  const saved=structuredClone(c.forecast);
+  assert.equal(T.compare(d,{now:ten})[0].id,156);
+  for(const change of [f=>{f.station='04124200';},f=>{f.issued=date(ten-13*H);},f=>{f.issued=date(ten+1);},
+    f=>{f.hours.splice(1,1);},f=>{f.hours[1].wind=null;},f=>{f.hours[0].pop=null;},f=>{f.hours[1].sky=-1;},
+    f=>{f.hours[0].type='<tag>';},f=>{f.hours[1].at=f.hours[0].at;},f=>{f.point='invalid';},()=>{c.forecast=null;}]){
+    c.forecast=structuredClone(saved);change(c.forecast);
+    const row=croton(d,ten);
+    assert.ok(row.eligible&&row.water.trend);assert.equal(row.window.kind,'check');
+    assert.equal(T.compare(d,{now:ten})[0].id,176);
+    assert.equal(T.otherRiver(d,row,ten).id,176);
+  }
+  c.forecast=saved;
+  assert.equal(croton(d,ten+H).water.forecast.hours[0].at,date(ten+H));
+  assert.equal(croton(d,ten+H+1).eligible,false);
 });
