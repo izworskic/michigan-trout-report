@@ -208,13 +208,22 @@
     const held=visible.filter(r=>!r.point).length;
     const total=`${sites} listing${sites===1?'':'s'} · ${gauges} gauge${gauges===1?'':'s'}`;
     const pilot=el('pilotLink');
-    const rivers=Object.values(root.TroutReaches?.branches||{});
+    const branches=root.TroutReaches?.branches||{};
+    const rivers=Object.values(branches);
     const query=normalize(filters.query);
     const groups=new Set(visible.filter(r=>r.water).map(r=>r.water));
     const focus=water || (query && groups.size===1?[...groups][0]:null);
+    // Same-name rivers can be hundreds of miles apart. Only pair known local branches.
+    const pair=/\bwolverine\b/.test(query)?
+      {main:branches.sturgeon,side:branches['sturgeon-west'],mainLabel:'Wolverine main stem',sideLabel:'West Branch'}:
+      /\bblack\b/.test(query)?
+      {main:branches['black-main'],side:branches['black-east'],mainLabel:'Upper Black main stem',sideLabel:'East Branch'}:null;
+    const extra=el('branchLink');
+    const both=extra && !focus && pair && groups.has(pair.main?.water) && groups.has(pair.side?.water);
     // Only promote a river actually represented in the current results. A Black River
     // gauge in the UP or a Pigeon River station in Ottawa County is a separate water.
     const branch=focus?rivers.find(r=>r.water===focus):
+      both?pair.main:
       query.includes('rifle')?rivers.find(r=>r.system==='rifle'&&!r.tributary&&groups.has(r.water)):
       query.includes('sturgeon')?null:
       query.includes('black')?rivers.find(r=>groups.has(r.water)&&r.sibling&&(!query.includes('east')||r.water==='east-branch-black-river')):
@@ -224,10 +233,19 @@
         query.includes('manistee')?'manistee-river':query.includes('pere marquette')?'pere-marquette-river':query.includes('jordan')?'jordan-river':query.includes('south branch')?'south-branch-au-sable-river':
         query.includes('ausable')?'au-sable-river':'north-branch-au-sable-river'));
     pilot.hidden=!branch;
-    if(branch){
-      pilot.href=root.TroutReaches.link(branch.water);
-      pilot.textContent='Explore the '+branch.title+' →';
+    if(extra){
+      extra.hidden=!both;
+      if(both){
+        extra.href=root.TroutReaches.link(pair.side.water);
+        extra.textContent=pair.sideLabel+' →';
+      }else extra.removeAttribute('href');
     }
+    if(branch){
+      const match=query && sites===1 && visible.find(r=>r.water===branch.water);
+      const stop=match && branch.stops.find(([id])=>id===match.id);
+      pilot.href=root.TroutReaches.link(branch.water,stop?stop[0]:undefined);
+      pilot.textContent=both?pair.mainLabel+' →':stop?(match.point?'Open ':'Review ')+stop[1]+' →':'Explore the '+branch.title+' →';
+    }else pilot.removeAttribute('href');
     el('listHeader').textContent=total;
     el('hdrStatus').textContent=total;
     el('status').textContent=[
