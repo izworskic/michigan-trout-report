@@ -241,7 +241,8 @@
       ${temp}${trend}
       ${row.window?.postpone?'':'<p>'+(!row.window||w.trend?.note||!row.normal?row.reason+' ':'')+esc(timing+planner.tactic(row))+'</p>'}
       <div class="sub">${esc(observed)}</div>`:
-      '<p>'+esc(row.reason)+'</p>'+(w?.thermal?'<p>'+w.temp+'°F · '+esc(planner.fullTime(w.tempAt))+'</p>':'')+temp+
+      (row.observation?'<p class="trip-observed">'+esc(row.observation)+'</p><p><b>No fishing window.</b> ':'<p>')+
+        esc(row.reason)+'</p>'+(w?.thermal?'<p>'+w.temp+'°F · '+esc(planner.fullTime(w.tempAt))+'</p>':'')+temp+
         (w?.trend?'<p>'+esc(w.gauge)+' · '+w.flow.toLocaleString('en-US')+' cfs · '+esc(planner.fullTime(w.flowAt))+'</p>':'')+trend;
     const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}${backup}<a href="${comparison}">Compare today’s stretches →</a>`;
     // Keep the gauge readings open and preserve keyboard focus on a minute tick.

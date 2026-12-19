@@ -10,6 +10,7 @@ import '../public/trout-systems.js';
 import '../public/trout-reaches.js';
 import '../public/trout-flow.js';
 import '../public/trout-temperature.js';
+import '../public/trout-response.js';
 import '../public/trout-weather.js';
 import '../public/trout-today.js';
 import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
@@ -539,13 +540,14 @@ test('the same water can favor now, two hours later, or a recheck as weather cha
   assert.match(earlier.window.reason,/Rain possible/);
   const closing=weatherTrip(h=>period(h,1,7,wet),49,ten+30*60000);
   assert.equal(closing.window.kind,'check');assert.match(closing.window.reason,/Little time/);
+  assert.match(closing.window.reason,/Below Croton Dam.*steady.*Rain possible/);
   const later=weatherTrip(h=>period(h,0,2,wet));
   assert.equal(later.window.kind,'later');assert.equal(later.window.start,2);
   assert.match(later.window.reason,/75% to 12%/);
   const windy=weatherTrip(h=>period(h,0,2,{wind:16,gust:28}));
   assert.equal(windy.window.start,2);assert.match(windy.window.reason,/Gusts ease/);
   const cold=weatherTrip(h=>period(h,2,7,{air:48}),42);
-  assert.equal(cold.window.start,2);assert.match(cold.window.reason,/Air averages/);
+  assert.equal(cold.window.start,0);assert.match(cold.window.reason,/Croton Dam.*Warmer air alone/);
   assert.equal(cold.water.temp,42);
   assert.equal(weatherTrip(h=>period(h,2,7,{air:48}),54).window.kind,'go');
   const snow=weatherTrip(h=>period(h,2,7,{pop:36,type:'snow'}));
@@ -554,7 +556,7 @@ test('the same water can favor now, two hours later, or a recheck as weather cha
 test('cloud cover and rising flow can break close weather comparisons',()=>{
   const candidate=(clouds,rising=false)=>weatherTrip((h,c,d)=>{
     d.windows=[];
-    period(h,0,2,{sky:10,pop:40,type:'rain'});
+    period(h,0,2,{sky:10,pop:40,type:'unspecified'});
     period(h,2,7,{sky:clouds});
     if(rising)c.trace.values=ramp(101,105);
   });
@@ -596,4 +598,137 @@ test('a missing forecast cannot outrank a verified window and a clock tick never
   c.forecast=saved;
   assert.equal(croton(d,ten+H).water.forecast.hours[0].at,date(ten+H));
   assert.equal(croton(d,ten+H+1).eligible,false);
+});
+
+const response=globalThis.TroutResponse;
+function atStation(station,edit=()=>{},values=Array(25).fill(49),days=[],time=ten){
+  const p=T.places.find(p=>p.station===station);
+  const ref=M.reference(p.key,p.id);
+  const d=feed(time),g={id:station,conditions:sample(time)},c=setTraces(g,values,days);
+  d.windows=[];
+  d.rivers=[{id:ref.river||M.branches[p.key].river,allGauges:[g]}];
+  edit(c.forecast.hours,c,d);
+  return T.assess(d,p.key,p.id,p.side,'fly',time);
+}
+const showersAt=(start,pop=40)=>(h)=>period(h,start,7,{type:'rain',pop});
+test('all reviewed stations have a response, with distinct outlets and no guessed station',()=>{
+  const stations=new Set(T.places.flatMap(p=>p.station?[p.station]:[]));
+  assert.equal(stations.size,20);
+  for(const id of stations){
+    const p=response.profile(id);
+    assert.ok(p?.at,id);
+    if(p.up)assert.ok(T.places.some(q=>q.station===p.up&&q.key===T.places.find(s=>s.station===id).key));
+  }
+  assert.equal(response.profile('04127200'),undefined);
+  assert.equal(response.profile('toString'),undefined);
+  assert.equal(response.profile('04057510').kind,'local');
+  assert.equal(response.profile('04127997').kind,'groundwater');
+  assert.equal(response.profile('04136000').kind,'local');
+  assert.equal(response.profile('04136900').kind,'downstream');
+  assert.equal(response.profile('04123500').kind,'groundwater');
+  for(const [id,name] of [['04121970','Croton'],['04124200','Hodenpyl'],['04125550','Tippy'],['04136500','Mio']]){
+    const row=atStation(id,showersAt(2));
+    assert.equal(row.window?.title,'Go now',id+' '+row.reason);
+    assert.ok(row.window.reason.includes('Below '+name+' Dam'));
+    assert.match(row.window.reason,/40% rain chance/);
+  }
+});
+test('the same shower means different things below a dam, at Nine Mile Bridge and near Sterling',()=>{
+  const croton=atStation('04121970',showersAt(2,59));
+  const little=atStation('04126195',showersAt(2,59));
+  const rifle=atStation('04142000',showersAt(2,59));
+  assert.equal(croton.window.title,'Go now');
+  assert.match(little.window.title,/Fish before 12 pm/);
+  assert.match(little.window.reason,/Nine Mile Bridge/);
+  assert.match(rifle.window.reason,/Rifle can rise/);
+  assert.equal(atStation('04142000',showersAt(0,34)).window.kind,'go');
+  const recheck=atStation('04142000',showersAt(1,35));
+  assert.equal(recheck.window.kind,'check');assert.equal(recheck.window.start,undefined);
+  assert.match(recheck.window.reason,/Sterling.*runoff/);
+  const clearing=(h,c)=>{period(h,0,2,{type:'rain',pop:75});c.trace.values=ramp(101,105);};
+  assert.equal(atStation('04126195',clearing).window.kind,'check');
+  assert.equal(atStation('04121970',clearing).window.start,2);
+  assert.equal(atStation('04126195',h=>period(h,0,2,{type:'rain',pop:75})).window.start,2);
+  assert.equal(atStation('04142000',h=>period(h,0,2,{type:'snow',pop:75})).window.start,2);
+  assert.equal(atStation('04142000',showersAt(1,40),Array(25).fill(68)).state,'hot');
+});
+test('tailwater exceptions stop at measured changes, high water, stronger rain, wind and storms',()=>{
+  for(const from of [101,109]){
+    const row=atStation('04121970',(_,c)=>{c.trace.values=ramp(from,105,8);c.trace.values.unshift(...Array(16).fill(from));});
+    assert.equal(row.window.kind,'check');assert.match(row.window.reason,/Croton Dam.*two hours/);
+    assert.equal(row.window.start,undefined);
+  }
+  assert.match(atStation('04121970',showersAt(2,60)).window.title,/Fish before/);
+  assert.match(atStation('04121970',(h,c)=>{showersAt(2)(h);c.stats.p75=101;}).window.title,/Fish before/);
+  assert.match(atStation('04121970',h=>{showersAt(2)(h);h[2].wind=14;h[2].gust=22;}).window.reason,/Wind builds/);
+  for(const id of ['04121970','04126195','04142000']){
+    for(const type of ['thunder','heavy','ice']){
+      const v=atStation(id,h=>{showersAt(0)(h);h[2].type=type;}).window;
+      assert.equal(v.postpone,true);assert.equal(v.start,undefined);
+    }
+    assert.equal(atStation(id,(_,c)=>{c.temperature=null;}).window.kind,'check');
+    assert.equal(atStation(id,(_,c)=>{c.forecast=null;}).window.kind,'check');
+  }
+});
+test('milder air can favor waiting on a warming stream but cannot stand in for warmer water',()=>{
+  const milder=h=>period(h,2,7,{air:50});
+  const steady=Array(25).fill(42),warming=ramp(40,42),noon=ten+2*H;
+  for(const id of ['04121970','04126195','04142000']){
+    assert.equal(atStation(id,milder,steady).window.start,0);
+    assert.equal(atStation(id,milder,ramp(44,42)).window.start,undefined);
+    const wait=atStation(id,milder,steady,warmDays).window;
+    assert.equal(wait.start,3);assert.match(wait.reason,/2 of 3 recent afternoons/);
+  }
+  const little=atStation('04126195',milder,warming,[],noon);
+  assert.equal(little.window.start,2);assert.match(little.window.reason,/Air averages/);
+  assert.equal(atStation('04121970',milder,warming,[],noon).window.start,0);
+});
+test('upstream evidence is one-way, time bounded and cannot supply a local observation',()=>{
+  const cross=(edit=()=>{})=>atStation('04122001',(_,c,d)=>{
+    const up={id:'04121970',conditions:sample(ten,44,140)};
+    const u=setTraces(up,Array(25).fill(44));u.trace.values=ramp(110,140);
+    d.rivers[0].allGauges.push(up);
+    edit(u,c,d);
+  });
+  const row=cross();
+  assert.equal(row.window.kind,'check');assert.equal(row.window.start,undefined);
+  assert.match(row.window.reason,/Upstream at Croton.*Newaygo/);
+  assert.equal(row.water.flow,105);assert.equal(row.water.temp,49);
+  assert.equal(row.water.station,'04122001');
+  for(const edit of [
+    u=>{u.trace.station='04121971';},
+    u=>{u.observationTimes.flow=u.trace.end=date(ten-2*H);},
+    u=>{u.observationTimes.flow=u.trace.end=date(ten+1);},
+    u=>{u.trace.values[8]=null;},
+    (u,c,d)=>{d.rivers[0].allGauges.push({id:'04121970',conditions:u});},
+    (u,c,d)=>{d.rivers[0].allGauges.pop();}
+  ])assert.equal(cross(edit).window.kind,'go');
+  assert.equal(cross((u,c)=>{c.tempF=null;}).state,'missing');
+  assert.equal(cross((u,c)=>{c.trace=null;}).window.start,undefined);
+  assert.equal(cross((u,c)=>{c.forecast.hours[1].type='thunder';}).window.postpone,true);
+  assert.equal(cross((u,c,d)=>{d.rivers.push(d.rivers[0]);}).state,'unavailable');
+});
+test('both shells and the offline worker load the river rules before weather and comparison',()=>{
+  for(const file of ['index.html','map.html','sw.js']){
+    const src=readFileSync('public/'+file,'utf8');
+    const order=['response','weather','today'].map(name=>src.indexOf('/trout-'+name+'.js?v=20261219-9'));
+    assert.ok(order[0]>=0&&order[0]<order[1]&&order[1]<order[2]);
+  }
+});
+test('a flow-only or missing-normal report can explain recent readings without giving advice',()=>{
+  const flowOnly=atStation('04142000',(h,c)=>{c.tempF=null;});
+  assert.equal(flowOnly.state,'missing');assert.equal(flowOnly.eligible,false);
+  assert.match(flowOnly.observation,/Sterling.*105 cfs.*after rain/);
+  assert.doesNotMatch(flowOnly.observation,/°F|Go now/);
+  const unranked=atStation('04126195',(h,c)=>{c.stats=null;},Array(25).fill(39),warmDays);
+  assert.equal(unranked.state,'baseline');
+  assert.match(unranked.observation,/Nine Mile Bridge.*39°F.*2 of 3/);
+  for(const row of [flowOnly,unranked]){
+    assert.equal(row.score,undefined);assert.equal(row.window,undefined);
+    assert.equal(T.tactic(row),'');assert.equal(row.hatch,undefined);
+  }
+  assert.equal(atStation('04142000',(h,c)=>{c.tempF=null;c.trace=null;}).observation,'');
+  assert.equal(atStation('04142000',(h,c)=>{c.tempF=null;c.trace.station='04121970';}).observation,'');
+  const closed=atStation('04128990',(h,c)=>{c.tempF=null;});
+  assert.equal(closed.state,'closed');assert.equal(closed.observation,'');
 });
