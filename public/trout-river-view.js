@@ -99,6 +99,7 @@
           <div id="fish" class="sub"></div>
           <p class="alert" id="advisory" hidden></p>
           <section id="tripOnMap" hidden aria-label="Today at this stretch"></section>
+          ${root.TroutBox?'<button type="button" class="fb-map" data-fly-library aria-haspopup="dialog">My Fly Box</button>':''}
           <section id="water" tabindex="-1" aria-label="Gauge observations"><p>Checking the gauge…</p></section>
           <section id="riverTemps" aria-label="River temperature sensors" hidden></section>
           ${b.compare?`<details id="gaugeCompare"><summary>${b.compare}</summary><div id="gaugeRows"></div></details>`:''}

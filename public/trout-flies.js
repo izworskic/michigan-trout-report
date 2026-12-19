@@ -72,6 +72,9 @@
       profile==='groundwater'?'the shaded side of a bend':
       profile==='runoff'?'the quiet pocket below a riffle':'the edge of a deeper run';
     let how,change;
+    const nextStage=stage===1?2:1;
+    const next=stage===3?null:{stage:nextStage,name:family[nextStage],size,clarity,
+      backup:substitute(nextStage,family[nextStage],size,stained)};
     if(stage===3){
       how='Cast across '+seam+'. Let it sink, then '+(cold?'strip slowly with long pauses.':'strip twice and pause.');
       change='If a trout follows and turns away, stop the fly and let it drop before the next strip.';
@@ -94,7 +97,7 @@
         seen==='quiet'?'With no rises, start below the surface.':cold?'Start deep in cold water.':'Start below the surface until you see rises.');
     const adjustment=clear?' Try a smaller profile in clear water.':stained?' A bolder silhouette can help in stained water.':'';
     const backup=substitute(stage,name,size,stained);
-    return {title,name,size,how,change,why:reason+adjustment,stage,backup,hatch:hatch?.id||null};
+    return {title,name,size,how,change,why:reason+adjustment,stage,backup,clarity,next,hatch:hatch?.id||null};
   }
 
   const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -106,12 +109,16 @@
       'Find #'+pick.size+' '+escape(pick.name)+' on Amazon ↗</a>'+
       '<span>Paid link. As an Amazon Associate I earn from qualifying purchases.</span></div>';
   }
-  function options(pick){
+  const kit=root.TroutBox;
+  function options(pick,result){
     if(!pick?.name)return '';
     const [slug,label]=guides[pick.stage];
-    return '<div class="fly-options"><a href="/technique/'+slug+'.html">'+label+' →</a>'+
-      '<details><summary>Don’t have it?</summary><div class="fly-spare">From your box, try a <b>#'+pick.size+
-      ' '+escape(pick.backup)+'</b> with the same presentation.</div>'+shopping(pick)+'</details></div>';
+    const gap=result.kind==='gap';
+    const shop=gap||result.kind==='empty';
+    const spare=shop?'<details><summary>'+(gap?'Fill this gap':'Don’t have it?')+'</summary>'+
+      '<div class="fly-spare">A <b>#'+pick.size+' '+escape(pick.backup)+'</b> can work with the same presentation.</div>'+
+      shopping(pick)+'</details>':'';
+    return (kit?.controls(pick,result)||'')+'<div class="fly-options"><a href="/technique/'+slug+'.html">'+label+' →</a>'+spare+'</div>';
   }
   const drawings=[
     '<path d="M18 30Q7 27 4 36M17 29L8 23" stroke="#725c39"/><path d="M15 31Q28 21 49 23L48 29Q28 26 15 31" fill="#343829"/><path stroke="#fff3d8" d="M23 27l1 1m3-3 2 3m3-4 2 4m3-5 2 5m3-5 2 5"/><circle cx="51" cy="26" r="5" fill="#be7a35"/>',
@@ -123,11 +130,14 @@
     return '<svg viewBox="0 0 66 48" width="66" height="48" fill="none" stroke="#343829" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">'+
       '<path d="M58 26H24a9 9 0 1 0 5 15l5-3-2 3"/><circle cx="59" cy="26" r="2"/>'+drawings[stage]+'</svg>';
   }
-  function output(pick){
+  function output(pick,result){
     if(!pick)return '<div>Recheck the river report for a current fly choice.</div>';
     if(pick.hold)return '<b>'+pick.title+'</b><div>'+pick.how+'</div>';
-    return '<div class="fly-answer"><div><div class="fly-when">'+escape(pick.title)+'</div>'+
-      '<h4>#'+pick.size+' '+escape(pick.name)+'</h4></div>'+drawing(pick.stage)+'</div>'+
+    const chosen=result.fly||pick;
+    const label=result.fly?' · From my box':result.kind==='gap'?' · Missing from my box':'';
+    return '<div class="fly-answer" data-target="'+(kit?.stamp(pick.name,pick.size)||'')+'"><div><div class="fly-when">'+escape(pick.title+label)+'</div>'+
+      '<h4>#'+chosen.size+' '+escape(chosen.name)+'</h4></div>'+drawing(pick.stage)+'</div>'+
+      (result.note&&result.kind!=='exact'?'<div class="fb-note">'+escape(result.note)+'</div>':'')+
       '<div class="fly-how">'+escape(pick.how)+'</div>'+
       '<div class="fly-why">'+escape(pick.why)+'</div>';
   }
@@ -144,6 +154,9 @@
     return age>=0&&age<lifetime&&Object.hasOwn(activity,note.seen)&&Object.hasOwn(visibility,note.clarity)?
       note:{seen:'unknown',clarity:'unknown'};
   }
+  let refreshKit;
+  kit?.setup({families,general,streamer,substitute,drawing});
+  if(typeof document!=='undefined')document.addEventListener('trout-box-change',()=>refreshKit?.());
   function mount(box,row,data,id,side){
     if(!box||!supported(row))return;
     const key=['trout-fly',data.day,row.key,row.water.station,id,side].join('/');
@@ -159,14 +172,22 @@
       seen.value=note.seen;
       clarity.value=note.clarity;
       const pick=choose(current,data.windows,note.seen,note.clarity);
+      const result=pick?.name&&kit?kit.describe(pick):{kind:'empty'};
+      let change=pick?.change;
+      if(kit&&pick?.next){
+        const next=kit.match(pick.next).fly;
+        if(next)change=change.replace('#'+pick.next.size+' '+pick.next.name,()=> '#'+next.size+' '+next.name+' from your box');
+      }
       // Preserve keyboard focus on refreshes where the choice is unchanged.
-      const html=output(pick);
-      if(answers.get(box)===html)return;
-      answers.set(box,html);
+      const html=output(pick,result),links=options(pick,result);
+      const version=html+change+links;
+      if(answers.get(box)===version)return;
+      answers.set(box,version);
       find('result').innerHTML=html;
-      find('next').innerHTML=pick?.change?'<b>Next move</b> '+escape(pick.change):'';
-      find('link').innerHTML=options(pick);
+      find('next').innerHTML=change?'<b>Next move</b> '+escape(change):'';
+      find('link').innerHTML=links;
     }
+    refreshKit=()=>{if(box.isConnected)draw(T.assess(data,row.key,id,side,row.method));};
     box.onchange=()=>{
       const note={at:Date.now(),seen:seen.value,clarity:clarity.value};
       memory.set(key,note);

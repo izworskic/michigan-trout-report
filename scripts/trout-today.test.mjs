@@ -14,6 +14,7 @@ import '../public/trout-response.js';
 import '../public/trout-weather.js';
 import '../public/trout-today.js';
 import '../public/trout-field.js';
+import '../public/trout-box.js';
 import '../public/trout-flies.js';
 import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
 import {parseFlowHistory,parseTemperatureHistory,parseLiveObservations,flowTrace,temperatureTrace} from '../lib/usgs.js';
@@ -617,6 +618,51 @@ function weatherTrip(edit,temp=49,at=ten,days=[]){
 }
 const period=(rows,lo,hi,patch)=>rows.slice(lo,hi).forEach(h=>Object.assign(h,patch));
 const flies=globalThis.TroutFlies;
+const box=globalThis.TroutBox;
+test('fly inventory ranks exact ties, named substitutes and other useful patterns deterministically',()=>{
+  const pick=flies.choose(weatherTrip(()=>{},43),feed(ten).windows);
+  const match=(...ids)=>box.match(pick,box.decode(ids));
+  const spare='black-midge-pupa:20';
+  assert.equal(match().kind,'empty');
+  assert.equal(match('parachute-adams:20').kind,'gap');
+  assert.equal(match('zebra-midge:16').kind,'gap');
+  assert.equal(match('pheasant-tail:20').kind,'substitute');
+  assert.equal(match('zebra-midge:18','pheasant-tail:20').kind,'near');
+  assert.equal(match('zebra-midge:18',spare).fly.name,'Black Midge Pupa');
+  assert.equal(match(spare,'zebra-midge:18','zebra-midge:20').kind,'exact');
+  assert.deepEqual(match('zebra-midge:18',spare),match(spare,'zebra-midge:18'));
+  const adjacent=box.decode(['zebra-midge:18','zebra-midge:22']);
+  assert.equal(box.match({...pick,clarity:'clear'},adjacent).fly.size,22);
+  assert.equal(box.match({...pick,clarity:'stained'},adjacent).fly.size,18);
+  assert.equal(box.match(null,adjacent).kind,'empty');
+});
+test('a close specialty or personal fly prompts inspection, never an inferred pattern match',()=>{
+  const pick=flies.choose(weatherTrip(()=>{},43),feed(ten).windows,'surface');
+  const match=(...ids)=>box.match(pick,box.decode(ids));
+  assert.equal(match('trico-spinner:20').kind,'review');
+  assert.equal(match('~2:21:My gnat').kind,'review');
+  assert.equal(match('~1:20:My pupa').kind,'gap');
+  assert.equal(match('~2:21:My gnat','parachute-adams:18').kind,'substitute');
+  assert.equal(box.decode({}).size,0);
+  assert.deepEqual([...box.decode(['~0:29:Test','~4:12:Test','~0:18:<b>','__proto__',{},null,'fake:16',
+    'zebra-midge:2','zebra-midge:18','zebra-midge:18'])],['zebra-midge:18']);
+});
+test('every primary and substitute size can be saved and a wrong stage never fills a gap',()=>{
+  const d=feed(ten);
+  for(const id of ['midge','bwo','hendrickson','march-brown','sulphur','trico','isonychia','brown-drake',
+    'light-cahill','mahogany-dun','stone','grannom','caddis','hex',null]){
+    const row={...weatherTrip(()=>{}),key:'main-stem'};
+    const windows=id?[{id,hours:[9,11],water:[38,64],name:id,fly:'test'}]:[];
+    for(const seen of ['quiet','bulges','surface','chase'])for(const clarity of ['clear','unknown','stained']){
+      const p=flies.choose(row,windows,seen,clarity);
+      const save=name=>box.decode([box.stamp(name,p.size)]);
+      assert.equal(box.match(p,save(p.name)).kind,'exact',p.name);
+      assert.equal(box.match(p,save(p.backup)).kind,'substitute',p.backup);
+      if(p.next)assert.equal(box.match(p.next,save(p.name)).kind,'gap');
+    }
+  }
+  assert.equal(box.match(flies.choose(croton(d,ten),d.windows),box.decode(['zebra-midge:20'])).kind,'empty');
+});
 test('tie-on advice follows reported feeding depth and clarity, independent of storefronts',()=>{
   const time=ten+2*H,d=withWater(Array(97).fill(43),[],time),row=croton(d,time,'fly');
   const pick=(seen,clarity)=>flies.choose(row,d.windows,seen,clarity);
@@ -865,9 +911,9 @@ test('upstream evidence is one-way, time bounded and cannot supply a local obser
 test('both shells and the offline worker load the river rules before weather and comparison',()=>{
   for(const file of ['index.html','map.html','sw.js']){
     const src=readFileSync('public/'+file,'utf8');
-    const order=['response','weather','monitors','today','field','flies']
-      .map((name,i)=>src.indexOf('/trout-'+name+'.js?v=20261219-'+[9,9,11,12,11,12][i]));
-    assert.ok(src.includes('/trout-flies.css?v=20261219-12'));
+    const order=['response','weather','monitors','today','field','box','flies']
+      .map((name,i)=>src.indexOf('/trout-'+name+'.js?v=20261219-'+[9,9,11,12,11,13,13][i]));
+    for(const asset of ['flies','box'])assert.ok(src.includes('/trout-'+asset+'.css?v=20261219-13'));
     assert.ok(src.includes('/trout-field.css?v=20261219-11'));
     assert.ok(order[0]>=0&&order.every((v,i)=>!i||v>order[i-1]));
     for(const ext of ['css','js'])assert.ok(src.includes('/trout-flow.'+ext+'?v=20261219-10'));
