@@ -2,7 +2,7 @@
 // Strategy: cache shell (HTML/CSS/JS) for instant load + offline
 // Network-first for API data (always try fresh, fall back to cached)
 
-const CACHE_NAME = 'trout-v7';
+const CACHE_NAME = 'trout-v13';
 
 // Shell files: cache on install for offline access
 const SHELL = [
@@ -10,6 +10,32 @@ const SHELL = [
   '/trout-ui.js',
   '/trout-observation-evidence.js?v=20261129-1',
   '/map.html',
+  '/trout-map.js?v=20261219-3',
+  '/trout-west-places.js?v=20261219-3',
+  '/trout-west.js?v=20261219-3',
+  '/trout-manistee.json?v=20261219-3',
+  '/trout-little-manistee.json?v=20261219-3',
+  '/trout-pere-marquette.json?v=20261219-3',
+  '/trout-system-places.js?v=20261219-3',
+  '/trout-systems.js?v=20261219-3',
+  '/trout-rifle.json?v=20261219-3',
+  '/trout-boardman.json?v=20261219-3',
+  '/trout-sturgeon.json?v=20261219-3',
+  '/trout-sturgeon-delta.json?v=20261219-3',
+  '/trout-north.js?v=20261219-3',
+  '/trout-black.json?v=20261219-3',
+  '/trout-pigeon.json?v=20261219-3',
+  '/trout-muskegon.json?v=20261219-3',
+  '/trout-reaches.js?v=20261219-3',
+  '/trout-river.css?v=20261219-3',
+  '/trout-river-view.js?v=20261219-3',
+  '/trout-river-chart.js?v=20261219-3',
+  '/trout-south-branch.json?v=20261219-3',
+  '/trout-main-stem.json?v=20261219-3',
+  '/trout-corridors.json?v=20261219-3',
+  '/trout-access-points.json?v=20261219-3',
+  '/trout-stations.json?v=20261219-3',
+  '/water-bodies.json?v=20261217-1',
   '/top-rivers.html',
   '/manifest.json',
 ];
@@ -18,7 +44,7 @@ const SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(SHELL);
+      return cache.addAll(SHELL.map(path => new Request(path,{cache:'reload'})));
     }).then(() => self.skipWaiting())
   );
 });
@@ -27,7 +53,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k.startsWith('trout-') && k !== CACHE_NAME).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
@@ -43,6 +69,26 @@ self.addEventListener('fetch', event => {
   const ua = event.request.headers.get('User-Agent') || '';
   if (/Googlebot|bingbot|Baiduspider|Slurp|DuckDuckBot|crawl|spider|bot/i.test(ua)) return;
 
+
+  // Cache versioned catalog and renderer assets together. Revalidate pages on each visit.
+  // Query parameters choose places in the client. They do not change the HTML.
+  if (url.origin !== self.location.origin) return;
+  const shellPath = url.pathname === '/index.html' ? '/' : url.pathname;
+  const localKey = SHELL.find(path => path === shellPath || path === url.pathname+url.search);
+  if (localKey && !['/top-rivers.html','/trout-ui.js','/manifest.json'].includes(localKey)) {
+    event.respondWith(caches.open(CACHE_NAME).then(async cache => {
+      if (localKey.includes('?v=')) return (await cache.match(localKey)) || fetch(event.request);
+      try {
+        const response = await fetch(event.request);
+        if (response.ok) await cache.put(localKey, response.clone()).catch(() => {});
+        if (response.status >= 500) return (await cache.match(localKey)) || response;
+        return response;
+      } catch {
+        return (await cache.match(localKey)) || Response.error();
+      }
+    }));
+    return;
+  }
 
   // Salmon/steelhead HTML and its JavaScript must use a matching release.
   // Cache-first previously paired new spring HTML with an older salmon-run.js,

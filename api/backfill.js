@@ -7,7 +7,7 @@
 // the same data (idempotent). Does NOT touch today's live cache.
 
 import { ToolState } from '../lib/tool-state.cjs';
-import { RIVERS } from '../lib/rivers.js';
+import { seriesKey, RIVERS } from '../lib/rivers.js';
 import { fetchAllStats } from '../lib/usgs.js';
 import { buildConditions } from '../lib/rater.js';
 
@@ -164,7 +164,7 @@ export default async function handler(req, res) {
         };
 
         const conditions = buildConditions(reading, stats);
-        await storeSnapshot(r, river.id, date, conditions, null);
+        await storeSnapshot(r, seriesKey(river.id), date, conditions, null);
         stored++;
         summary[river.id].stored++;
       }

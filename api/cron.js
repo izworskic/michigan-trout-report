@@ -4,7 +4,7 @@
 // Also fetches guide reports and stores daily history snapshots.
 
 import { ToolState } from '../lib/tool-state.cjs';
-import { RIVERS, ALL_GAUGE_IDS } from '../lib/rivers.js';
+import { seriesKey, RIVERS, ALL_GAUGE_IDS } from '../lib/rivers.js';
 import { fetchLiveReadings, fetchAllStats } from '../lib/usgs.js';
 import { fetchRiverWeather, RIVER_GRIDS } from '../lib/weather.js';
 import { rateConditions, RATINGS } from '../lib/rater.js';
@@ -584,7 +584,7 @@ export default async function handler(req, res) {
         ...g,
         conditions: buildConditions(liveReadings[g.id] || {}, allStats[g.id] || {}),
       }));
-      return { id: river.id, name: river.name, region: river.region, notes: river.notes, conditions, allGauges };
+      return { id: river.id, name: river.name, primaryGauge: river.primaryGauge, region: river.region, notes: river.notes, conditions, allGauges };
     });
 
     const brief = await generateBrief(riverData);
@@ -608,9 +608,9 @@ export default async function handler(req, res) {
     for (const river of riverData) {
       const reports   = allReports[river.id] || [];
       const synthesis = await synthesizeReports(river.id, river.name, reports);
-      await storeSnapshot(r, river.id, river.conditions, synthesis);
+      await storeSnapshot(r, seriesKey(river.id), river.conditions, synthesis);
       if (r) {
-        try { await r.del(`trout:detail:${river.id}:${today}`); } catch(e) {}
+        try { await r.del(`trout:detail:v2:${seriesKey(river.id)}:${today}`); } catch(e) {}
       }
     }
     log.push(`[${ts()}] History snapshots stored for ${riverData.length} rivers`);

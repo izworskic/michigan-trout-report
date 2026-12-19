@@ -1,0 +1,210 @@
+/* River detail, scoped separately from the statewide Leaflet map. */
+.reach-page {--ink:#123c35;--sub:#506660;--line:#d5dbce;--tan:#a64320;--parchment:#fcfbf5;--blue:#125774}
+.reach-page body{background:var(--parchment);color:var(--ink);margin:0}
+.reach-page #riverView{height:100vh;height:100dvh;display:flex;flex-flow:column;isolation:isolate;font:15px/1.42 system-ui,sans-serif}
+#riverView .ricon{display:inline-block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;vertical-align:middle;flex:none}
+#riverView a{color:var(--ink);text-underline-offset:3px}
+#riverView button{display:inline-flex;justify-content:center;align-items:center;gap:7px;font-weight:650;color:var(--ink);font-size:14px}
+#riverView .mast{min-height:62px;flex:none;background:#113c34;color:#fffdf2;display:flex;justify-content:space-between;align-items:center;padding:0 25px;gap:10px;border-bottom:1px solid #0a2e29}
+#riverView .mast a{color:inherit;display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
+#riverView .mast a:hover{text-decoration:underline}
+#riverView .maker{font:normal 22px/1.05 Georgia,serif;letter-spacing:-.03em}
+#riverView .maker svg{width:36px;height:36px;color:#edc980;stroke-width:1.25}
+#riverView .all-mi{font-weight:550;font-size:14px}
+#riverView .river-body{flex:1;min-height:0;display:grid;grid-template-columns:clamp(385px,35vw,490px) 1fr;grid-template-rows:auto 1fr;grid-template-areas:"title chart" "panel chart"}
+#riverView .river-head{grid-area:title;display:flex;align-items:center;justify-content:space-between;gap:4px;background:#f3f3e9;padding:17px 20px 16px;border-bottom:1px solid var(--line)}
+#riverView h1,#riverView h2,#riverView h3,#riverView p{margin:0}
+#riverView h1,#riverView h2{font:normal 25px/1.14 Georgia,serif;letter-spacing:-.032em}
+#riverView .eyebrow,#riverView .pick-label{display:block;color:var(--sub);font-size:10.5px;letter-spacing:.115em;text-transform:uppercase;font-weight:700;margin-bottom:4px}
+#riverView #browse{border:1px solid #a4b7a8;border-radius:7px;padding:0 12px;flex-shrink:0;font-size:13px;background:var(--parchment)}
+#riverView #browse:hover,#riverView .river-nav button:hover,#riverView #copy:hover,#riverView .float button:hover,#riverView #frame:hover{background:#e6eddf}
+#riverView .river-panel{grid-area:panel;overflow:auto;scrollbar-width:thin;min-height:0;overscroll-behavior:contain;padding:0 21px 14px}
+#riverView .river-nav{display:flex;gap:3px;justify-content:space-between;align-items:center;margin:4px -5px 10px}
+#riverView .river-nav button{padding:0 6px;font-size:13px;min-height:44px;border-radius:6px}
+#riverView .river-nav button:disabled{opacity:.39;cursor:default}
+#riverView #ordinal{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#riverView .place-line{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#riverView #place{font-size:clamp(30px,2.7vw,41px);outline:none}
+#riverView #shareState:not(:empty){font-size:13px;margin-bottom:8px}
+#riverView #shareState input{width:100%}
+#riverView #copy{min-width:44px;min-height:44px;border:1px solid #c8d4ca;border-radius:50%}
+#riverView .sub{color:var(--sub);font-size:12px;line-height:1.45;margin-top:6px}
+#riverView #fish{font-size:14px;margin:1px 0 18px}
+#riverView .topic{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#riverView .topic h3{font-size:16px;font-weight:680;line-height:1.22;letter-spacing:-.02em}
+#riverView section p{margin-top:6px}
+#riverView #water{color:#123f4a;background:#e6f1f0;border-left:4px solid #22697a;border-radius:2px 8px 8px 2px;padding:14px 15px 12px}
+#riverView #water:focus{outline:2px solid #23798c;outline-offset:3px}
+#riverView #water .topic h3{font-size:15px}
+#riverView .measurements{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 7px;gap:8px}
+#riverView .measure{display:flex;flex-flow:column;gap:1px;min-width:0}
+#riverView .measure+.measure{border-left:1px solid #b5cecd;padding-left:15px}
+#riverView .measure span,#riverView .station-foot{font-size:12px;color:#395d61;line-height:1.42}
+#riverView .measure strong{font:normal 33px/1.12 Georgia,serif;font-variant-numeric:tabular-nums}
+#riverView .measure small{font:500 15px system-ui}
+#riverView .compare,#riverView .remote,#riverView .no-reading{font-size:14px}
+#riverView .remote{color:#6c3e25}
+#riverView .station-foot{display:flex;gap:4px 9px;align-items:baseline;flex-wrap:wrap;margin-top:9px}
+#riverView .station-foot a,#riverView #locateGauge{color:#155067;font-weight:650}
+#riverView #locateGauge{text-decoration:underline;min-height:30px;font-size:13px;padding:0}
+#riverView .rule,#riverView .approach{padding:16px 0;border-bottom:1px solid var(--line)}
+#riverView .day{position:relative;display:flex;align-items:center;min-height:44px;font-size:13px;color:#15514a;text-decoration:underline;text-underline-offset:4px;margin:-6px 0 -6px auto;cursor:pointer}
+#riverView .day input{width:100%;height:100%;position:absolute;inset:0;opacity:0;cursor:pointer}
+#riverView .day:focus-within{outline:2px solid var(--tan)}
+#riverView .day input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+#riverView .rule-line{font:normal 23px/1.16 Georgia,serif}
+#riverView .uncertain{font-size:12px;color:#914220;margin-left:auto;font-weight:650}
+#riverView .alert{color:#743b20}
+#riverView .reach-name{font-size:13px;color:var(--sub)}
+#riverView .sides{display:flex;gap:8px;margin:11px 0}
+#riverView .sides button{flex:1;border-radius:6px;border:1px solid #8ba398}
+#riverView .sides button[aria-pressed="true"]{background:#154a40;color:#fff;border-color:#154a40}
+#riverView .source-links{display:flex;flex-wrap:wrap;column-gap:14px;margin:4px 0 0}
+#riverView .source-links a{font-size:13px;font-weight:650;display:inline-flex;align-items:center;min-height:35px}
+#riverView #sources{font-size:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+#riverView #sources p{margin:6px 0}
+#riverView summary{cursor:pointer;font-weight:600;padding:10px 0}
+#riverView .switch{font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:50px;font-size:14px;margin-top:12px}
+#riverView footer{font-size:12px;color:var(--sub);margin:10px 0}
+#riverView dialog{width:min(440px,94vw);max-height:85dvh;padding:13px 18px 18px;border:0;border-radius:12px;color:var(--ink);background:var(--parchment);box-shadow:0 18px 90px #0f341e55}
+#riverView dialog::backdrop{background:#082d2a77}
+#riverView .pick-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#riverView #closePick{font-size:26px;width:44px}
+#riverView #match{margin:12px 0 17px;padding:10px 12px;width:100%;font-size:16px;min-height:44px;background:#fff;border:1px solid #a1b5a9;border-radius:6px}
+#riverView #placeList{max-height:53dvh;overflow:auto;overscroll-behavior:contain}
+#riverView #placeList button{display:flex;width:100%;min-height:53px;border-top:1px solid var(--line);justify-content:start;font-size:16px;font-weight:500;text-align:left}
+#riverView #placeList button:hover,#riverView #placeList [aria-current=true]{background:#e6edde}
+#riverView #placeList button span{color:#547266;margin-right:13px;font-size:13px}
+#riverView #placeList button :last-child{margin-left:auto}
+#riverView .chart{grid-area:chart;min-width:0;min-height:0;position:relative;isolation:isolate;overflow:hidden;background-color:#e4ecd9;background-image:linear-gradient(#6985650b 1px,transparent 1px),linear-gradient(90deg,#6985650b 1px,transparent 1px);background-size:45px 45px;border-left:1px solid #afc2b2}
+#riverView #canvas{position:absolute;inset:0;cursor:grab;touch-action:none;user-select:none;overflow:hidden}
+#riverView #canvas:active{cursor:grabbing}
+#riverView .map-state{max-width:330px;margin:50px auto 0;padding:18px;text-align:center}
+#riverView .float{position:absolute;background:#fffef8fa;box-shadow:0 2px 11px #162d2221;border-radius:8px;border:1px solid #adbba5;overflow:hidden}
+#riverView .top-left{left:13px;top:13px;padding:0 15px}
+#riverView .map-tools{top:13px;right:13px;display:flex;flex-flow:column}
+#riverView .map-tools button{font-size:23px;font-weight:450;width:44px;min-height:44px;padding:0}
+#riverView .map-tools button+button{border-top:1px solid #cfdbce}
+#riverView .layer-options{top:13px;right:68px;padding:8px 15px;font-size:13px;width:min(253px,calc(100% - 83px))}
+#riverView .layer-options label{display:flex;align-items:center;gap:6px;min-height:40px}
+#riverView .layer-options span{display:block;margin:4px 0}
+#riverView .layer-options input{width:17px;height:17px;accent-color:#125144}
+#riverView .credit{position:absolute;right:0;bottom:0;font-size:10px;background:#f9fbf3d9;padding:4px 7px;text-decoration:none}
+#canvas svg{display:block;overflow:hidden}
+#canvas svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#canvas svg text{text-anchor:middle;font:600 12px system-ui,sans-serif;fill:#163934}
+#canvas .road-case{stroke:#c2c9b6;stroke-width:4}
+#canvas .road{stroke:#fffffa;stroke-width:2.8}
+#canvas .road-case.main{stroke:#bcbda6;stroke-width:7}
+#canvas .road.main{stroke:#fffdf0;stroke-width:5}
+#canvas .river-bank{stroke:#f2fbef;stroke-width:10}
+#canvas .river-line{stroke:#377d93;stroke-width:6}
+#canvas .river-line.lit{stroke:#096781;stroke-width:7}
+#canvas .river-line.dim{stroke:#66969f;stroke-width:4}
+#canvas .flow-arrow{stroke:#f5fffa;stroke-width:1.6}
+#canvas .change-mark{stroke:#a04b1b;stroke-width:3}
+#canvas .road-label,#canvas .town,#canvas .bar text{font:500 11px system-ui;fill:#566354;paint-order:stroke;stroke:#f5f7ec;stroke-width:3px;stroke-linejoin:round}
+#canvas .town{font:bold 12px Georgia;letter-spacing:.12em;fill:#325442}
+#canvas .bar text{text-anchor:start}
+#canvas .bar path{stroke:#40594c;stroke-width:1.5}
+#canvas .selected-label rect{fill:#143d33}
+#canvas .selected-label text{fill:white;font-size:13px}
+#canvas .gauge-label rect{fill:#e5f2f4}
+#canvas .gauge-label text{fill:#125374}
+#canvas .place-label rect,#canvas .change-label rect{fill:#fffef1f0}
+#canvas .change-label text{fill:#903915}
+#riverView .map-dot{position:absolute;width:44px;height:44px;padding:0;transform:translate(-50%,-50%);background:none}
+#riverView .map-dot i{border-radius:50%;height:16px;width:16px;border:2px solid white;background:#275948;box-shadow:0 1px 4px #1d432d7a;font-style:normal}
+#riverView .map-dot.chosen{z-index:1}
+#riverView .map-dot.gauge-pin{z-index:2}
+#riverView .float{z-index:3}
+#riverView .credit{z-index:3}
+#riverView .map-dot.with-selection i{background:#ac451e}
+#riverView .map-dot.chosen i{height:23px;width:23px;background:#bd5025;border:3px solid white;box-shadow:0 0 0 5px #a34b222a,0 2px 3px #493a2544}
+#riverView .map-dot.gauge-pin i{border-radius:2px;transform:rotate(45deg);background:#126389;width:13px;height:13px}
+#riverView .map-dot.group i{height:29px;width:29px;color:white;font-size:12px;line-height:25px}
+#riverView .map-dot:hover i{outline:3px solid #23453288}
+@media(max-width:820px){
+  #riverView .mast{min-height:46px;padding:0 12px;gap:4px}
+  #riverView .maker{font-size:17px;letter-spacing:-.035em;gap:5px!important}
+  #riverView .maker svg{width:24px;height:24px}
+  #riverView .all-mi{font-size:12px;gap:4px!important}
+  #riverView .river-body{grid-template-rows:auto clamp(196px,32dvh,360px) minmax(0,1fr);grid-template-columns:1fr;grid-template-areas:"title" "chart" "panel"}
+  #riverView .river-head{padding:8px 13px}
+  #riverView .eyebrow{display:none}
+  #riverView h1{font-size:22px}
+  #riverView #browse{font-size:12px;padding:0 8px;gap:4px}
+  #riverView .chart{border:0;border-bottom:1px solid #afc2b2}
+  #riverView .map-tools{top:8px;right:8px}
+  #riverView .top-left{top:8px;left:8px;font-size:12px}
+  #riverView .river-panel{padding:0 16px calc(12px + env(safe-area-inset-bottom))}
+  #riverView .river-nav{margin:0 -5px 4px}
+  #riverView #place{font-size:31px}
+  #riverView #fish{font-size:13px;margin-bottom:12px}
+  #riverView #water{padding:12px}
+  #riverView .measurements{margin:8px 0 5px;grid-template-columns:1fr 1.1fr}
+  #riverView .measure+.measure{padding-left:11px}
+  #riverView .measure strong{font-size:29px}
+  #riverView .measure span,#riverView .station-foot{font-size:11px}
+  #riverView .rule,#riverView .approach{padding:12px 0}
+}
+@media(max-width:360px){
+  #riverView .maker svg{display:none}
+  #riverView h1{font-size:19px}
+  #riverView #place{font-size:26px}
+  #riverView .day{font-size:12px}
+}
+@media(max-height:570px) and (max-width:820px){
+  .reach-page #riverView{height:auto;min-height:100dvh}
+  #riverView .river-body{grid-template-rows:auto 220px auto}
+  #riverView .river-panel{overflow:visible}
+}
+
+#riverView .reference summary{padding:2px 0 0;font-size:14px}
+#riverView .reference .remote{margin:0 0 4px;font-size:13px;color:#34585c}
+#riverView #water.reference{background:#eef2eb;border-left-color:#98afa2;padding:10px 12px}
+#riverView #water.reference summary{min-height:36px;line-height:32px}
+#riverView .reference .source-links{margin-top:0}
+#riverView .measurements+ .compare{margin-top:9px}
+#riverView .station-foot a{padding:3px 0}
+#riverView .date-note{color:#73401f;font-size:13px}
+#riverView .hover-key{font-size:12px}
+#riverView .topic .day{margin-right:1px}
+#riverView .credit{font-weight:500}
+
+#riverView [hidden]{display:none!important}
+#riverView h1{position:relative;display:flex;gap:6px;align-items:center;min-height:42px}
+#riverView h1 span{color:#45635c;font:16px system-ui}
+#riverView h1 select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#riverView h1:focus-within{outline:2px solid var(--tan)}
+#riverView .hold{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;text-align:center}
+#riverView .hold p{max-width:39ch}
+#riverView .hold button{margin-top:10px;padding:0 12px;background:var(--ink);color:white;border-radius:6px}
+#riverView #placeList h3{margin:18px 0 10px}
+#riverView .switch{margin:0;border-bottom:1px solid var(--line)}
+
+#riverView .map-dot.rule-marker i{border-radius:2px;background:#945314}
+#riverView .jumps{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+#riverView .jumps button{padding:6px 10px;color:#184b3e;font-size:13px;background:#e7f1eb;border-radius:6px}
+#riverView .jumps button:hover{background:#cde5d7}
+#riverView .sides button{min-width:0;padding:6px}
+#riverView #advisory{margin:8px 0}
+
+#canvas .river-line.neighbor{stroke:#6599a7;stroke-width:3.5}
+#canvas .river-line.unresolved{stroke:#904318;stroke-width:5;stroke-dasharray:8 6}
+#riverView .map-dot.approach-marker i{background:#fcfbf5;border:4px solid #275948}
+#riverView .map-dot.approach-marker.chosen i{border-color:#bd5025}
+#riverView .branch-swap{display:flex;align-items:center;gap:5px;min-height:42px;font-size:15px;font-weight:650}
+#riverView .branch-swap .ricon{margin-left:auto}
+#riverView #gaugeCompare{border-top:1px solid var(--line);margin-top:5px}
+#riverView #gaugeCompare summary{font-size:14px;font-weight:650;min-height:44px;line-height:22px;padding:11px 0;cursor:pointer}
+#riverView #gaugeRows p{font-size:13px;margin:2px 0 6px}
+#riverView #gaugeRows button{width:100%;display:grid;justify-content:stretch;text-align:left;gap:3px;padding:10px 8px;border-top:1px solid var(--line);font-weight:400}
+#riverView #gaugeRows small{color:var(--sub);font-size:12px}
+#riverView #gaugeRows button:hover{background:#eef2eb}
+
+#riverView .water-choice{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-weight:650;font-size:13px}
+#riverView .water-choice select{max-width:65%;min-height:44px;border:1px solid #a4b7a8;background:var(--parchment);color:var(--ink);padding:0 8px;border-radius:6px;font:600 14px system-ui}
+#riverView .river-nav[hidden]{display:none}
+#riverView .river-nav[hidden]+article{padding-top:12px}
+#riverView .layer-options{max-height:calc(100% - 28px);overflow:auto}

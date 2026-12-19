@@ -3,7 +3,7 @@
 // Cached in Upstash private state until midnight: one AI call per day.
 
 import { ToolState } from '../lib/tool-state.cjs';
-import { RIVERS, ALL_GAUGE_IDS } from '../lib/rivers.js';
+import { seriesKey, reconcileDaily, RIVERS, ALL_GAUGE_IDS } from '../lib/rivers.js';
 import { fetchLiveReadings, fetchAllStats } from '../lib/usgs.js';
 import { buildConditions } from '../lib/rater.js';
 import { generateBrief } from '../lib/generator.js';
@@ -93,7 +93,7 @@ export default async function handler(req, res) {
         if (cached) {
           const parsed = typeof cached === 'string' ? JSON.parse(cached) : cached;
           res.setHeader('X-Cache', 'HIT-REDIS');
-          return res.status(200).json({ success: true, cached: true, ...parsed });
+          return res.status(200).json({ success: true, cached: true, ...reconcileDaily(parsed) });
         }
       } catch(e) { console.warn('[redis] get error:', e.message); }
     }
@@ -120,7 +120,7 @@ export default async function handler(req, res) {
     let yesterdaySnaps = {};
     if (r) {
       try {
-        const keys = RIVERS.map(rv => `trout:history:${rv.id}:${yesterday}`);
+        const keys = RIVERS.map(rv => `trout:history:${seriesKey(rv.id)}:${yesterday}`);
         // Fetch in batches of 20 to avoid overwhelming private state
         for (let i = 0; i < keys.length; i += 20) {
           const batch = keys.slice(i, i + 20);
@@ -151,6 +151,7 @@ export default async function handler(req, res) {
 
       return {
         id:         river.id,
+        primaryGauge: river.primaryGauge,
         name:       river.name,
         region:     river.region,
         notes:      river.notes,

@@ -3,7 +3,7 @@
 // Behavior switches on req.url path.
 
 import { ToolState } from '../../lib/tool-state.cjs';
-import { RIVERS } from '../../lib/rivers.js';
+import { seriesKey, RIVERS } from '../../lib/rivers.js';
 import { fetchLiveReadings, fetchAllStats } from '../../lib/usgs.js';
 import { buildConditions } from '../../lib/rater.js';
 import { fetchRiverReports } from '../../lib/outfitters.js';
@@ -231,7 +231,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const r = makeState();
-  const cacheKey = `trout:detail:v2:${id}:${new Date().toISOString().slice(0, 10)}`;
+  const cacheKey = `trout:detail:v2:${seriesKey(id)}:${new Date().toISOString().slice(0, 10)}`;
   if (r) {
     try {
       const cached = await r.get(cacheKey);
@@ -261,12 +261,12 @@ export default async function handler(req, res) {
     );
     const synthesis = await synthesizeReports(id, river.name, rawReports);
     const { matches: similarDays, totalDays, hasEnough } = await findSimilarDays(
-      r, id, primaryConditions.flow, primaryConditions.flowPct, primaryConditions.tempF
+      r, seriesKey(id), primaryConditions.flow, primaryConditions.flowPct, primaryConditions.tempF
     );
 
     const payload = {
       id: river.id, name: river.name, region: river.region, notes: river.notes,
-      primaryConditions, gauges,
+      primaryGauge: river.primaryGauge, primaryConditions, gauges,
       reports: { sources: rawReports, synthesis: synthesis || null, fetchedAt: new Date().toISOString() },
       history: { similarDays, totalDays, hasEnough,
         message: hasEnough ? `Based on ${totalDays} days of data`
