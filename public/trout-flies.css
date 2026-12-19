@@ -1,0 +1,25 @@
+.fly-box{margin:15px 0;padding:16px 17px;border:1px solid #c3d2c4;border-radius:8px;background:#f0f4eb;color:#173e32;font:400 15px/1.45 system-ui,sans-serif;container-type:inline-size;overflow-wrap:anywhere}
+.fly-box:empty{display:none}
+.fly-answer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fly-answer svg{flex:none;transform:rotate(-9deg)}
+.fly-when,.fly-inputs label{display:block;font:700 12px/1.35 system-ui,sans-serif;color:#405f51}
+.fly-when{color:#934113;letter-spacing:.08em;text-transform:uppercase}
+.fly-answer h4{margin:2px 0 0;color:#123e32;font:400 clamp(23px,5.4cqw,29px)/1.13 Georgia,serif;letter-spacing:-.025em}
+.fly-how{margin-top:8px}
+.fly-why,.fly-next{margin-top:6px;color:#36554b;font-size:14px}
+.fly-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:13px 0 10px}
+.fly-inputs label{min-width:0}
+#today .fly-box select,#riverView .fly-box select{display:block;margin:4px 0 0;width:100%;max-width:100%;min-height:44px;background:#fffef9;border:1px solid #91a799;border-radius:5px;color:#173e32;font:500 16px/1.2 system-ui,sans-serif;padding:0 5px;cursor:pointer}
+.fly-box :focus-visible{outline:3px solid #a34516;outline-offset:2px}
+.fly-next b{color:#173e32;margin-right:4px}
+.fly-options{position:relative;margin:10px 0 -8px;border-top:1px solid #bccbbc;font-size:14px}
+.fly-options>a{position:absolute;right:0;top:0;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+#today .fly-options summary,#riverView .fly-options summary{display:list-item;width:fit-content;cursor:pointer;min-height:44px;padding:12px 0;font:650 14px/20px system-ui,sans-serif;color:#145249}
+#riverView #tripOnMap .fly-options a{min-height:44px}
+.fly-spare{padding:3px 0}
+.fly-gear{padding-bottom:10px}
+#today .fly-gear a,#riverView #tripOnMap .fly-gear a{display:inline-flex;align-items:center;min-height:44px;color:#145249;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.fly-gear span{display:block;color:#435a50;font-size:13px}
+@media(max-width:480px){.fly-box{padding:13px}}
+@container(max-width:290px){.fly-inputs{grid-template-columns:1fr;gap:6px}.fly-answer svg{width:48px}}
+@container(max-width:265px){.fly-options>a{position:static}}

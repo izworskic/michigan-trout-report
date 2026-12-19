@@ -144,6 +144,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 <link rel="stylesheet" href="/trout-temperature.css?v=20261219-8">
 <link rel="stylesheet" href="/trout-weather.css?v=20261219-8">
 <link rel="stylesheet" href="/trout-field.css?v=20261219-11">
+<link rel="stylesheet" href="/trout-flies.css?v=20261219-12">
 </head>
 <body>
 <main id="riverView"><div class="pending"><p>Opening the river map…</p><a href="/map.html">Browse the statewide map</a></div></main>
@@ -196,7 +197,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
         <a href="https://www.amazon.com/s?k=simms+waders+wading+boots&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="font-size:12px;color:#2c5f2d;text-decoration:none">🥾 Waders &amp; Boots →</a>
         <a href="https://www.michigan.gov/dnr/buy-and-apply" target="_blank" rel="noopener" style="font-size:12px;color:#555;text-decoration:none">📋 MI Fishing License →</a>
       </div>
-      <div style="font-size:9px;color:#ccc;margin-top:6px">Affiliate links</div>
+      <div style="font-size:13px;color:#435a50;margin-top:6px">Paid links. As an Amazon Associate I earn from qualifying purchases.</div>
     </div>
   </aside>
   <div id="map" aria-label="Michigan trout listings and USGS monitoring stations"></div>
@@ -217,15 +218,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 <script src="/trout-response.js?v=20261219-9"></script>
 <script src="/trout-weather.js?v=20261219-9"></script>
 <script src="/trout-monitors.js?v=20261219-11"></script>
-<script src="/trout-today.js?v=20261219-11"></script>
+<script src="/trout-today.js?v=20261219-12"></script>
 <script src="/trout-field.js?v=20261219-11"></script>
+<script src="/trout-flies.js?v=20261219-12"></script>
 <script>
 if(document.documentElement.classList.contains('reach-page')){
   const css=document.createElement('link');
   css.rel='stylesheet';css.href='/trout-river.css?v=20261219-8';document.head.append(css);
   const failed=()=>{document.querySelector('#riverView .pending p').textContent='The river map could not load.'};
   const view=document.createElement('script');
-  view.src='/trout-river-view.js?v=20261219-11';view.onerror=failed;
+  view.src='/trout-river-view.js?v=20261219-12';view.onerror=failed;
   const chart=document.createElement('script');
   chart.src='/trout-river-chart.js?v=20261219-3';
   chart.onload=chart.onerror=()=>document.head.append(view);

@@ -101,6 +101,18 @@ Check codes, sensor IDs, coordinates, organization, liquid medium, Fahrenheit un
 
 Trout Unlimited via Monitor My Watershed licenses the [data](https://monitormywatershed.org/terms/) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The same license applies to the rounded observations and differences. Keep the source links, credit and modification notice with the readings.
 
+## What to tie on
+
+The home comparison and map use `public/trout-flies.js` after the same stretch assessment. Any method and Artificial fly can show a pick. A timed go window gets “Tie on now.” A timed later window gets “Pack for” and the Eastern start hour. Rechecks, partial measurements, closures, unsuitable readings and other methods get no fly card or shopping link. A weather failure or a lost trend must also withdraw the old static pattern advice.
+
+Use the first hour of the selected window to filter the Detroit hatch calendar by reach, current water temperature and insect hours. A calendar match is a possibility. The gauge reading is not a prediction of later water temperature. Without a match, use a general pattern or a small midge in cold water. These are editorial starting points, not observed feeding or a catch forecast.
+
+* Start subsurface unless the angler reports bulges, noses or chasing bait. Those observations favor an emerger, dry or streamer respectively. Cold or cooling water, relative flow, channel type and wind change the presentation.
+* Only the angler supplies visibility. Clear and stained water adjust hook size or contrast. Muddy water withdraws the pick. Keep the two observations local to this tab, calendar day, river, station, point and side for 30 minutes. Storage failure falls back to memory. The selections do not go into a shared URL or the data service.
+* Offer a technique guide and a substitute from the fly box. Keep commerce inside “Don’t have it?” after selection. Only the curated name and hook size feed the Amazon search. Use the existing trout site tag and show the paid link disclosure next to it. An empty tag disables the link. Test the destination in the DOM without making an affiliate request. Account ownership and actual commissions require verification in Associates.
+
+Editorial references include [winter presentation](https://howtoflyfish.orvis.com/how-to-articles/trout-fishing-articles/tips-for-winter-trout), [emerger technique](https://howtoflyfish.orvis.com/how-to-articles/trout-fishing-articles/how-to-fish-emergers) and the local hatch charts referenced in `lib/hatches.js`. Review [Amazon disclosure guidance](https://affiliate-program.amazon.com/help/node/topic/GHQNZAU6669EZS98) when changing the shopping section.
+
 ## Acceptance
 
 Run `npm test`, `node scripts/verify-trout-observations-browser.mjs` and `node scripts/verify-trout-map-browser.mjs` with the browser dependencies in the [map data notes](trout-map-data.md). Exercise a missing temperature, normal service outage, date change, tackle mismatch, ambiguous boundary, heat and a switch from Croton to Newaygo. Check approaching rain, clearing weather, storms, a missing forecast and the hourly table on both pages. Confirm no suggestion travels with the old location. When changing assets, update the versioned references on home, map and service worker together.
