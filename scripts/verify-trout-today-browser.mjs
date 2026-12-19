@@ -32,12 +32,18 @@ export async function verifyToday(browser){
       const u=new URL(route.request().url());
       if(u.origin!==origin)return route.abort();
       if(u.pathname==='/api/trout-today'){
+        if(u.searchParams.has('field')){
+          const station=u.searchParams.get('field');
+          const weather=gauge(station,105,42,now,[1]).conditions.forecast;
+          if(station==='04142000')Object.assign(weather.hours[1],{pop:55,type:'rain'});
+          return route.fulfill({json:{station,weather,day:'2026-12-19',checkedAt:stamp(now)}});
+        }
         if(u.searchParams.has('monitors')){
           const river=u.searchParams.get('monitors');
           return route.fulfill({json:{river,checkedAt:stamp(now),readings:[
             {code:'PMTU37-1',at:stamp(now-1800000),tempF:39.4,change2h:0.5},
             {code:'PMTU60-1',at:stamp(now-10800000),tempF:71,change2h:null},
-            {code:'Maple Leaf',at:stamp(now-1800000),tempF:38.8,change2h:null}]}});
+            {code:'Maple Leaf',at:stamp(now-1800000),tempF:38.8,change2h:0.1}]}});
         }
         requests++;
         if(mode==='fail')return route.fulfill({status:503,json:{}});
@@ -47,7 +53,7 @@ export async function verifyToday(browser){
           const little=gauge('04126195',128,39,now,Array(25).fill(128));
           little.conditions.stats=null;
           for(const g of [rifle,little])g.conditions.forecast=null;
-          return route.fulfill({json:{version:1,day:'2026-12-19',checkedAt:stamp(now),windows:[],rivers:[
+          return route.fulfill({json:{version:1,day:'2026-12-19',checkedAt:stamp(now),windows:hatchWindows(new Date(now)),rivers:[
             {id:'rifle-river',allGauges:[rifle]},{id:'little-manistee',allGauges:[little]}]}});
         }
         if(mode==='showers'||mode==='pulse'){
@@ -252,6 +258,12 @@ export async function verifyToday(browser){
     assert.equal(await panel.locator('.wx-pick').count(),0);
     await fits();
     mode='partial';
+    now=Date.parse('2026-12-19T17:00Z');
+    await page.clock.setSystemTime(new Date(now));
+    await page.goto(origin+'/#today');
+    await page.locator('#fieldLinks a[href*="site=bas-69"]').waitFor();
+    assert.equal(await page.locator('#fieldLinks a').count(),2);
+    await fits();
     await page.goto(origin+'/?fish=rifle#today');
     await lead.locator('.trip-observed').waitFor();
     const seen=await lead.locator('.trip-observed').innerText();
@@ -259,19 +271,55 @@ export async function verifyToday(browser){
     assert.match(await lead.innerText(),/Short record · 4 daily averages/);
     assert.match(await lead.innerText(),/No fishing window.*Water temperature is missing/);
     assert.equal(await lead.locator('.wx-hours,.temp-detail,[data-window="go"]').count(),0);
+    const field=lead.locator('.field-check'),reading=field.locator('input');
+    assert.equal(await field.locator('button').evaluate(b=>getComputedStyle(b).backgroundColor),'rgb(23, 77, 64)');
+    await field.locator('.field-weather').filter({hasText:/55% chance of rain.*Rifle/}).waitFor();
+    assert.doesNotMatch(await field.innerText(),/midge/i);
+    const calls=[];
+    page.on('request',req=>calls.push(req.url()));
+    await reading.fill('141');await field.locator('button').click();
+    assert.equal(await reading.evaluate(node=>node.validity.valid),false);
+    await reading.fill('42.7');await reading.press('Enter');
+    assert.match(await field.innerText(),/Your reading.*42.7°F.*midge/);
+    assert.equal(await lead.locator('[data-window="go"],.wx-pick').count(),0);
+    await field.locator('button').click();
+    assert.equal(await reading.inputValue(),'');
+    await reading.fill('69');await field.locator('button').click();
+    assert.match(await field.innerText(),/Give trout a break/);
+    assert.doesNotMatch(await field.innerText(),/midge/i);
+    await page.selectOption('#tripMethod','fly');
+    assert.equal(await reading.inputValue(),'');
+    await reading.fill('42.7');await reading.press('Enter');
+    assert.ok(!calls.some(url=>url.includes('42.7')));
+    await page.clock.fastForward(1801000);
+    assert.equal(await reading.inputValue(),'');
+    assert.doesNotMatch(await field.innerText(),/Your reading|midge/i);
+    now+=1801000;
     await fits();
     await lead.locator('a[href*="site=bas-69"]').click();
     await panel.locator('.trip-observed').waitFor();
     assert.equal(await panel.locator('.trip-observed').innerText(),seen);
+    const mapCheck=panel.locator('.field-check');
+    await mapCheck.locator('.field-weather').filter({hasText:/Rifle/}).waitFor();
+    await mapCheck.locator('input').fill('45');
+    await mapCheck.locator('button').click();
+    assert.match(await mapCheck.innerText(),/midge/);
+    await page.locator('#when').fill('2026-12-20');
+    assert.equal(await mapCheck.isVisible(),false);
     await page.goto(origin+'/?fish=little-manistee#today');
     await lead.locator('.trip-observed').waitFor();
     assert.match(await lead.innerText(),/No fishing window.*No historical/);
     assert.equal(await lead.locator('.temp-detail').count(),1);
     assert.equal(await lead.locator('.flow-range,.wx-hours').count(),0);
+    await field.locator('.field-note').filter({hasText:/midge/}).waitFor();
+    assert.equal(await reading.count(),0);
     await fits();
     await page.selectOption('#tripRiver','pere-marquette');
     const monitors=page.locator('#riverTemps');
     await monitors.getByText('39.4°F',{exact:true}).waitFor();
+    await monitors.locator('.field-note').filter({hasText:/midge/}).waitFor();
+    assert.equal(await monitors.locator('.field-sensor').count(),2);
+    assert.equal(await monitors.locator('.field-note').filter({hasText:/midge/}).count(),1);
     assert.match(await monitors.innerText(),/Up 0.5° in 2h/);
     assert.equal(await monitors.getByText('No recent reading').count(),1);
     assert.doesNotMatch(await monitors.innerText(),/71\.0/);
@@ -281,6 +329,7 @@ export async function verifyToday(browser){
     assert.equal(await monitors.isVisible(),false);
     await page.goto(origin+'/map.html?reach=pere-marquette&site=fs-47662');
     await monitors.getByText('38.8°F',{exact:true}).waitFor();
+    assert.doesNotMatch(await monitors.innerText(),/midge/i);
     assert.equal(await panel.locator('.wx-hours').count(),0);
     await fits();
     mode='good';

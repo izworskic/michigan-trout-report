@@ -25,7 +25,7 @@
   }
   function panel(river,data,pending,method){
     const {name,sites,note}=groups[river];
-    const rows=sites.map(([code,label,id])=>{
+    const rows=sites.map(([code,label,id],index)=>{
       const r=recent(data,river,code,Date.now());
       const source='https://monitormywatershed.org/sites/'+encodeURIComponent(code)+'/';
       const change=r?.change2h;
@@ -36,7 +36,8 @@
       return '<li><div><b>'+label+'</b><br><a href="'+source+'">Sensor record</a>'+
         (map?' · <a href="'+map+gear+'">Nearby map</a>':'')+'</div>'+
         '<div>'+(r?'<b>'+r.tempF.toFixed(1)+'°F</b>'+(trend?' · '+trend:'')+'<br>'+root.TroutToday.fullTime(r.at):
-          pending?'Checking…':'No recent reading')+'</div></li>';
+          pending?'Checking…':'No recent reading')+'</div>'+
+        (r?'<div class="field-sensor" data-instrument="'+index+'"></div>':'')+'</li>';
     }).join('');
     return '<h3>'+name+' water temperature</h3><p>'+note+' Readings apply only at the sensors and don’t set fishing windows.</p>'+
       '<ul>'+rows+'</ul><small>Trout Unlimited via Monitor My Watershed · Provisional · Rounded readings and two-hour changes · '+
@@ -49,11 +50,22 @@
       return response.ok?await response.json():null;
     }catch{return null;}finally{clearTimeout(timer);}
   }
-  function show(river,method,refresh=false){
+  // DNR rules are tied to named places. Never treat a sensor near a
+  // boundary, an unrelated pin or an unreviewed reach as a hatch match.
+  function reviewed(river,place,selected,method,now){
+    if(!place||selected!=null&&selected!==place)return false;
+    const M=root.TroutReaches,stop=M.select(river,place);
+    if(!stop||!Number.isInteger(stop[2])||M.boundary(river,place)||
+      root.TroutWestPlaces?.some(p=>p.id===place&&p.closure))return false;
+    const rule=M.rules(river,stop[2],M.day(now),now);
+    return !!rule?.fishing&&root.TroutToday.methodFits(rule,method);
+  }
+  function show(river,method,refresh=false,trip=null,selected=null){
     const box=document.getElementById('riverTemps');
     if(!box)return;
     box.dataset.river=river;
     box.dataset.method=method;
+    box.fieldContext={trip,selected};
     const draw=html=>{
       if(box.lastPanel!==html){box.innerHTML=html;box.lastPanel=html;}
       box.hidden=!html;
@@ -68,10 +80,16 @@
         const limited=Array.isArray(data?.unavailable)&&data.unavailable.some(s=>s?.reason==='http-429');
         entry.next=Date.now()+(limited||data?.readings?.length===groups[river].sites.length?900000:180000);
         entry.pending=false;
-        if(box.dataset.river===river)show(river,box.dataset.method);
+        if(box.dataset.river===river)show(river,box.dataset.method,false,box.fieldContext.trip,box.fieldContext.selected);
       });
     }
     draw(panel(river,entry.data,entry.pending,method));
+    for(const node of box.querySelectorAll('[data-instrument]')){
+      const [code,,place]=groups[river].sites[Number(node.dataset.instrument)];
+      const now=Date.now(),monitor=recent(entry.data,river,code,now);
+      if(monitor)root.TroutField?.mount(node,{station:'tu-'+code,monitor,report:entry.data,
+        key:river,method,place,data:trip,allowHatch:reviewed(river,place,selected,method,now)});
+    }
   }
-  root.TroutMonitors={show,recent,groups};
+  root.TroutMonitors={show,recent,groups,reviewed};
 })(globalThis);

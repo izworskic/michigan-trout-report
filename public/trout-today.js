@@ -233,5 +233,5 @@
       return valid(data,Date.now())?data:null;
     }catch{return null;}finally{clearTimeout(timer);}
   }
-  root.TroutToday={coverage,fullTime,places,methods,load,assess,compare,valid,tactic,otherRiver};
+  root.TroutToday={coverage,fullTime,places,methods,load,assess,compare,valid,tactic,otherRiver,hatchAt,methodFits};
 })(globalThis);

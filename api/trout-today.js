@@ -2,8 +2,9 @@
 // No model calls, personalization or client-supplied USGS parameters.
 import { fetchAllStats, fetchLiveReadings, fetchFlowHistory, fetchTemperatureHistory, flowTrace } from '../lib/usgs.js';
 import { fahrenheit, temperatureEvidence } from '../lib/trout-temperature.js';
-import { attachWeather } from '../lib/trout-weather.js';
-import { monitorReport } from '../lib/trout-monitors.js';
+import { attachWeather, fieldOutlook } from '../lib/trout-weather.js';
+import { monitorReport, monitors } from '../lib/trout-monitors.js';
+import { readFileSync } from 'node:fs';
 import { buildConditions } from '../lib/rater.js';
 import { RIVERS } from '../lib/rivers.js';
 import { MAYFLIES, detroitCalendar, inSeason } from '../lib/mayfly-forecast.js';
@@ -18,6 +19,18 @@ const waters=RIVERS.filter(r=>covered.has(r.id)).map(r=>({
   id:r.id,gauges:r.gauges.filter(g=>!outside.has(g.id))
 }));
 const ids=[...new Set(waters.flatMap(r=>r.gauges.map(g=>g.id)))];
+let fieldSites;
+function fieldSite(id){
+  if(!fieldSites){
+    const stations=JSON.parse(readFileSync(new URL('../public/trout-stations.json',import.meta.url),'utf8'));
+    fieldSites=new Map(stations.filter(s=>ids.includes(s.id)).map(s=>[s.id,s]));
+    for(const {code,lon,lat} of monitors){
+      const key='tu-'+code;
+      fieldSites.set(key,{id:key,lon,lat});
+    }
+  }
+  return fieldSites.get(id);
+}
 const localDate=date=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Detroit'}).format(date);
 
 // Broad Eastern-time scouting periods. Narrow the calendar with the actual
@@ -66,6 +79,7 @@ export async function snapshot(date=new Date()){
 let pending,cache;
 export default async function handler(req,res){
   if(req.method!=='GET')return res.status(405).json({error:'GET required'});
+  if(req.query?.field!==undefined)return fieldOutlook(fieldSite(req.query.field),res);
   if(req.query?.monitors!==undefined)return monitorReport(req.query.monitors,res);
   const now=new Date();
   try{

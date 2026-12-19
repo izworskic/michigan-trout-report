@@ -220,7 +220,7 @@
   const held=()=>b.held?.includes(place[0]);
   const highlight=()=>model.rules(key,side,date) && !(b.caution && side>0)?side:null;
   function tripPanel(){
-    root.TroutMonitors?.show(date===today()&&!held()?key:'',method);
+    root.TroutMonitors?.show(date===today()&&!held()?key:'',method,false,tripData,place[0]);
     const box=el('tripOnMap');
     const hide=()=>{box.hidden=true;box.textContent='';tripHTML='';};
     if(!planner||date!==today()||held()||side==null||b.tributary)return hide();
@@ -245,12 +245,15 @@
       ${row.window?.postpone?'':'<p>'+(!row.window||w.trend?.note||!row.normal?row.reason+' ':'')+esc(timing+planner.tactic(row))+'</p>'}
       <div class="sub">${esc(observed)}</div>`:
       (row.observation?'<p class="trip-observed">'+esc(row.observation)+'</p><p><b>No fishing window.</b> ':'<p>')+
-        esc(row.reason)+'</p>'+(w?.thermal?'<p>'+w.temp+'°F · '+esc(planner.fullTime(w.tempAt))+'</p>':'')+temp+
+        esc(row.reason)+'</p>'+(row.observation?'<section class="field-check" aria-label="Local conditions and checks"></section>':'')+
+        (w?.thermal?'<p>'+w.temp+'°F · '+esc(planner.fullTime(w.tempAt))+'</p>':'')+temp+
         (w?.trend?'<p>'+esc(w.gauge)+' · '+w.flow.toLocaleString('en-US')+' cfs · '+esc(planner.fullTime(w.flowAt))+'</p>':'')+trend;
     const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}${backup}<a href="${comparison}">Compare today’s stretches →</a>`;
     // Keep the gauge readings open and preserve keyboard focus on a minute tick.
     if(tripHTML!==html){box.innerHTML=html;tripHTML=html;}
     box.hidden=false;
+    if(row.observation)root.TroutField?.mount(box.querySelector('.field-check'),{
+      station:w.station,water:w,key,method,place:place[0],data:tripData,allowHatch:true});
   }
   function rulePanel(){
     tripPanel();

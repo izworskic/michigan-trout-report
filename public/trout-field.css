@@ -1,0 +1,32 @@
+/* Advisory observations stay visually separate from departure windows. */
+#today .field-check,#riverView .field-check{
+  margin:12px 0;padding:14px 16px;border-left:3px solid #28675a;border-radius:2px 8px 8px 2px;
+  background:#f0f5eb;color:#183d34;font:15px/1.45 system-ui,sans-serif;text-align:left;
+}
+.field-check strong{display:block;font-size:16px}
+.field-check .field-weather,.field-check .field-note:not(:empty){margin-top:5px}
+.field-check .field-weather{font-size:14px}
+.field-check .field-weather a,#riverView #tripOnMap .field-weather a{
+  min-height:auto;display:inline;text-decoration:underline;text-underline-offset:2px;color:#155645;font-weight:650
+}
+.field-entry{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:flex-end;margin:12px 0 5px}
+.field-entry label{display:grid;gap:4px;font-size:13px;font-weight:650}
+.field-entry input,:is(#today,#riverView) .field-entry button{box-sizing:border-box;min-height:44px;border:1px solid #426d5c;border-radius:6px;padding:8px 12px;font:inherit}
+.field-entry input{width:100%;font-size:16px;color:#193c34;background:white}
+:is(#today,#riverView) .field-entry button{cursor:pointer;background:#174d40;color:white;font-size:14px;font-weight:650}
+:is(#today,#riverView) .field-entry button:hover{background:#0f3b32}
+.field-entry :focus-visible,#fieldLinks a:focus-visible{outline:3px solid #a74419;outline-offset:3px}
+.field-check small{display:block;color:#486354;font-size:12px}
+#riverTemps li .field-sensor{flex-basis:100%;grid-column:1/-1;min-width:0;align-self:start;line-height:1.45;color:#314f46}
+#riverTemps li .field-sensor a{padding:0}
+.field-sensor .field-note:not(:empty){margin-top:4px;color:#193e35;font-weight:550}
+#fieldLinks{border-top:1px solid #c9d4c7;padding:15px 0 8px;font:14px/1.45 system-ui,sans-serif;color:#203f37}
+#fieldLinks b{display:block;font-size:17px}
+#fieldLinks span{color:#496259}
+#fieldLinks div{margin-top:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 20px}
+#fieldLinks a{display:flex;align-items:center;min-height:44px;color:#165946;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+@media(max-width:480px){
+  #today .field-check,#riverView .field-check{padding:12px}
+  .field-entry label{flex:1 1 100%}
+  .field-entry button{width:100%}
+}
