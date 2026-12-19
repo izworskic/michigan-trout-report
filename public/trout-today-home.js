@@ -5,7 +5,7 @@
   const status=el('tripStatus'),lead=el('tripLead'),compare=el('tripCompare'),more=el('tripMore');
   const river=el('tripRiver'),gear=el('tripMethod'),refresh=el('tripRefresh');
   const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
   const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Detroit',hour:'numeric',minute:'2-digit'});
   const time=t=>clock.format(new Date(t));
   const fullTime=T?.fullTime;
@@ -69,8 +69,9 @@
         <div><span>Water temperature</span><strong>${w.temp}°F</strong>${same?'':'<small>'+measuredAt(w.tempAt)+'</small>'}</div>
         <div><span>Flow · ${pct}</span><strong>${fmt(w.flow)} <small>cfs</small></strong>${same?'':'<small>'+measuredAt(w.flowAt)+'</small>'}</div>
       </div>
-      ${strip(w)}
+      ${w.trend?root.TroutFlow.figure(w):`${strip(w)}
       <div class="trip-scale"><span>Usual ${fmt(w.low)}–${fmt(w.high)} cfs</span><span>Median ${fmt(w.median)} cfs</span></div>
+      <div class="trip-note">Flow trend unavailable. We need six hours of consecutive readings and a recent update.</div>`}
       <div class="trip-stamp">${station(w)} · ${esc(w.gauge)}${same?' · '+fullTime(w.flowAt):crossDay?'':' · '+fullTime(w.flowAt).split(',')[0]}</div>
       ${advice(row,other)}
       ${rules(row)}
@@ -82,12 +83,15 @@
     const w=p.water;
     return `<button type="button" class="trip-alt" data-select="${esc(p.id)}">
       <span><strong>${esc(p.title)}</strong>${esc(p.place)}</span>
-      <span><b>${w.temp}°F · ${fmt(w.flow)} cfs</b>${best?'First choice':p.normal?'Usual flow':w.flow>w.median?'Above usual':'Below usual'}</span>
+      <span><b>${w.temp}°F · ${fmt(w.flow)} cfs</b>${best?'First choice':p.normal?'Usual flow':w.flow>w.median?'Above usual':'Below usual'}<br>${esc(w.trend?.short||'Trend unavailable')}</span>
     </button>`;
   }
   function skipped(p){
     const w=p.water;
-    const detail=[w?.flow!=null?fmt(w.flow)+' cfs':'',w?.temp!=null?w.temp+'°F':'',w?.median!=null?'Median '+fmt(w.median)+' cfs':''].filter(Boolean).join(' · ');
+    const t=w?.trend;
+    const changes=t?[t.short,t.recentTurn?t.sixText+' in 6h':'',t.day!=null?t.dayText+' in 24h':'']:[w?.flow>0?'Trend unavailable':''];
+    const detail=[w?.flow!=null?fmt(w.flow)+' cfs':'',w?.temp!=null?w.temp+'°F':'',w?.median!=null?'Median '+fmt(w.median)+' cfs':'',
+      ...changes].filter(Boolean).join(' · ');
     const summary=p.rule?.fishing && !['review','gear','unknown'].includes(p.state)?esc(p.rule.headline)+' · ':'';
     return `<li data-reason="${p.state}"><a href="${mapLink(p)}">${esc(p.title)} · ${esc(p.place)} →</a>
       <p>${summary}${esc(p.reason)}</p>${!detail?'':'<small>'+detail+' · '+station(w)+' · '+fullTime(w.flowAt||w.tempAt)+(w.flowAt&&w.tempAt&&w.flowAt!==w.tempAt?' · Temp '+fullTime(w.tempAt):'')+'</small>'}</li>`;
@@ -122,7 +126,7 @@
     const html=main?primary(main,alternatives[0],main===good[0]):
       `<div class="trip-empty"><h3>${river.value==='all'?'Check before you go':esc(titles.get(river.value))}</h3>
        <p>${!ruleWindow?'The reviewed dates have ended.':!valid?'No current recommendation is available.':
-       'Check the season and missing readings below.'} ${dnr}</p>
+       'See the conditions and rules for each stretch below.'} ${dnr}</p>
        ${river.value==='all'&&gear.value==='any'?'<a class="trip-go" href="/map.html">Browse the stream map →</a>':'<button class="trip-go" type="button" data-reset>Compare all waters and methods</button>'}</div>`;
     replace(lead,html);
     const moreHtml=alternatives.length?'<h3>Compare stretches</h3>'+alternatives.map(p=>alternative(p,p===good[0])).join('')+

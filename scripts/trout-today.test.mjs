@@ -8,8 +8,10 @@ import '../public/trout-north.js';
 import '../public/trout-system-places.js';
 import '../public/trout-systems.js';
 import '../public/trout-reaches.js';
+import '../public/trout-flow.js';
 import '../public/trout-today.js';
 import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
+import {parseFlowHistory,parseLiveObservations,flowTrace} from '../lib/usgs.js';
 
 const {TroutToday:T,TroutReaches:M}=globalThis;
 const now=Date.parse('2026-12-19T13:00:00Z'),H=3600000;
@@ -145,18 +147,23 @@ test('Detroit date, guide cutoff, old snapshot, season and gear exceptions updat
   assert.ok(T.assess(feed(aug),'pigeon',96,2,'fly',aug).eligible);
   assert.ok(!T.compare(null,{now:aug}).some(x=>x.eligible));
 });
-test('live endpoint uses two bounded public requests, no caller-supplied IDs, and caches shared results',async t=>{
-  const requests=[];
+test('live endpoint uses three bounded public requests, no caller-supplied IDs, and caches shared results',async t=>{
+  const requests=[],dt=new Date();
+  let historyDown=false;
   t.mock.method(globalThis,'fetch',async url=>{
     requests.push(url);
     const normal=url.includes('observationNormals');
     const properties={monitoring_location_id:'USGS-04121970'};
-    const dt=new Date();
+    if(url.includes('/continuous/items')){
+      if(historyDown)throw Error('History offline');
+      const records=Array.from({length:97},(_,i)=>observation(i,{time:date(+dt-H-i*H/4)}));
+      return {ok:true,json:async()=>collection(records)};
+    }
     const data=normal?{...properties,data:[{parameter_code:'00060',unit_of_measure:'ft^3/s',parent_statistic_id:'00003',
       values:[{time_of_year:M.day(+dt).slice(5),time_of_year_type:'day_of_year',approval_status:'approved',sample_count:30,computation:'percentile',
         percentiles:[10,25,50,75,90],values:[70,80,100,120,130]}]}]}:null;
     const values=normal?[data]:[['00060','ft^3/s','105'],['00010','degC','10']].map(([parameter_code,unit_of_measure,value])=>({
-      ...properties,parameter_code,unit_of_measure,value,time:new Date(+dt-3600000).toISOString()}));
+      ...properties,parameter_code,unit_of_measure,value,time:date(+dt-H),statistic_id:'00011',time_series_id:'croton'}));
     return {ok:true,json:async()=>({type:'FeatureCollection',next:null,links:[],numberReturned:values.length,
       features:values.map(properties=>({type:'Feature',properties}))})};
   });
@@ -165,13 +172,21 @@ test('live endpoint uses two bounded public requests, no caller-supplied IDs, an
     await handler({method:'GET',query:{station:'99999999'}},res);return res;
   };
   const [a,b]=await Promise.all([call(),call()]);await call();
-  assert.equal(a.code,200);assert.equal(b.code,200);assert.equal(requests.length,2);
+  assert.equal(a.code,200);assert.equal(b.code,200);assert.equal(requests.length,3);
   assert.ok(requests.every(s=>s.startsWith('https://api.waterdata.usgs.gov/')&&!s.includes('99999999')));
   assert.match(a['Cache-Control'],/s-maxage=/);
   for(const p of T.places.filter(p=>p.station))assert.ok(requests.every(url=>url.includes(p.station)));
   const d=a.payload;
   assert.equal(croton(d,Date.now()).water.temp,50);
+  const url=new URL(requests.find(s=>s.includes('/continuous/items')));
+  assert.equal(url.searchParams.get('parameter_code'),'00060');
+  const [from,to]=url.searchParams.get('datetime').split('/').map(Date.parse);
+  assert.equal(to-from,26*H);
+  assert.equal(croton(d,Date.now()).water.trend.dayText,'−31.4%');
   assert.equal(d.rivers.find(r=>r.id==='boardman').allGauges[0].conditions.tempF,null);
+  historyDown=true;
+  const partial=croton(await snapshot(),Date.now());
+  assert.ok(partial.eligible);assert.equal(partial.water.trend,null);
   t.mock.method(globalThis,'fetch',async()=>{throw Error('Outage');});
   const failure=await snapshot();
   assert.ok(!T.compare(failure).some(p=>p.eligible));
@@ -196,4 +211,100 @@ test('an after-dark Hex window stays on the Au Sable and uses Michigan dates',()
   assert.equal(M.day(evening),'2026-06-27');
   assert.equal(T.assess(d,'main-stem',274,6,'fly',evening).hatch.id,'hex');
   assert.equal(croton(d,evening).hatch,null);
+});
+
+// Deterministic 15-minute USGS fixtures. No comparison depends on today's network.
+const station='04121970',end=now-H/2;
+const observation=(i,extra={})=>({type:'Feature',properties:{
+  monitoring_location_id:'USGS-'+station,parameter_code:'00060',unit_of_measure:'ft^3/s',
+  time_series_id:'croton',statistic_id:'00011',time:date(end-i*H/4),value:String(105+i*.5),
+  qualifier:null,approval_status:'Provisional',...extra}});
+const collection=features=>({type:'FeatureCollection',features,numberReturned:features.length,links:[]});
+const history=()=>Array.from({length:97},(_,i)=>observation(i));
+const current=parseLiveObservations(collection([observation(0)]),[station],now)[station];
+const trace=(features,live=current,at=now)=>flowTrace(live,parseFlowHistory(collection(features),[station],now),at);
+test('discharge history aligns the full day to the gauge time, in either order, with no rounding',()=>{
+  const rows=history();
+  const t=trace(rows);
+  assert.equal(t.station,station);assert.equal(t.end,date(end));
+  assert.equal(t.values.length,97);assert.equal(t.values[0],153);
+  assert.equal(t.values.at(-25),117);assert.equal(t.values.at(-2),105.5);assert.equal(t.values.at(-1),105);
+  assert.deepEqual(t,trace([...rows.reverse(),observation(1),observation(-1)]));
+  assert.equal(trace(rows,current,end+2*H+1),null);
+  assert.equal(trace(rows,{...current,flow:105.1}),null);
+  assert.equal(trace(rows,{...current,flowSeriesId:'another'}),null);
+  assert.equal(trace(rows,{...current,observationQualifiers:{flow:['ICE']}}),null);
+});
+test('gaps, qualifiers or mixed series break the affected window, never interpolating a flat river',()=>{
+  for(const extra of [{value:null},{value:0},{value:-9999},{value:'Ice'},{qualifier:'ESTIMATED'},
+    {qualifier:['SEASONAL']},{qualifier:['ICE']},{time_series_id:'another'}, {statistic_id:'00003'},
+    {unit_of_measure:'ft'},{parameter_code:'00065'},{approval_status:'Rejected'},{time:'2026-12-19T04:00:00'}]){
+    const rows=history();rows[19]=observation(19,extra);
+    assert.equal(trace(rows),null,JSON.stringify(extra));
+    const early=history();early[89]=observation(89,extra);
+    assert.equal(trace(early).values.length,25);
+  }
+  assert.equal(trace(history().slice(0,24)),null);
+  assert.equal(trace([...history(),observation(1,{value:'200'})]),null);
+  assert.equal(trace([observation(1,{value:'200'}),...history()]),null);
+  const batch=collection(history());
+  for(const partial of [{numberReturned:96},{numberMatched:98},{links:[{rel:'next'}]},{next:'page'}])
+    assert.throws(()=>parseFlowHistory({...batch,...partial},[station],now),/Incomplete/);
+  assert.throws(()=>trace([observation(0,{monitoring_location_id:'USGS-04124200'})]),/Unexpected/);
+});
+function withFlow(values){
+  const d=feed(),c=d.rivers[0].allGauges[0].conditions;
+  c.flow=values.at(-1);c.trace={station,end:c.observationTimes.flow,values};
+  return d;
+}
+const ramp=(a,b,steps=24)=>Array.from({length:steps+1},(_,i)=>a+(b-a)*i/steps);
+const trendOf=values=>croton(withFlow(values)).water.trend;
+test('same 20% above the median distinguishes a rapid rise, a plateau and a return to usual flow',()=>{
+  const rising=ramp(100,120),level=[...ramp(90,120,16),...Array(8).fill(120)],falling=ramp(135,120);
+  for(const v of [rising,level,falling])assert.equal(croton(withFlow(v)).pct,20);
+  assert.equal(trendOf(rising).label,'Rising rapidly');
+  assert.equal(trendOf(level).label,'Leveling off');
+  assert.equal(trendOf(falling).label,'Falling');
+  assert.match(croton(withFlow(falling)).reason,/returned to today’s usual range/);
+  assert.match(trendOf(ramp(150,135)).note,/dropping toward/);
+  assert.match(trendOf(ramp(110,105)).note,/closer to today’s median/);
+  assert.equal(trendOf(ramp(150,120)).label,'Falling rapidly');
+  assert.equal(trendOf(ramp(100,115)).label,'Rising rapidly');
+  assert.equal(trendOf(ramp(100,103)).label,'Rising');
+  assert.equal(trendOf(ramp(100,102)).label,'Steady');
+  assert.equal(trendOf(ramp(100,100)).day,null);
+  assert.equal(trendOf(ramp(100,100)).dayText,'unavailable');
+});
+test('reversals, pulses and a last-point jump have distinct readings even with equal endpoints',()=>{
+  const turn=trendOf([...ramp(130,100,16),...ramp(100,110,8).slice(1)]);
+  assert.equal(turn.label,'Rising rapidly');assert.ok(turn.six<0);
+  assert.equal(turn.two,10);assert.match(turn.short,/\+10% in 2h/);
+  const spike=ramp(100,100);spike[8]=120;
+  assert.equal(trendOf(spike).label,'Fluctuating');
+  const jump=ramp(100,100);jump[24]=110;
+  assert.equal(trendOf(jump).label,'Sudden change');
+  const level=trendOf([...ramp(130,100,72),...Array(24).fill(100)]);
+  assert.equal(level.six,0);assert.equal(level.dayText,'−23.1%');assert.equal(level.label,'Leveling off');
+});
+test('unverified history and late samples leave otherwise valid picks and weights untouched',()=>{
+  const base=croton(feed());
+  for(const invalid of [{station:'04124200'},{end:date(end-1)},{values:Array(25).fill(106)},
+    {values:Array(24).fill(105)},{values:[null,...Array(24).fill(105)]},{values:['105',...Array(24).fill(105)]}]){
+    const d=withFlow(ramp(80,105));Object.assign(d.rivers[0].allGauges[0].conditions.trace,invalid);
+    const row=croton(d);assert.equal(row.water.trend,null);assert.equal(row.score,base.score);
+  }
+  const d=withFlow(ramp(80,105)),c=d.rivers[0].allGauges[0].conditions;
+  c.trace.end=c.observationTimes.flow=date(now-2*H);
+  assert.equal(croton(d).water.trend.label,'Rising rapidly');
+  assert.equal(croton(d,now+1).water.trend,null);
+  assert.equal(croton(d,now+1).score,base.score);
+  c.tempF=70;assert.equal(croton(d).state,'hot');assert.equal(croton(d).eligible,false);
+  const high=croton(withFlow(ramp(195,165)));assert.equal(high.state,'flow');assert.ok(!high.eligible);
+});
+test('sharp movement can break a close call without inventing a better rating for a drop',()=>{
+  const d=withFlow(ramp(85,105));d.rivers=d.rivers.slice(0,2);
+  const first=()=>T.compare(d,{now})[0].id;
+  assert.equal(first(),176);
+  d.rivers[0].allGauges[0].conditions.trace.values=ramp(110,105);
+  assert.equal(first(),156);assert.equal(croton(d).score,croton(feed()).score);
 });

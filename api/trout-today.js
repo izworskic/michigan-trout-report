@@ -1,6 +1,6 @@
 // The trip planner has a shorter clock than the daily editorial report.
 // No model calls, personalization or client-supplied USGS parameters.
-import { fetchAllStats, fetchLiveReadings } from '../lib/usgs.js';
+import { fetchAllStats, fetchLiveReadings, fetchFlowHistory, flowTrace } from '../lib/usgs.js';
 import { buildConditions } from '../lib/rater.js';
 import { RIVERS } from '../lib/rivers.js';
 import { MAYFLIES, detroitCalendar, inSeason } from '../lib/mayfly-forecast.js';
@@ -38,13 +38,17 @@ export function hatchWindows(date){
 }
 
 export async function snapshot(date=new Date()){
-  const [live,normals]=await Promise.all([
+  const [live,normals,history]=await Promise.all([
     fetchLiveReadings(ids,{timeoutMs:7500}),
-    fetchAllStats(ids,{timeoutMs:7500,now:date})
+    fetchAllStats(ids,{timeoutMs:7500,now:date}),
+    fetchFlowHistory(ids,{timeoutMs:6000,now:date})
   ]);
   const rivers=waters.map(r=>({id:r.id,allGauges:r.gauges.map(g=>{
-    const {flow,tempF,observationTimes,observationStates,stats,do_mgl}=buildConditions(live[g.id],normals[g.id]);
-    return {id:g.id,conditions:{flow,tempF,observationTimes,observationStates,stats,do_mgl}};
+    const reading=live[g.id];
+    const {tempF,observationTimes,observationStates,stats,do_mgl}=buildConditions(reading,normals[g.id]);
+    // Keep the original precision for small streams and exact trend endpoints.
+    const flow=reading?.flow??null,trace=flowTrace(reading,history,+date);
+    return {id:g.id,conditions:{flow,tempF,observationTimes,observationStates,stats,do_mgl,trace}};
   })}));
   return {version:1,day:localDate(date),checkedAt:date.toISOString(),rivers,windows:hatchWindows(date)};
 }

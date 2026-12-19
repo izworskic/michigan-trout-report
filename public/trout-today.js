@@ -113,9 +113,11 @@
     const {p25,p50,p75}=c?.stats||{};
     const baseline=[p25,p50,p75].every(Number.isFinite)&&p25>=0&&p50>0&&p25<=p50&&p50<=p75;
     const median=baseline?p50:null;
-    return {gauge:ref.gauge,station:ref.station,flow,temp,oxygen,median,
+    const water={gauge:ref.gauge,station:ref.station,flow,temp,oxygen,median,
       low:baseline?p25:null,high:baseline?p75:null,flowAt:flow==null?null:c.observationTimes.flow,
       tempAt:temp==null?null:c.observationTimes.temp_c};
+    water.trend=root.TroutFlow?.trend(c?.trace,water,now)??null;
+    return water;
   }
   function assess(data,key,id,side,method='any',now=Date.now()){
     const b=M.branches[key],stop=M.select(key,id);
@@ -164,9 +166,10 @@
     // Internal ordering only. Temperature and relative flow dominate. An insect
     // window breaks close comparisons without rescuing an unsuitable reading.
     const score=40-Math.max(0,52-temp)*1.6-Math.max(0,temp-60)*2
-      +(normal?12:0)-Math.abs(1-ratio)*23+(hatch?(hatch.active?5:3):0);
+      +(normal?12:0)-Math.abs(1-ratio)*23+(hatch?(hatch.active?5:3):0)-(g.trend?.penalty||0);
     const flowText=normal?'within its usual range':flow>high?'above its usual range':'below its usual range';
-    const reason=(temp<46?'Cold water. ':temp>=61?'Watch for warming. ':'')+'Flow is '+flowText+' for this date.';
+    const reason=(temp<46?'Cold water. ':temp>=61?'Watch for warming. ':'')+
+      (g.trend?.note||'Flow is '+flowText+' for this date.');
     return {...result,eligible:true,state:'consider',score,reason,hatch,pct,normal};
   }
   function tactic(row){

@@ -33,7 +33,7 @@
   const planner=root.TroutToday;
   const method=planner&&Object.hasOwn(planner.methods,q.get('method'))?q.get('method'):'any';
   const comparison='/'+(method==='any'?'':'?method='+method)+'#today';
-  let tripData=null;
+  let tripData=null,tripHTML='';
   const dateLabel=d=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
   const shapes={
     fish:'<path d="M2 6l5 4Q15 3 23 12Q15 21 7 14l-5 4 1-6zM10 8l3-4 3 3m-6 9 2 3 3-2"/><circle cx="18" cy="11" r=".85"/><path d="M15 8q-2 4 0 8M7 10l1 4"/>',
@@ -141,13 +141,17 @@
   function compareStations(entries){
     const box=el('gaugeRows');
     if(!box)return;
+    const now=Date.now(),current=date===today() && planner?.valid(tripData,now);
     const markup=refs.map(ref=>{
       const g=model.station(key,entries,ref.place);
+      const trend=current && g?.flow>0 && root.TroutFlow?.trend(g.c.trace,
+        {station:ref.station,flow:g.flow,flowAt:g.c.observationTimes.flow},now);
       const values=[[g?.flow,'cfs','flow'],[g?.temp,'°F','temp_c']]
         .filter(([value,,field])=>Number.isFinite(value) && (field!=='flow'||value>=0))
         .map(([value,unit,field])=>`<span>${value.toLocaleString('en-US')} ${unit} <small>${esc(E.stamp(g.c,field))}</small></span>`);
       return `<button data-gauge-place="${ref.place}"><strong>${ref.gauge}</strong>
-        ${values.join('')||(observations==='pending'?'Checking…':'No current reading')}<small>USGS ${ref.station} · View nearby place →</small></button>`;
+        ${values.join('')||(observations==='pending'?'Checking…':'No current reading')}
+        ${trend?'<span class="gauge-trend">'+esc(trend.short)+'</span>':''}<small>USGS ${ref.station} · View nearby place →</small></button>`;
     }).join('');
     const html=`<p>Upstream to downstream. Readings apply only at each station.</p>${markup}`;
     if(box.innerHTML!==html){
@@ -215,7 +219,7 @@
   const highlight=()=>model.rules(key,side,date) && !(b.caution && side>0)?side:null;
   function tripPanel(){
     const box=el('tripOnMap');
-    const hide=()=>{box.hidden=true;box.textContent='';};
+    const hide=()=>{box.hidden=true;box.textContent='';tripHTML='';};
     if(!planner||date!==today()||held()||side==null||b.tributary)return hide();
     const row=planner.assess(tripData,key,place[0],side,method);
     if(['closed','unknown','unmeasured','remote','access','review'].includes(row.state))return hide();
@@ -227,12 +231,15 @@
     const timing=h?'Possible '+h.name.toLowerCase()+' activity · '+h.period+' ET. ':'';
     const observed=w&&row.eligible?(w.flowAt===w.tempAt?planner.fullTime(w.flowAt):
       'Flow '+planner.fullTime(w.flowAt)+' · Temperature '+planner.fullTime(w.tempAt)):'';
+    const trend=w?.trend?root.TroutFlow.figure(w):w?.flow>0?'<p class="sub">Flow trend unavailable. Recent gauge history is incomplete or too old.</p>':'';
     const summary=row.eligible?`<p>${w.temp}°F · ${w.flow.toLocaleString('en-US')} cfs · ${esc(w.gauge)}</p>
+      ${trend}
       <p>${row.reason} ${esc(timing+planner.tactic(row))}</p>
       <div class="sub">${esc(observed)}</div>`:
-      '<p>'+esc(row.reason)+'</p>';
+      '<p>'+esc(row.reason)+'</p>'+(w?.trend?'<p>'+esc(w.gauge)+' · '+w.flow.toLocaleString('en-US')+' cfs · '+esc(planner.fullTime(w.flowAt))+'</p>':'')+trend;
     const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}<a href="${comparison}">Compare today’s stretches →</a>`;
-    if(box.innerHTML!==html)box.innerHTML=html;
+    // Keep the gauge readings open and preserve keyboard focus on a minute tick.
+    if(tripHTML!==html){box.innerHTML=html;tripHTML=html;}
     box.hidden=false;
   }
   function rulePanel(){
@@ -402,7 +409,7 @@
     el('ruleText').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
   };
   el('when').onchange=e=>{
-    date=e.target.value||today();follow=date===today();writeURL(false);rulePanel();if(b.sibling)gaugePanel();
+    date=e.target.value||today();follow=date===today();writeURL(false);rulePanel();if(b.sibling||b.compare)gaugePanel();
   };
   el('when').onclick=e=>{try{e.target.showPicker?.();}catch{}};
   el('layers').onclick=()=>{
