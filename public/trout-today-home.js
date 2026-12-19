@@ -97,6 +97,17 @@
       <span><b>${best&&p.window?.start!=null?'First choice · ':''}${w.temp}°F · ${fmt(w.flow)} cfs</b>${esc(w.thermal?.short||'Temperature trend unavailable')}<br>Flow · ${esc(w.trend?.short||'Trend unavailable')}</span>
     </button>`;
   }
+  function partial(p){
+    const w=p.water;
+    const times=[w.trend?'Flow '+fullTime(w.flowAt):'',w.thermal?'Water '+fullTime(w.tempAt):''].filter(Boolean);
+    return '<div class="trip-empty"><div class="trip-kicker">Gauge report · '+esc(p.place)+'</div>'+
+      '<h3>'+esc(p.title)+'</h3><p class="trip-observed">'+esc(p.observation)+'</p>'+
+      '<p class="temp-call" data-window="check"><b>No fishing window.</b> '+esc(p.reason)+'</p>'+
+      (w.thermal?root.TroutTemperature.details(w):'')+(w.trend?root.TroutFlow.figure(w):'')+
+      '<div class="trip-stamp">'+station(w)+' · '+times.join(' · ')+'</div>'+rules(p)+
+      '<p><a href="'+mapLink(p)+'">Map &amp; rules at '+esc(p.place)+' →</a></p>'+
+      '<button class="trip-go" type="button" data-reset>Compare all waters and methods</button></div>';
+  }
   function skipped(p){
     const w=p.water;
     const t=w?.trend;
@@ -136,7 +147,8 @@
     else if(!good.length)statusText='No stretch meets all the checks'+current+'.';
     if(status.textContent!==statusText)status.textContent=statusText;
     const excluded=river.value==='all'?null:rest.find(p=>['hot','warm','warming','cold'].includes(p.state));
-    const html=main?primary(main,alternatives[0],main===good[0],now):
+    const observed=river.value!=='all'&&!excluded&&rest.find(p=>p.observation);
+    const html=main?primary(main,alternatives[0],main===good[0],now):observed?partial(observed):
       `<div class="trip-empty"><h3>${river.value==='all'?'Check before you go':esc(titles.get(river.value))}</h3>
        <p>${!ruleWindow?'The reviewed dates have ended.':!valid?'No current recommendation is available.':
        excluded?esc(excluded.place)+' · '+esc(excluded.reason):'See the conditions and rules for each stretch below.'} ${dnr}</p>

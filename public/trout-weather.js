@@ -37,13 +37,14 @@
     return values.length?Math.max(...values):null;
   };
   const mean=(rows,key)=>Math.round(rows.reduce((sum,h)=>sum+h[key],0)/rows.length);
-  function block(rows,i,w,hatch,local,method){
+  function block(rows,i,w,hatch,local,method,response){
     const wind=peak(rows,'wind'),gust=peak(rows,'gust'),pop=peak(rows,'pop');
     const air=mean(rows,'air'),sky=mean(rows,'sky');
     const flies=method==='any'||method==='fly';
     const hatchTime=flies&&hatch&&local+i<hatch.hours[1]&&local+i+2>hatch.hours[0];
     const windCost=wind>=14||gust>=24?4:wind>=10||gust>=18?2:0;
-    const rainCost=pop>=60?4:pop>=35?2:0;
+    const showers=rows.some(h=>h.pop>=35)&&rows.every(h=>h.pop<35||h.type==='rain');
+    const rainCost=pop>=60?4:pop<35?0:response.quietRain&&showers?1:2;
     const unsettled=w.trend.kind==='rise'||w.flow>w.high;
     const cost=windCost+(windCost&&flies?1:0)+rainCost+(unsettled&&rainCost?2:0);
     const bonus=(hatchTime?1:0)+(sky>=70&&(w.temp>=46||hatchTime)?1:0);
@@ -62,9 +63,10 @@
     if(b.air>=a.air+6)return 'Air averages '+b.air+'°F then, up from '+a.air+'°F in the earlier window.';
     return 'Cloud cover increases from '+a.sky+'% to '+b.sky+'%.';
   }
-  function change(h,first){
+  function change(h,first,response){
     if(serious(h))return 'Check the NWS forecast. '+types[h.type]+' is possible at '+h.time+'.';
-    if(wet(h)&&h.pop>=first.pop+20){
+    const quieter=response.quietRain&&h.type==='rain'&&h.pop<60;
+    if(!quieter&&wet(h)&&h.pop>=first.pop+20){
       const shift=precip(h)+' possible at '+h.time+' ('+h.pop+'%).';
       return shift+(h.gust>=24?' Gusts could reach '+h.gust+' mph.':'');
     }
@@ -73,7 +75,7 @@
     return '';
   }
 
-  function plan(w,forecast,base,hatch,localHour,method){
+  function plan(w,forecast,base,hatch,localHour,method,upstream){
     if(!base||base.kind==='late'||base.kind==='check'||base.kind==='switch')return base;
     const check=(reason,seek=false)=>({kind:'check',title:'Recheck before leaving',reason,weight:seek?-5:0,seek});
     const hours=forecast?.hours;
@@ -83,6 +85,10 @@
     const ahead=hours.filter((h,i)=>(hour+i)*60<light.sunsetMin);
     const risk=ahead.slice(0,3).find(serious);
     if(risk)return {kind:'check',title:'Postpone this trip',reason:types[risk.type]+' in the '+risk.time+' forecast. Check NWS before leaving.',weight:-6,seek:true,postpone:true};
+    const response=root.TroutResponse?.assess(w,ahead,upstream);
+    if(!response)return check('Local river guidance is unavailable. Check the gauge and weather.');
+    if(response.hold)return check(response.hold,true);
+    const explain=v=>root.TroutResponse.explain(w,ahead,response,v);
     // Preserve a cold-water recheck. Do not infer a rise in stream temperature
     // from warmer air. The paired afternoon signal is handled below.
     if(base.kind==='later'&&!base.aimHour)return base;
@@ -93,7 +99,7 @@
       if(end-(i?(hour+i)*60:localHour*60)<60||i&&end<(hour+i+2)*60)continue;
       // Do not suggest racing a storm or assume a forecast ending means it passed.
       if(ahead.slice(0,i+3).some(serious))break;
-      const slot=block(rows,i,w,hatch,hour,method);
+      const slot=block(rows,i,w,hatch,hour,method,response);
       slot.blocked=rows.some(windy);
       slots.push(slot);
     }
@@ -104,8 +110,11 @@
     let best=first.blocked?null:first;
     const target=base.aimHour!=null?base.aimHour-hour:null;
     for(const slot of slots.slice(1)){
+      // Do not send someone through a period of rain to catch a forecast
+      // clearing when fresh flow readings could change the decision.
+      if(response.watchRain&&response.rainIndex>=0&&slot.i+1>=response.rainIndex)break;
       if(slot.blocked||slot.rainCost>=4||w.temp>=61&&w.thermal.kind==='warming')continue;
-      if(w.temp<46&&slot.air-first.air>=6)slot.score+=3;
+      if(response.airBonus&&w.temp<46&&slot.air-first.air>=6)slot.score+=3;
       if(slot.i===target)slot.score+=3;
       if((!best||slot.score>best.score)&&(first.blocked||slot.score>=first.score+3))best=slot;
     }
@@ -116,25 +125,25 @@
     }
     const weight=base.weight-Math.min(4,Math.round(best.cost/2));
     if(best.i){
-      if(best.i===target)return {...base,weight,start:best.i,end:best.i+2};
+      if(best.i===target)return explain({...base,weight,start:best.i,end:best.i+2});
       const to=time(Date.parse(ahead[best.i+1].at)+H),from=ahead[best.i].time;
       const span=(from.slice(-2)===to.slice(-2)?from.split(' ')[0]:from)+'–'+to;
       return {kind:'later',title:'Aim for '+span+' ET',
         reason:laterReason(first,best)+' Recheck the gauge before leaving.',weight,start:best.i,end:best.i+2,seek:true};
     }
-    const turn=ahead.findIndex((h,i)=>i>0&&change(h,ahead[0]));
+    const turn=ahead.findIndex((h,i)=>i>0&&change(h,ahead[0],response));
     if(turn===1&&localHour>hour){
       if(w.temp>=61)return check('The weather changes within the hour. Check the water temperature and forecast.',true);
-      return check(change(ahead[turn],ahead[0])+' Little time left before the change.',true);
+      return check(change(ahead[turn],ahead[0],response)+' Little time left before the change.',true);
     }
     if(w.temp<61&&turn>0&&!serious(ahead[turn])&&first.rainCost<4){
-      return {kind:'go',title:'Fish before '+ahead[turn].time+' ET',reason:change(ahead[turn],ahead[0]),
-        weight,start:0,end:Math.min(turn,2)};
+      return explain({kind:'go',title:'Fish before '+ahead[turn].time+' ET',reason:change(ahead[turn],ahead[0],response),
+        before:turn,weight,start:0,end:Math.min(turn,2)});
     }
     if(first.rainCost>=4)return check('Precipitation chance reaches '+first.pop+'%. No clear improvement in the hours shown.',true);
-    if(turn>0&&serious(ahead[turn]))return check(change(ahead[turn],ahead[0]));
+    if(turn>0&&serious(ahead[turn]))return check(change(ahead[turn],ahead[0],response));
     if(first.windCost>=4)return check('Wind may make casting difficult. Check for a sheltered stretch.',true);
-    return {...base,weight,start:0,end:2};
+    return explain({...base,weight,start:0,end:2});
   }
   function details(row){
     const f=row.water.forecast,v=row.window;

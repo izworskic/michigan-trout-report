@@ -10,9 +10,9 @@ export async function verifyToday(browser){
   const gauge=(id,flow,tempF,now,values,mode='good')=>({id,conditions:{flow,tempF,stats:{p25:80,p50:100,p75:135},
     forecast:!values||mode==='weather-out'?null:{station:id,point:'43.4347,-85.6653',grid:'GRR/40,69',
       issued:stamp(now-3600000),hours:Array.from({length:8},(_,i)=>{
-        const rain=mode==='rain'&&i>=2||mode==='clearing'&&i<2;
+        const rain=['rain','showers'].includes(mode)&&i>=2||mode==='clearing'&&i<2;
         return {at:stamp((Math.floor(now/3600000)+i)*3600000),air:37,wind:6,gust:12,sky:81,
-          type:mode==='storm'&&i===1?'thunder':rain?'rain':'unspecified',pop:rain?75:10};
+          type:mode==='storm'&&i===1?'thunder':rain?'rain':'unspecified',pop:rain?(mode==='showers'?40:75):10};
       })},
     trace:values?{station:id,end:stamp(now-3600000),values}:null,
     temperature:mode!=='temperature-out'&&tempF!=null?{station:id,end:stamp(now-1800000),
@@ -34,6 +34,23 @@ export async function verifyToday(browser){
       if(u.pathname==='/api/trout-today'){
         requests++;
         if(mode==='fail')return route.fulfill({status:503,json:{}});
+        if(mode==='partial'){
+          const rifle=gauge('04142000',241,null,now,Array(25).fill(241));
+          rifle.conditions.stats={p25:200,p50:234,p75:298};
+          const little=gauge('04126195',128,39,now,Array(25).fill(128));
+          little.conditions.stats=null;
+          for(const g of [rifle,little])g.conditions.forecast=null;
+          return route.fulfill({json:{version:1,day:'2026-12-19',checkedAt:stamp(now),windows:[],rivers:[
+            {id:'rifle-river',allGauges:[rifle]},{id:'little-manistee',allGauges:[little]}]}});
+        }
+        if(mode==='showers'||mode==='pulse'){
+          const steady=id=>gauge(id,100,49,now,Array(25).fill(100),mode);
+          const croton=mode==='pulse'?gauge('04121970',100,49,now,Array.from({length:25},(_,i)=>76+i),mode):steady('04121970');
+          return route.fulfill({json:{version:1,day:'2026-12-19',checkedAt:stamp(now),windows:[],rivers:[
+            {id:'muskegon',allGauges:[croton,steady('04122001')]},
+            {id:'little-manistee',allGauges:[steady('04126195')]},
+            {id:'rifle-river',allGauges:[steady('04142000')]}]}});
+        }
         return route.fulfill({json:{version:1,day:'2026-12-19',checkedAt:stamp(now),windows:hatchWindows(new Date(now)),
           rivers:[{id:'muskegon',allGauges:[gauge('04121970',100,mode==='hot'?70:['rain','clearing','storm'].includes(mode)?49:43,now,
             mode==='history-out'?null:Array.from({length:97},(_,i)=>Math.max(100,118-i*.25)),mode)]},
@@ -202,6 +219,51 @@ export async function verifyToday(browser){
     assert.equal(await panel.locator('.temp-call').count(),0);
     await page.goto(origin+'/?fish=muskegon');
     await page.locator('[data-reason="hot"]').waitFor();
+    mode='showers';
+    await page.goto(origin+'/stream/muskegon-river.html');
+    await page.locator('a[href="/?fish=muskegon#today"]').click();
+    await lead.locator('.temp-call').filter({hasText:/Croton Dam.*40% rain/}).waitFor();
+    const crotonAdvice=await lead.locator('.temp-call').innerText();
+    assert.match(crotonAdvice,/Go now/);
+    assert.equal(await page.locator('#tripRiver').inputValue(),'muskegon');
+    await fits();
+    await page.locator('.trip-action a').click();
+    await panel.locator('.temp-call').waitFor();
+    assert.equal(await panel.locator('.temp-call').innerText(),crotonAdvice);
+    await page.click('#browse');
+    await page.click('[data-place="165"]');
+    await panel.locator('.temp-call').filter({hasText:/Fish before.*Newaygo/}).waitFor();
+    assert.doesNotMatch(await panel.locator('.temp-call').innerText(),/Croton Dam/);
+    await page.goto(origin+'/?fish=little-manistee#today');
+    await lead.locator('.temp-call').filter({hasText:/Fish before.*Nine Mile Bridge/}).waitFor();
+    await page.selectOption('#tripRiver','rifle');
+    assert.match(await lead.locator('.temp-call').innerText(),/Rifle can rise/);
+    await fits();
+    mode='pulse';
+    await page.goto(origin+'/map.html?reach=muskegon&site=165');
+    await panel.locator('.temp-call').filter({hasText:/Upstream at Croton.*Newaygo/}).waitFor();
+    assert.equal(await panel.locator('.wx-pick').count(),0);
+    await fits();
+    mode='partial';
+    await page.goto(origin+'/?fish=rifle#today');
+    await lead.locator('.trip-observed').waitFor();
+    const seen=await lead.locator('.trip-observed').innerText();
+    assert.match(seen,/Sterling.*241 cfs/);
+    assert.match(await lead.innerText(),/No fishing window.*Water temperature is missing/);
+    assert.equal(await lead.locator('.wx-hours,.temp-detail,[data-window="go"]').count(),0);
+    await fits();
+    await lead.locator('a[href*="site=bas-69"]').click();
+    await panel.locator('.trip-observed').waitFor();
+    assert.equal(await panel.locator('.trip-observed').innerText(),seen);
+    await page.goto(origin+'/?fish=little-manistee#today');
+    await lead.locator('.trip-observed').waitFor();
+    assert.match(await lead.innerText(),/No fishing window.*No historical/);
+    assert.equal(await lead.locator('.temp-detail').count(),1);
+    assert.equal(await lead.locator('.flow-range,.wx-hours').count(),0);
+    await fits();
+    mode='good';
+    await page.goto(origin+'/?fish=muskegon');
+    await page.locator('#tripName').waitFor();
     mode='fail';
     await page.click('#tripRefresh');
     await page.locator('#tripStatus').getByText(/paused/).waitFor();

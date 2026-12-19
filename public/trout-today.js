@@ -101,7 +101,9 @@
   }
   function reading(data,key,id,now){
     const b=M.branches[key],ref=M.reference(key,id);
-    const river=data.rivers.find(r=>r?.id===(ref.river||b.river));
+    const reports=data.rivers.filter(r=>r?.id===(ref.river||b.river));
+    if(reports.length!==1)return null;
+    const river=reports[0];
     if(!Array.isArray(river?.allGauges))return null;
     const matches=river.allGauges.filter(g=>g?.id===ref.station);
     if(matches.length!==1)return null;
@@ -125,7 +127,10 @@
     const b=M.branches[key],stop=M.select(key,id);
     const rule=M.rules(key,side,M.day(now),now);
     const result={key,rule,method,eligible:false};
-    const out=(state,reason)=>({...result,state,reason});
+    const out=(state,reason)=>{
+      const observation=['missing','baseline'].includes(state)?root.TroutResponse?.observation(result.water):'';
+      return {...result,state,reason,observation};
+    };
     if(!b||!stop||!b.mapped.includes(stop))return out('review','The location is still under review.');
     if(!rule)return out('unknown',!M.rules(key,0,M.day(now),now)?
       'The reviewed DNR guide does not cover today. Check the current rules.':'Confirm the exact stretch on the DNR map.');
@@ -167,7 +172,12 @@
     const hatch=hatchAt(data.windows,temp,now,key);
     const localHour=hour(now);
     const waterWindow=root.TroutTemperature?.timing(g,hatch,localHour,now);
-    const window=root.TroutWeather?.plan(g,g.forecast,waterWindow,hatch,localHour,method)??
+    // Only an explicitly linked upstream gauge may add a caution. Keep its
+    // observations separate from this place's flow, temperature and weather.
+    const upstreamId=root.TroutResponse?.profile(g.station)?.up;
+    const up=upstreamId&&places.find(p=>p.key===key&&p.station===upstreamId);
+    const upstream=up?reading(data,up.key,up.id,now):null;
+    const window=root.TroutWeather?.plan(g,g.forecast,waterWindow,hatch,localHour,method,upstream)??
       {kind:'check',title:'Check local conditions',reason:'Trip timing is unavailable.',weight:0};
     const normal=flow>=low&&flow<=high;
     const ratio=flow/median;
