@@ -3,6 +3,7 @@
 (function(root){
   'use strict';
   const branches={
+    ...root.TroutWest?.branches,
     'north-branch':{
       title:'North Branch Au Sable', water:'north-branch-au-sable-river', river:'ausable',
       station:'04135800', stationPlace:247, gauge:'Kellogg’s Bridge', start:247,
@@ -155,9 +156,12 @@
         ' Minimum lengths in season are '+(kind==='lures7'?7:10)+' inches for brook, 18 for brown and 10 for rainbow trout.';
     }
     const tackle=fly?'No scented material in the water or on shore, even in your possession.':'';
-    return {kind,fishing,season,seasonal,reach:branch.segments[side],label,headline,note,tackle};
+    const base={kind,fishing,season,seasonal,reach:branch.segments[side],label,headline,note,tackle};
+    return branch.reviewed?root.TroutWest.rules(key,side,date,season,base):base;
   }
   function boundary(key,id){
+    if(key==='little-manistee' && id==='rule-weir')return {name:'the weir',up:2,center:3,down:4,
+      caution:'The 300 ft on each side of the weir are closed year-round. Above and below refer to water outside that zone.'};
     const b=branches[key],down=b?.choices?.[id];
     if(!Number.isInteger(down))return null;
     const name=b.changes[down-1];
@@ -170,8 +174,8 @@
   function select(key,value){
     if(!Object.hasOwn(branches,key))return null;
     const b=branches[key];
-    const id=value==null?b.start:Number(value);
-    return b.stops.find(s=>s[0]===id) || null;
+    const id=value==null?b.start:value;
+    return b.stops.find(s=>String(s[0])===String(id)) || null;
   }
   function link(water,id){
     const pair=Object.entries(branches).find(([,b])=>b.water===water);

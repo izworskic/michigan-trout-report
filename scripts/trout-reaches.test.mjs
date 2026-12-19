@@ -3,30 +3,35 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import '../public/trout-observation-evidence.js';
 import '../public/trout-map.js';
+import '../public/trout-west-places.js';
+import '../public/trout-west.js';
 import '../public/trout-reaches.js';
 import '../public/trout-river-chart.js';
 import {RIVERS} from '../lib/rivers.js';
 const {branches,day,rules,link,select,station,comparison}=globalThis.TroutReaches;
 const read=p=>readFileSync('public/'+p,'utf8');
 const json=p=>JSON.parse(read(p+'.json'));
-const all=json('trout-access-points'),geo=json('trout-corridors'),registry=json('trout-stations');
+const all=json('trout-access-points').concat(globalThis.TroutWestPlaces),geo=json('trout-corridors'),registry=json('trout-stations');
 const n='north-branch',j='jordan',winter='2026-12-17',now=Date.parse(winter+'T14:00:00Z');
 const project=globalThis.TroutRiverChart.project;
 const south='south-branch',main='main-stem';
 const {boundary,reference}=globalThis.TroutReaches;
-const counts={[n]:13,[j]:3,[south]:20,[main]:37};
-const road={[n]:'E North Down River Rd',[j]:'Graves Crossing Rd',[south]:'Chase Bridge Rd',[main]:'S Wakeley Bridge Rd'};
-for(const key of [south,main])geo[key]=json('trout-'+key);
+const counts={manistee:34,'little-manistee':8,'pere-marquette':15,[n]:13,[j]:3,[south]:20,[main]:37};
+const road={manistee:'W County Road 612','little-manistee':'Nine Mile Bridge Rd','pere-marquette':'M-37',[n]:'E North Down River Rd',[j]:'Graves Crossing Rd',[south]:'Chase Bridge Rd',[main]:'S Wakeley Bridge Rd'};
+for(const key of [south,main,...Object.keys(globalThis.TroutWest.branches)])geo[key]=json('trout-'+key);
 
-test('all four maps match the existing site IDs, station identities and exact water groups',()=>{
+test('all seven maps match the existing site IDs, station identities and exact water groups',()=>{
   for(const [key,b] of Object.entries(branches)){
     const rows=all.filter(s=>s.waterId===b.water);
     assert.equal(rows.length,counts[key]);
     assert.deepEqual(rows.map(r=>r.id).sort(),b.stops.map(r=>r[0]).sort());
-    for(const {id,locationStatus,s} of rows){
-      assert.equal(locationStatus,[206,210,226].includes(id)?'review':'catalog');
-      assert.ok(s.includes('brown'));
-      if(key!==main)assert.ok(s.includes('brook'));
+    for(const {id,locationStatus,s,source} of rows){
+      assert.equal(locationStatus,[175,206,210,226].includes(id)?'review':'catalog');
+      if(source)assert.deepEqual(s,[]);
+      else{
+        assert.ok(s.includes('brown'));
+        if(key!==main&&key!=='manistee')assert.ok(s.includes('brook'));
+      }
       const ref=reference(key,id);
       assert.ok(registry.some(g=>g.id===ref.station && g.rivers.includes(b.river)));
       assert.ok(RIVERS.find(r=>r.id===b.river).gauges.some(g=>g.id===ref.station));
@@ -35,7 +40,7 @@ test('all four maps match the existing site IDs, station identities and exact wa
     }
     assert.ok(RIVERS.find(r=>r.id===b.river).gauges.some(g=>g.id===b.station));
     assert.deepEqual(b.mapped.map(r=>r[0]).sort(),rows.filter(r=>r.locationStatus==='catalog').map(r=>r.id).sort());
-    if(key===main||key===south){assert.equal(b.stationPlace,undefined);continue;}
+    if(key===main||key===south||b.reviewed){assert.equal(b.stationPlace,undefined);continue;}
     const point=all.find(p=>p.id===b.stationPlace),g=registry.find(g=>g.id===b.station);
     assert.ok(Math.hypot((g.lat-point.lat)*111200,(g.lon-point.lon)*79000)<30);
   }
@@ -115,8 +120,8 @@ test('Mio, the wrong river and expired measurements cannot fill the North Branch
 
 test('the river view stays routeless and every local asset is available to the worker',()=>{
   const sw=read('sw.js');
-  for(const path of ['trout-reaches.js','trout-river.css','trout-river-view.js','trout-river-chart.js','trout-corridors.json','trout-south-branch.json','trout-main-stem.json']){
-    assert.ok(sw.includes('/'+path+'?v=20261218-1'));
+  for(const path of ['trout-west-places.js','trout-west.js','trout-manistee.json','trout-little-manistee.json','trout-pere-marquette.json','trout-reaches.js','trout-river.css','trout-river-view.js','trout-river-chart.js','trout-corridors.json','trout-south-branch.json','trout-main-stem.json']){
+    assert.ok(sw.includes('/'+path+'?v=20261219-1'));
   }
   assert.doesNotMatch(read('trout-river-view.js')+read('trout-reaches.js'),/maps\.google|google\.com\/maps|maps\.apple|\/maps\/dir|navigator\.geolocation/);
   const guide=read('stream/ausable-river.html');
@@ -183,4 +188,65 @@ test('four independent reference stations cannot fill one another’s missing ob
       assert.equal(g.flow,number===stationId?431:null);
     }
   }
+});
+
+const big='manistee',little='little-manistee',pm='pere-marquette';
+const rule=(key,i,date=winter)=>rules(key,i,date,now);
+test('western places keep agency identifiers and never borrow species or claim a route',()=>{
+  const t=globalThis.TroutWestPlaces;
+  assert.equal(new Set(t.map(p=>p.id)).size,54);
+  assert.deepEqual(['launch','forest','rule'].map(k=>t.filter(p=>p.source===k).length),[31,18,5]);
+  for(const p of t){
+    assert.equal(p.s.length,0);
+    if(p.source==='forest')assert.ok(p.url.startsWith('https://www.fs.usda.gov/r09/huron-manistee/'));
+    if(p.source==='rule')assert.match(globalThis.TroutWest.warning(p),/orientation only/);
+    if(p.closure)assert.match(globalThis.TroutWest.warning(p),/Check the site notice/);
+  }
+  for(const [id,[key,place]] of Object.entries(globalThis.TroutWest.stationLinks)){
+    assert.ok(select(key,place));
+    assert.equal(reference(key,place).station,id);
+  }
+  assert.equal(select(little,'bas-659'),null);
+  assert.equal(select(pm,'__proto__'),null);
+  assert.deepEqual(branches[big].held,[175]);
+  assert.equal(select(big,'175')[2],null);
+  assert.equal(rule(big,select(big,'bas-657')[2]),null);
+  assert.match(rule(big,select(big,'bas-659')[2]).note,/One rainbow/);
+  assert.equal(rule(big,1).headline,'Artificial lures only');
+  assert.equal(rule(big,2).headline,'Artificial flies only');
+  assert.equal(rule(big,4),null);
+  assert.equal(rule(big,7,'2026-11-15').hook,true);
+  assert.equal(rule(big,7,'2026-11-16').hook,false);
+  assert.equal(rule(big,2,'2026-08-01').hook,false);
+});
+test('weir exclusion stays closed, each neighboring stretch has its own calendar',()=>{
+  const {up,center,down}=boundary(little,'rule-weir');
+  assert.deepEqual([up,center,down],[2,3,4]);
+  for(const day of ['2026-04-01','2026-08-31','2026-09-01','2026-11-14','2026-11-15','2026-12-31']){
+    assert.equal(rule(little,center,day).fishing,false);
+    assert.equal(rule(little,up,day).fishing,true);
+    assert.equal(rule(little,down,day).fishing,day<'2026-09-01'||day>'2026-11-14');
+  }
+  for(const i of [1,2,3,4])for(const day of ['2027-01-01','2027-03-31']){
+    assert.equal(rule(little,i,day).headline,'Closed to fishing');
+    assert.equal(rule(little,i,day).tackle,'');
+  }
+  assert.equal(rule(little,1).headline,'Artificial flies only');
+  assert.equal(rule(little,4,'2026-11-15').hook,true);
+  assert.equal(rule(little,3,'2027-04-01'),null);
+});
+test('Gleason’s downstream ramp edge ends the fly water, Rainbow Rapids starts ordinary Type 4',()=>{
+  const {up,down}=boundary(pm,'fs-47661');
+  assert.equal(rule(pm,up).headline,'Artificial flies only');
+  assert.match(rule(pm,up).note,/under 12/);
+  assert.equal(rule(pm,down,'2026-04-24').label,'Type 4 with exceptions');
+  for(const day of ['2026-04-25','2026-08-31']){
+    assert.equal(rule(pm,down,day).headline,'Artificial lures only');
+    assert.match(rule(pm,down,day).note,/over 14 and under 18/);
+  }
+  assert.match(rule(pm,down,'2026-09-01').note,/Release all brook and brown/);
+  assert.equal(rule(pm,down,'2026-09-01').hook,true);
+  assert.equal(rule(pm,boundary(pm,'fs-47665').down,'2026-09-01').label,'Type 4');
+  assert.equal(rule(pm,boundary(pm,'fs-47663').down).label,'Type 3');
+  assert.equal(rules(pm,up,winter,Date.parse('2027-04-02')),null);
 });

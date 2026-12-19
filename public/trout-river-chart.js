@@ -3,19 +3,19 @@
   'use strict';
   const R=6378137, rad=Math.PI/180;
   const project=([lon,lat])=>[R*rad*lon,-R*Math.log(Math.tan(Math.PI/4+rad*lat/2))];
-  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   function create(canvas,data,branch,places,station,choose){
     const lines=data.lines.map(line=>line.map(project));
     const streets=data.streets.map(([layer,name,p])=>({layer,name,p:p.map(project)}));
     const towns=data.towns.map(([name,x,y])=>[name,project([x,y])]);
-    const pins=places.map(({id,lon,lat})=>({id,pos:project([lon,lat]),name:branch.mapped.find(s=>s[0]===id)[1]}));
+    const pins=places.map(({id,lon,lat,source})=>({id,source,pos:project([lon,lat]),name:branch.mapped.find(s=>s[0]===id)[1]}));
     const boundaries=branch.changes.flatMap((name,i)=>name?[{name,pos:lines[i+1][0]}]:[]);
     const bound=boundaries[0].pos;
     let gauge=station?project([station.lon,station.lat]):null;
     const allPoints=[...lines.flat(),...pins.map(p=>p.pos)];
     const limits=[0,1].map(k=>[Math.min(...allPoints.map(p=>p[k])),Math.max(...allPoints.map(p=>p[k]))]);
-    const byId=id=>pins.find(p=>p.id===id);
+    const byId=id=>pins.find(p=>String(p.id)===String(id));
     const zoomLabel=document.getElementById('frame');
     let side=null,active=branch.start,markers=true,showGauge=true,overview=false;
     let width,height,cx,cy,scale,spatial,localScale,scheduled;
@@ -36,6 +36,9 @@
         [cx,cy]=pos;
         const stretch=!!branch.choices[active];
         scale=height*cosine/(stretch?(height<400?2500:3900):(height<400?3200:7200));
+        // At these two landmarks the normal extent hides the distinction between sides.
+        if(['bas-657','bas-659',174].includes(active))scale=cosine*Math.min(width/1030,height/800);
+        if(active==='rule-weir')scale=cosine*Math.min(width/470,height/375);
         if(active===237)cy=(cy+bound[1])/2;
       }
       spatial=false;
@@ -100,7 +103,7 @@
           buttons+=`<button type="button" class="map-dot group${g===selected?' with-selection':''}" data-group="${members.map(r=>r.id).join(',')}" style="left:${x}px;top:${y}px" aria-label="Zoom to ${name}"><i>${members.length}</i></button>`;
         }else{
           const caption=g===selected?'Selected · '+name:name;
-          buttons+=point([x,y],members[0].id,caption,g===selected?'chosen':'other');
+          buttons+=point([x,y],members[0].id,caption,(g===selected?'chosen':'other')+(members[0].source==='rule'?' rule-marker':''));
         }
       }
       for(const [name,pos] of towns){
@@ -176,7 +179,7 @@
       cx=clamp(cx,...limits[0]);cy=clamp(cy,...limits[1]);
     }
     function zoom(k,x=width/2,y=height/2){
-      const next=clamp(scale*k,.0015,1.4);
+      const next=clamp(scale*k,.00065,1.4);
       cx+=(x-width/2)*(1/scale-1/next);cy+=(y-height/2)*(1/scale-1/next);
       scale=next;clampCenter();spatial=true;paint();
     }
@@ -226,12 +229,12 @@
       const b=e.target.closest('button');
       if(!b)return;
       if(b.dataset.group){
-        const members=b.dataset.group.split(',').map(id=>byId(Number(id)).pos);
+        const members=b.dataset.group.split(',').map(id=>byId(id).pos);
         cx=members.reduce((t,p)=>t+p[0],0)/members.length;cy=members.reduce((t,p)=>t+p[1],0)/members.length;
         zoom(3);return;
       }
       if(b.classList.contains('chosen')){choose('selected');return;}
-      choose(b.dataset.pin==='station'?'station':Number(b.dataset.pin));
+      choose(b.dataset.pin);
     };
     resize();
     return {

@@ -898,6 +898,9 @@ function renderRow(wb, query){
   const reach = wb.id==='north-branch-au-sable-river' ? '/map.html?reach=north-branch&site=247'
     : wb.id==='south-branch-au-sable-river' ? '/map.html?reach=south-branch&site=208'
     : wb.id==='au-sable-river' ? '/map.html?reach=main-stem&site=252'
+    : wb.id==='manistee-river' || wb.usgs_id==='manistee' ? '/map.html?reach=manistee&site=bas-659'
+    : wb.usgs_id==='little-manistee' ? '/map.html?reach=little-manistee&site=bas-652'
+    : wb.usgs_id==='pere-marquette' ? '/map.html?reach=pere-marquette&site=fs-47661'
     : wb.id==='jordan-river' ? '/map.html?reach=jordan&site=45' : '';
   const mapHref=reach||'/map.html?water='+encodeURIComponent(wb.id);
   const links = wb.siteIds
@@ -907,7 +910,7 @@ function renderRow(wb, query){
     : `<div class="row-links" onclick="event.stopPropagation()">
         ${slug?`<a href="/stream/${slug}.html" class="row-link">Details</a>`:''}
         ${wb.usgs_id==='paint-river'?'<a href="/stream/'+SLUGS['paint-river-up']+'.html" class="row-link">Crystal Falls</a>':''}
-        <a href="/map.html?river=${encodeURIComponent(wb.usgs_id)}" class="row-link map-link">Map</a>
+        <a href="${reach||'/map.html?river='+encodeURIComponent(wb.usgs_id)}" class="row-link map-link">Map</a>
         <button class="row-link secondary share-btn" onclick="shareRiver(event,'${wb.usgs_id}',_condMap['${wb.usgs_id}'].name)">Share</button>
       </div>`;
   const rowClick = wb.guideId ? `window.location='/stream/${slug}.html'`
@@ -962,6 +965,9 @@ function renderList(){
     const alias=wb.id==='north-branch-au-sable-river'?'Lovells Kelloggs Bridge Twin Bridges Sheep Ranch'
       :wb.id==='south-branch-au-sable-river'?'Chase Bridge Mason Tract Lower High Banks Canoe Harbor Smith Bridge Dogtown'
       :wb.id==='au-sable-river'?'Au Sable Main Stem Holy Waters Burtons Landing Wakeley Bridge Stephan Bridge McMasters Bridge Parmalee Mio McKinley 4001 Bridge'
+      :wb.id==='manistee-river'||wb.usgs_id==='manistee'?'Tippy Dam Hodenpyl CCC Bridge Upper Manistee Woodpecker Creek'
+      :wb.usgs_id==='little-manistee'?'Nine Mile Bridge Weir Spencers Bridge Johnson Road'
+      :wb.usgs_id==='pere-marquette'?'Gleasons Landing Baldwin M-37 Rainbow Rapids Indian Bridge'
       :wb.id==='jordan-river'?'Pinney Bridge Graves Crossing Websters Bridge':'';
     const qOk = !_activeQ || [wb.name,wb.county,wb.station,alias].some(v=>fold(v).includes(fold(_activeQ)));
     const nOk = !_nearMeIds || _nearMeIds.has(proximityKey(wb.usgs_id));

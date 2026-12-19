@@ -2,9 +2,15 @@
 
 ## What a point means
 
-A green dot is a Michigan DNR Trout Trails catalog location. It does not identify a parking spot or establish permission to cross land. The DNR listing year is the source year. It is not an inspection date. Maps and guide links point to [Michigan DNR](https://www.michigan.gov/dnr/things-to-do/fishing/maps) for current rules.
+A green dot marks a Trout Trails, state launch or Forest Service record. A brown square marks a reference for interpreting fishing rules. It does not identify a parking spot or establish permission to cross land. For Trout Trails the listing year describes the source record. Parking and access have no inspection date here. Maps and guide links point to [Michigan DNR](https://www.michigan.gov/dnr/things-to-do/fishing/maps) for current rules.
 
 A diamond is a USGS monitoring location. Flow and temperature come from the exact station number in the associated river's `allGauges` array. The existing observation policy expires each sensor separately. Gray indicates no usable flow or temperature. A rating belongs to that station alone. A missing feed leaves the catalog searchable. A station with no readings stays discoverable.
+
+## December 19, 2026 additions
+
+The directory retains 310 Trout Trails records and 91 station IDs. Another 54 places come from the [DNR boating access inventory](https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/PRDBASPublicView/FeatureServer/0), the [Forest Service recreation inventory](https://services1.arcgis.com/gGHDlz6USftL5Pau/ArcGIS/rest/services/FS_Recreation_One_App_Online_View/FeatureServer/0) and the DNR trout stream layer. Keep the 31 `bas-`, 18 `fs-` and five `rule-` identifiers distinct. Their species lists are empty by design. Filtered species searches use the Trout Trails evidence alone. Road crossings and agency features establish neither a right to cross property nor an open facility.
+
+Trout Trails 175 is the fourth hold. Its old position is inland and cannot distinguish the launches at Tippy Dam. The 2016 record remains searchable without coordinates. Use the DNR records for the upper launch (657, pond) and lower launch (659, river), keeping them separate from Trout Trails 174 on the south side. Check [Tippy Dam Recreation Area](https://www.michigan.gov/recsearch/parks/TippyDam) and signed entrances before publishing any routing. See [the river source notes](trout-river-pilot.md) for the rebuild procedure.
 
 ## December 17, 2026 baseline
 

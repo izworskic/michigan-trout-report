@@ -10,6 +10,7 @@
     .replace(/\bnb\b/g,'north branch').replace(/\bsb\b/g,'south branch').replace(/\bbr\b/g,'bridge');
   const position = p => Number.isFinite(p.lat) && p.lat>41 && p.lat<49 && Number.isFinite(p.lon) && p.lon>-91 && p.lon<-82;
   function aliases(p){
+    if(p.source)return root.TroutReaches?.select(p.waterId.replace(/-river$/,''),p.id)?.[1]||'';
     if(p.waterId==='north-branch-au-sable-river')return 'Lovells';
     if(p.waterId==='south-branch-au-sable-river' && [208,225,220,228,219,215,221,223,230,212,213,211,222].includes(p.id))return 'Mason Tract';
     if(p.waterId==='au-sable-river')return 'Au Sable Main Stem '+([252,253,254,258,255,259,256,260,261,262].includes(p.id)?'Holy Waters ':'')+
@@ -27,7 +28,7 @@
     }
     const entries=sites.map(p=>({
       key:'site-'+p.id, id:p.id, name:p.n, water:p.waterId, county:p.c+' County',
-      species:p.s, year:p.year, point:p.locationStatus==='catalog' && position(p)?[p.lat,p.lon]:null,
+      source:p.source,closure:p.closure,url:p.url,carry:p.carry,species:p.s, year:p.year, point:p.locationStatus==='catalog' && position(p)?[p.lat,p.lon]:null,
       search:[p.id,p.n,p.c+' County',p.waterId,aliases(p)].map(normalize)
     }));
     for(const g of stations){
@@ -76,18 +77,28 @@
   const sources={sites:[],stations:[],reports:[]};
   const mobile=matchMedia('(max-width:720px)');
   let map,layer,popup,selected,entries=[],visible=[],mode='all',water='',initial=true,failed=false;
-  const address=r=>'#'+r.id;
+  const address=r=>r.source?esc(r.id):'#'+r.id;
+  const source=r=>root.TroutWest?.source(r)||'Trout Trails';
   const dnr='https://www.michigan.gov/dnr/things-to-do/fishing';
   const external=(href,title)=>`<a href="${href}" target="_blank" rel="noopener">${title}</a>`;
   const readings=r=>[r.flow!=null?r.flow.toLocaleString('en-US')+' cfs':'',r.temp!=null?r.temp+'°F':'',r.rating].filter(Boolean).join(' · ');
   function card(r){
     if(!r.station){
       const pilot=root.TroutReaches?.link(r.water,r.id);
+      if(r.source){
+        const warning=root.TroutWest.warning(r)||'Check current access, parking and rules for this stretch.';
+        return `<article class="card"><span class="tag">${source(r)}</span>
+          <h2>${esc(r.name)}</h2><div class="meta">${esc(r.county)} · ${address(r)}</div>
+          <p class="notice">${esc(warning)}</p><div class="actions">
+          ${pilot?'<a href="'+pilot+'">Explore this stretch</a>':''}
+          ${r.url?external(esc(r.url),'Forest Service notice'):r.source==='launch'?external('https://www.michigan.gov/dnr/things-to-do/boating','DNR boating'):''}
+          ${external(dnr+'/maps','Regulation map')}${external(dnr+'/fishing-regulations','Fishing guide')}</div></article>`;
+      }
       const details=r.species.map(k=>species[k]).filter(Boolean).join(' · ');
       return `<article class="card"><span class="tag">Trout Trails · ${address(r)}</span>
         <h2>${esc(r.name)}</h2><div class="meta">${esc(r.county)} · DNR listing year ${r.year}</div>
         ${details?' <p>'+esc(details)+'</p>':''}
-        <p class="notice">${r.point?'Catalog location only. Confirm access, parking and rules for this stretch.':'Location under review. We’re checking the nearby Canoe Harbor, Dogtown and Smith Bridge listings before showing this pin.'}</p>
+        <p class="notice">${r.point?'Catalog location only. Confirm access, parking and rules for this stretch.':r.id===175?'Location under review. Look for the separate upper and lower Tippy Dam launches.':'Location under review. We’re checking the nearby Canoe Harbor, Dogtown and Smith Bridge listings before showing this pin.'}</p>
         <p>Local reading unavailable.</p><div class="actions">
         ${pilot?'<a href="'+pilot+'">'+(r.point?'Explore this stretch':'Review this listing')+'</a>':''}
         ${r.id===247?'<a href="/map.html?station=04135800">Kellogg’s Bridge gauge</a>':''}
@@ -95,6 +106,7 @@
         ${external(dnr+'/where/trout-trails','DNR Trout Trails')}
         ${external(dnr+'/maps','Regulation map')}${external(dnr+'/fishing-regulations','Fishing guide')}</div></article>`;
     }
+    const reach=root.TroutWest?.stationLinks[r.id];
     const line=(value,field,unit)=>value==null?'':`<div class="reading"><strong>${value.toLocaleString('en-US')} ${unit}</strong>
       <span class="meta">${esc(root.TroutObservationEvidence.stamp(r.c,field))}</span></div>`;
     return `<article class="card"><span class="tag station-tag">USGS ${esc(r.id)}</span>
@@ -103,6 +115,7 @@
       ${r.median!=null?'<div class="meta">Historical median flow · '+r.median.toLocaleString('en-US')+' cfs</div>':''}
       <p>${r.hasData?(r.rating||'Not rated')+' · Applies at this gauge only.':status.reports==='pending'?'Checking observations…':'No current flow or temperature available.'}</p>
       <div class="actions">${external('https://waterdata.usgs.gov/monitoring-location/USGS-'+r.id+'/','USGS station')}
+      ${reach?'<a href="/map.html?reach='+reach[0]+'&amp;site='+reach[1]+'">Explore river</a>':''}
       ${r.id==='04135800'?'<a href="/map.html?reach=north-branch&amp;site=247">Kellogg’s Bridge</a>':''}
       ${r.id==='04135700'?'<a href="/map.html?reach=south-branch&amp;site=208">South Branch map</a>':''}
       ${['04136000','04136500','04136900'].includes(r.id)?'<a href="/map.html?reach=main-stem&amp;site='+({'04136000':268,'04136500':274,'04136900':291})[r.id]+'">Main stem map</a>':''}
@@ -112,7 +125,7 @@
         '<a href="/stream/'+slug+'.html">'+(i?'Crystal Falls guide':'Stream guide')+'</a>').join('')}</div></article>`;
   }
   function row(r){
-    const summary=r.station?readings(r)||(status.reports==='pending'?'Checking…':'No current reading'):r.point?'Trout Trails':'Location under review';
+    const summary=r.station?readings(r)||(status.reports==='pending'?'Checking…':'No current reading'):r.point?source(r):'Location under review';
     return `<button class="row" data-key="${r.key}" aria-current="${selected===r.key}">
       <strong>${esc(r.name)}</strong><span class="meta">${esc(r.county)} · ${r.station?'USGS ':''}${address(r)}</span>
       <span class="tag ${r.station?'station-tag':!r.point?'notice':''}">${esc(summary)}</span></button>`;
@@ -164,9 +177,9 @@
     const markers=[];
     for(const r of visible){
       if(!r.point)continue;
-      const kind=r.station?'station'+(r.hasData?'':' missing'):'';
+      const kind=r.station?'station'+(r.hasData?'':' missing'):r.source==='rule'?'rule-marker':'';
       const icon=L.divIcon({className:'',iconSize:[30,30],html:`<span class="marker ${kind}"></span>`});
-      const title=(r.station?'USGS '+r.id:'Trout Trails '+address(r))+' · '+r.name;
+      const title=(r.station?'USGS '+r.id:source(r)+' '+address(r))+' · '+r.name;
       markers.push(L.marker(r.point,{icon,title,alt:title,keyboard:true}).on('click',()=>choose(r)));
     }
     if(layer.addLayers)layer.addLayers(markers);
@@ -190,7 +203,8 @@
     const groups=new Set(visible.filter(r=>r.water).map(r=>r.water));
     const focus=water || (query && groups.size===1?[...groups][0]:null);
     const branch=focus?rivers.find(r=>r.water===focus):
-      rivers.find(r=>r.water===(query.includes('jordan')?'jordan-river':query.includes('south branch')?'south-branch-au-sable-river':
+      rivers.find(r=>r.water===(query.includes('little manistee')?'little-manistee-river':
+        query.includes('manistee')?'manistee-river':query.includes('pere marquette')?'pere-marquette-river':query.includes('jordan')?'jordan-river':query.includes('south branch')?'south-branch-au-sable-river':
         query.includes('ausable')?'au-sable-river':'north-branch-au-sable-river'));
     pilot.hidden=!branch;
     if(branch){
@@ -292,7 +306,7 @@
     const legend=L.control({position:'topright'});
     legend.onAdd=()=>{
       const box=L.DomUtil.create('div','map-legend');
-      box.innerHTML='<span><i></i>Trout Trails</span><span><i class="gauge"></i>Gauge</span><span><i class="gray"></i>No reading</span>';
+      box.innerHTML='<span><i></i>Places</span><span><i class="gauge"></i>Gauge</span><span><i class="gray"></i>No reading</span>';
       return box;
     };
     legend.addTo(map);
@@ -314,7 +328,7 @@
         stations:r=>/^\d{8,15}$/.test(r.id) && typeof r.name==='string' && Array.isArray(r.rivers) && Array.isArray(r.primaryFor) && position(r),
         reports:r=>typeof r.id==='string'};
       if(!Array.isArray(rows)||!rows.length||!rows.every(valid[key]))throw Error('Invalid directory');
-      sources[key]=rows;
+      sources[key]=key==='sites'?rows.concat(root.TroutWestPlaces||[]):rows;
       status[key]='ready';
     }catch{status[key]='failed';}
     finally{clearTimeout(timer);update();}
@@ -325,7 +339,7 @@
       entries=next;render();
     }
   });
-  load('sites','/trout-access-points.json?v=20261217-1');
+  load('sites','/trout-access-points.json?v=20261219-1');
   load('stations','/trout-stations.json?v=20261217-1');
   load('reports','/api/generate');
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

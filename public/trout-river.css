@@ -182,3 +182,10 @@
 #riverView .hold button{margin-top:10px;padding:0 12px;background:var(--ink);color:white;border-radius:6px}
 #riverView #placeList h3{margin:18px 0 10px}
 #riverView .switch{margin:0;border-bottom:1px solid var(--line)}
+
+#riverView .map-dot.rule-marker i{border-radius:2px;background:#945314}
+#riverView .jumps{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+#riverView .jumps button{padding:6px 10px;color:#184b3e;font-size:13px;background:#e7f1eb;border-radius:6px}
+#riverView .jumps button:hover{background:#cde5d7}
+#riverView .sides button{min-width:0;padding:6px}
+#riverView #advisory{margin:8px 0}

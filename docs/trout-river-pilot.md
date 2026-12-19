@@ -1,4 +1,4 @@
-# Au Sable and Jordan river maps
+# Michigan Trout Report river maps
 
 ## Source ledger · December 17, 2026
 
@@ -60,3 +60,20 @@ Run `node scripts/trout-ausable.mjs /private/review-directory` from the reposito
 -84.269,44.605,-84.08,44.711
 -84.08,44.58,-83.807,44.699
 ~~~
+
+## Manistee, Little Manistee and Pere Marquette · December 19, 2026
+
+These three maps add 57 places to the original 73. The seven river views now cover 126 mapped places and four held records. Five of the mapped places are rule references only. State and federal listings are dated observations about facilities. Direct visitors to the individual Forest Service notice for current closures. Seven recreation records carried a closure flag at review, including Sawdust Hole where the site page and inventory disagreed. No unflagged record establishes that the facility is open.
+
+| River and test link | Places | Source and decision |
+| --- | --- | --- |
+| `/map.html?reach=manistee&site=bas-659` | 33 pins and one hold | DNR WaterID 4966. Keep the lures-only stretch above M-72 separate from the flies-only stretch down to CCC Bridge. Withhold reservoir answers. Attach no downstream reading to the upper Tippy launch. |
+| `/map.html?reach=little-manistee&site=rule-weir` | 8 pins | DNR WaterID 4937. The [DNR weir](https://www.michigan.gov/dnr/managing-resources/fisheries/hatcheries/little-manistee-river-weir) has a permanent 300 ft exclusion in both directions. Order 210 closures override the underlying line classification. Show the adjacent reaches separately. Confirm posted boundaries on site. |
+| `/map.html?reach=pere-marquette&site=fs-47661` | 15 pins | DNR WaterID 5115. Flies only from M-37 to the downstream edge of the Gleason’s ramp. Use the season-specific rule from there to the upstream edge of the Rainbow Rapids ramp. [Forest Service watercraft permits](https://www.recreation.gov/permits/249987) are separate from fishing regulations. |
+
+### Sources and checks
+
+- Consult [Order 200](https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/Orders/Fish-Orders/FO_200.pdf), [Order 210 and amendments](https://www.michigan.gov/dnr/managing-resources/laws/orders/fisheries-orders), and the [2026–27 regulations](https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/LED/digests/2026-Michigan-Fishing-Regulations_web_accessible.pdf). Review GR13–15, GR18–19, the Type 3 and 4 rainbow exceptions, county closures and page 8. Apply the August 1 to November 15 gear reminder to the Little Manistee and Pere Marquette and to the lower Manistee starting at Tippy Dam. The model stops returning summaries outside the guide period.
+- Keep [Grayling](https://waterdata.usgs.gov/monitoring-location/USGS-04123500/), [Sherman](https://waterdata.usgs.gov/monitoring-location/USGS-04124000/), [Mesick](https://waterdata.usgs.gov/monitoring-location/USGS-04124200/) and [Wellston](https://waterdata.usgs.gov/monitoring-location/USGS-04125550/) separate. [Nine Mile Bridge](https://waterdata.usgs.gov/monitoring-location/USGS-04126195/) is on the Little Manistee. [Scottville](https://waterdata.usgs.gov/monitoring-location/USGS-04122500/) describes the lower Pere Marquette. No reference gauge establishes conditions or wading depth at another place.
+- Run `node scripts/trout-west.mjs /private/review` from the repository root with local WGS 84 exports. Use one DNR feature per `feat-OBJECTID.json` with six-decimal coordinates. The explicit path numbers and clipping indices in the script belong to this version of the data. Compare new geometry with boundaries before reusing them. Include the [two agency layers](trout-map-data.md) as feature arrays in `launch.json` and `fs.json`. Keep the launch GlobalID for cross-checks when object IDs change. For StreetMap supply `r-{manistee,little,pm}-{15,18,19}-N.json` arrays of `[layer,name,paths]`, layer 7 arrays of `[name,lon,lat]` with suffix `-7-0.json` and a `towns.json` array in the same town format.
+- Rebuild only after reconciling moved places, names, access notices and holds. Run `npm test` and `node scripts/verify-trout-map-browser.mjs` with local Leaflet and Playwright. Tests compare selected reaches to the ordered linework and check both sides of date changes, station identities and held pins.

@@ -4,6 +4,11 @@
   const el=id=>document.getElementById(id);
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const links={
+    permit:'https://www.recreation.gov/permits/249987',
+    park:'https://www.michigan.gov/recsearch/parks/TippyDam',
+    launch:'https://www.michigan.gov/dnr/things-to-do/boating',
+    weir:'https://www.michigan.gov/dnr/managing-resources/fisheries/hatcheries/little-manistee-river-weir',
+    gear:'https://www.michigan.gov/dnr/-/media/Project/Websites/dnr/Documents/LED/digests/2026-Michigan-Fishing-Regulations_web_accessible.pdf#page=8',
     camp:'https://www.michigan.gov/recsearch/sfcampgroundsa-m/canoeharbor',
     trails:'https://www.michigan.gov/dnr/things-to-do/fishing/where/trout-trails',
     regulations:'https://www.michigan.gov/dnr/things-to-do/fishing/fishing-regulations',
@@ -52,8 +57,8 @@
       </div>
       <section class="chart hold" id="hold" hidden>
         <h2>Location under review</h2>
-        <p>These records overlap near M-72. We’re leaving the pin off until we can confirm the approach.</p>
-        <button id="returnMap">Return to Chase Bridge ${ico('right')}</button>
+        <p>${b.holdNote||'These records overlap near M-72. We’re leaving the pin off until we can confirm the approach.'}</p>
+        <button id="returnMap">Return to ${model.select(key,b.start)[1]} ${ico('right')}</button>
       </section>
       <section class="chart" id="mapArea" aria-label="River and road detail">
         <div id="canvas" role="group" tabindex="0" aria-label="River map. Use arrow keys to pan, plus or minus to zoom, or select a place in the list."><p class="map-state">Drawing the river…</p></div>
@@ -79,6 +84,7 @@
             <button id="copy" title="Share this place" aria-label="Share this place">${ico('share')}</button></div>
           <div id="shareState" role="status"></div>
           <div id="fish" class="sub"></div>
+          <p class="alert" id="advisory" hidden></p>
           <section id="water" tabindex="-1" aria-label="Gauge observations"><p>Checking the gauge…</p></section>
           <section class="rule">
             <div class="topic">${ico('book')}<h3>Fishing rules</h3><label class="day" for="when"><span id="whenText"></span>
@@ -93,7 +99,7 @@
             <p id="catalogYear"></p>
             ${b.caution?`<p class="alert">${b.caution} No boundary marker is shown there.</p>`:''}
             <p>Linework is approximate. Streets may be private or seasonal. The map shows no parcel boundaries, footpaths or confirmed parking locations.</p>
-            <p>Michigan DNR · Institute for Fisheries Research · National Hydrography Dataset · Michigan StreetMap · USGS.</p>
+            <p>Michigan DNR · Institute for Fisheries Research · National Hydrography Dataset · Michigan StreetMap · USGS${b.reviewed?' · US Forest Service · DNR boating sites. Square pins mark rule references.':'.'}</p>
             <div class="source-links">${ext(links.lines,'DNR streams')} ${ext(links.roads,'Road data')} ${ext(links.orders,'Orders 200 and 210')}</div>
           </details>
           <nav aria-label="Other river maps">${Object.entries(model.branches).filter(([k])=>k!==key).map(([,r])=>
@@ -104,7 +110,8 @@
     </div>
     <dialog id="picker" aria-labelledby="pickTitle">
       <div class="pick-top"><h2 id="pickTitle">${b.title}</h2><button id="closePick" aria-label="Close places">×</button></div>
-      <input id="match" type="search" placeholder="Find a bridge or place" aria-label="Search places">
+      ${b.jumps?`<div class="jumps">${b.jumps.map(id=>`<button data-jump="${id}">${model.select(key,id)[1]}</button>`).join('')}</div>`:''}
+      <input id="match"  type="search" placeholder="Find a bridge or place" aria-label="Search places">
       <div class="pick-label">${b.mapped.length} mapped · Upstream to downstream${b.held?' · '+b.held.length+' under review':''}</div><div id="placeList"></div>
     </dialog>`;
   const get=async (name,ms=12000)=>{
@@ -116,6 +123,11 @@
     }finally{clearTimeout(timer);}
   };
   function gaugePanel(force=false){
+    if(place[0]==='bas-657'){
+      station=null;stationSignature='';chart?.setStation(null);
+      el('water').innerHTML='<p class="remote">No pond reading. The Wellston gauge measures the river below Tippy Dam.</p>';
+      return;
+    }
     const ref=model.reference(key,place[0]);
     const stationURL='https://waterdata.usgs.gov/monitoring-location/USGS-'+ref.station+'/';
     const row=registry.find(r=>r.id===ref.station);
@@ -161,8 +173,8 @@
     const canRead=!!model.rules(key,0,date),r=model.rules(key,side,date),choice=boundary();
     const instructions=choice?`<p class="which">Which side of ${choice.name} will you fish?</p>
       ${choice.caution?`<p class="alert">${choice.caution}</p>`:''}
-      <div class="sides">${['Upstream','Downstream'].map((name,i)=>{
-        const value=i?choice.down:choice.up;
+      <div class="sides">${(choice.center!=null?['Above zone','Within 300 ft','Below zone']:['Upstream','Downstream']).map((name,i)=>{
+        const value=choice.center!=null?[choice.up,choice.center,choice.down][i]:i?choice.down:choice.up;
         return `<button data-side="${value}" aria-pressed="${side===value}">${name}</button>`;
       }).join('')}</div>`:'';
     const fallback=side!==null?`${b.segments[side]} · No reviewed rules for this stretch. Check the current DNR guide.`:
@@ -172,19 +184,37 @@
       held()?'<p class="alert">Location under review. Confirm the fishing reach with the DNR.</p>':
       instructions+(r?`<p class="reach-name">${r.reach} · ${r.label}</p>
         <p class="rule-line">${r.headline}</p>
-        <p>${r.fishing?(r.seasonal?'Within trout season. ':'Year-round fishing. '):''}${r.note}</p>
-        ${r.tackle?`<p>${r.tackle}</p>`:''}`:
+        <p>${r.period??(r.fishing?(r.seasonal?'Within trout season. ':'Year-round fishing. '):'')}${r.note}</p>
+        ${r.tackle?`<p>${r.tackle}</p>`:''}
+        ${r.hook?`<p class="alert">August 1 – November 15 · Special hook and lure limits apply. ${ext(links.gear,'See the DNR diagrams on page 8')}.</p>`:''}`:
         choice?.caution?'':`<p class="alert">${fallback}</p>`);
     const dateNote=follow?'':'<p class="date-note">The date changes the rules only. Gauge readings keep their observation times.</p>';
     el('ruleText').innerHTML=dateNote+info+`<div class="source-links">${ext(links.regulations,'DNR guide')} ${ext(links.map,'Rule map')} ${ext(links.orders,'Orders')}</div>
-      <div class="sub">${canRead?'Reviewed '+dateLabel(b.file?model.reviewed:'2026-12-17')+' · Check current orders for exceptions.':'The reviewed guide covers Apr 1, 2026 – Mar 31, 2027.'}</div>`;
+      <div class="sub">${canRead?'Reviewed '+dateLabel(b.reviewed||(b.file?model.reviewed:'2026-12-17'))+' · Check current orders for exceptions.':'The reviewed guide covers Apr 1, 2026 – Mar 31, 2027.'}</div>`;
     chart?.reach(highlight());
   }
   function details(){
     const record=sites.find(p=>p.id===place[0]);
     const species={brook:'Brook trout',brown:'Brown trout',rainbow:'Rainbow trout',steelhead:'Steelhead'};
-    el('fish').textContent=record?[record.c+' County',...record.s.map(k=>species[k]).filter(Boolean)].join(' · '):'DNR Trout Trails #'+place[0];
-    el('catalogYear').textContent=`Trout Trails #${place[0]} · ${record?.year||'Year unavailable'}. Catalog notes and species are historical. Reviewed ${dateLabel(b.file?model.reviewed:'2026-12-17')}. Observation times appear with the readings.`;
+    const id=place[0],agency=record?.source;
+    const src=root.TroutWest?.source(record)||'Trout Trails';
+    const warning=root.TroutWest?.warning(record)||'';
+    el('advisory').hidden=!warning;
+    el('advisory').textContent=warning;
+    el('fish').textContent=record?[record.c+' County',...(agency?[src]:record.s.map(k=>species[k]).filter(Boolean))].join(' · '):'';
+    const reviewed=dateLabel(b.reviewed||(b.file?model.reviewed:'2026-12-17'));
+    el('catalogYear').textContent=!record?'Place record unavailable.':(agency?src+' · '+id+'. ':
+      `Trout Trails #${id} · ${record.year||'Year unavailable'}. Catalog notes and species are historical. `)+
+      `Reviewed ${reviewed}. Observation times appear with the readings.`;
+    const origin=record?.url?ext(record.url,'Forest Service notice'):agency==='launch'?ext(links.launch,'DNR boating'):
+      agency==='rule'?ext(links.map,'DNR map'):typeof id==='number'?ext(links.trails,'Trout Trails'):'';
+    el('accessLinks').innerHTML=`${origin} ${ext(links.contact,'Contact DNR')}
+      ${id===247?ext(links.bridge,'County bridge record'):''}
+      ${id===206?ext(links.camp,'DNR campground'):''}
+      ${[174,175,'bas-657','bas-659'].includes(id)?ext(links.park,'Tippy Dam park'):''}
+      ${key==='pere-marquette'?ext(links.permit,'Boat permits'):''}
+      ${key==='little-manistee'?ext(links.weir,'DNR weir'):''}
+      ${held()?'':'<a href="/map.html?site='+id+'">Street map</a>'}`;
   }
   function render(forceFocus){
     const [id,name,,note]=place;
@@ -198,10 +228,6 @@
     el('mapArea').hidden=!!held();
     el('water').hidden=!!held();
     el('noteAccess').textContent=note;
-    el('accessLinks').innerHTML=`${ext(links.trails,'Trout Trails')} ${ext(links.contact,'Contact DNR')}
-      ${id===247?ext(links.bridge,'County bridge record'):''}
-      ${id===206?ext(links.camp,'DNR campground'):''}
-      ${held()?'':'<a href="/map.html?site='+id+'">Street map</a>'}`;
     details();
     el('shareState').textContent='';
     gaugePanel(true);
@@ -214,7 +240,7 @@
     if(location.protocol==='file:')return;
     const url=new URL(location.href);
     url.hash='';url.searchParams.set('site',place[0]);
-    if(boundary() && side!=null)url.searchParams.set('side',side===boundary().up?'up':'down');else url.searchParams.delete('side');
+    if(boundary() && side!=null && side!==boundary().center)url.searchParams.set('side',side===boundary().up?'up':'down');else url.searchParams.delete('side');
     if(!follow)url.searchParams.set('date',date);else url.searchParams.delete('date');
     history[push?'pushState':'replaceState'](null,'',url);
   }
@@ -234,7 +260,7 @@
     const p=params();
     place=model.select(key,p.get('site'))||initial;
     side=place[2];
-    if(boundary())side=p.get('side')==='up'?boundary().up:p.get('side')==='down'?boundary().down:null;
+    if(boundary())side=p.get('side')==='up'?boundary().up:p.get('side')==='down'?boundary().down:(boundary().center??null);
     const test=p.get('date');
     follow=!test;
     date=test && /^\d{4}-\d{2}-\d{2}$/.test(test) && !isNaN(Date.parse(test)) && new Date(test).toISOString().slice(0,10)===test?test:today();
@@ -280,9 +306,10 @@
   el('browse').onclick=()=>{el('match').value='';list();el('picker').showModal();el('placeList').scrollTop=0;el('match').focus();};
   el('closePick').onclick=()=>el('picker').close();
   el('match').oninput=list;
+  for(const btn of el('picker').querySelectorAll('[data-jump]'))btn.onclick=()=>{el('picker').close();pick(btn.dataset.jump);};
   el('placeList').onclick=e=>{
     const btn=e.target.closest('[data-place]');if(!btn)return;
-    el('picker').close();pick(Number(btn.dataset.place));
+    el('picker').close();pick(btn.dataset.place);
   };
   el('up').onclick=()=>pick(b.mapped[b.mapped.indexOf(place)-1]?.[0]);
   el('down').onclick=()=>pick(b.mapped[b.mapped.indexOf(place)+1]?.[0]);
@@ -302,7 +329,7 @@
   el('mapSources').onclick=e=>{e.preventDefault();el('sources').open=true;el('sources').scrollIntoView({block:'nearest'});};
   el('copy').onclick=async()=>{
     const url=new URL(model.link(b.water,place[0]),'https://michigantroutreport.com');
-    if(boundary() && side!=null)url.searchParams.set('side',side===boundary().up?'up':'down');
+    if(boundary() && side!=null && side!==boundary().center)url.searchParams.set('side',side===boundary().up?'up':'down');
     if(!follow)url.searchParams.set('date',date);
     try{
       if(navigator.share)await navigator.share({title:document.title,url:url.href});
@@ -312,7 +339,8 @@
   window.addEventListener('popstate',restore);
   window.addEventListener('keydown',e=>{if(e.key==='Escape' && !el('layerOptions').hidden)el('layers').click();});
   restore();
-  const loadedSites=get('/trout-access-points.json?v=20261217-1').then(rows=>{
+  const loadedSites=get('/trout-access-points.json?v=20261219-1').then(rows=>{
+    rows=rows.concat(root.TroutWestPlaces||[]);
     const subset=b.stops.map(([id])=>rows.find(p=>p.id===id && p.waterId===b.water));
     if(!subset.every(p=>p && (b.held?.includes(p.id)?p.locationStatus==='review' && p.lat==null && p.lon==null:
       p.locationStatus==='catalog' && Number.isFinite(p.lat) && Number.isFinite(p.lon))))throw Error('Missing locations');
@@ -323,7 +351,7 @@
     const ids=[b.station,...(b.references||[]).map(r=>r.station)];
     registry=rows.filter(s=>ids.includes(s.id) && s.rivers.includes(b.river) && Number.isFinite(s.lat) && Number.isFinite(s.lon));
   }).catch(()=>{registry=[];}).finally(()=>gaugePanel());
-  const geo=get('/'+(b.file||'trout-corridors.json')+'?v=20261218-1').then(rows=>{geography=b.file?rows:rows[key];}).catch(()=>{geography=null;});
+  const geo=get('/'+(b.file||'trout-corridors.json')+'?v=20261219-1').then(rows=>{geography=b.file?rows:rows[key];}).catch(()=>{geography=null;});
   Promise.all([loadedSites,loadedStations,geo]).then(initChart);
   get('/api/generate',25000).then(data=>{
     if(data?.success && Array.isArray(data.rivers))reports=data.rivers.filter(r=>r.id===b.river);

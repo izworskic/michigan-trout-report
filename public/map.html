@@ -85,6 +85,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 .marker {display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 .marker::before {content:'';width:13px;height:13px;background:#1d5e49;border:2px solid white;box-shadow:0 1px 4px #163c3577;border-radius:50%}
 .marker.station::before {border-radius:3px;width:16px;height:16px;transform:rotate(45deg);background:#11628b}
+.marker.rule-marker::before {border-radius:2px;background:#945314}
 .marker.missing::before {background:#71848b}
 .cluster {border:2px solid #fff;border-radius:50%;display:grid;place-items:center;background:#1a5444;color:white;font-weight:bold;height:100%;box-shadow:0 1px 4px #18382a55}
 .map-legend {background:#fffcf5f2;border-radius:6px;box-shadow:0 1px 5px #1c352627;font:13px system-ui;padding:9px 12px;gap:9px;flex-wrap:wrap}
@@ -155,7 +156,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 </div>
 
 <div class="layout">
-  <aside class="sidebar" id="directory" aria-label="Search Trout Trails and USGS stations">
+  <aside class="sidebar" id="directory" aria-label="Search river places and USGS stations">
     <div class="sidebar-top">
       <div class="tools">
         <input type="search" id="search" placeholder="River, bridge or county" aria-label="Search for a river, bridge, county, site or station number">
@@ -168,12 +169,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
       </div>
       <div class="mode" role="group" aria-label="Map layers">
         <button data-mode="all" aria-pressed="true">Both</button>
-        <button data-mode="sites" aria-pressed="false">Trout Trails</button>
+        <button data-mode="sites" aria-pressed="false">Places</button>
         <button data-mode="stations" aria-pressed="false">Gauges</button>
       </div>
       <div class="title-line"><div id="listHeader" role="status">Loading listings…</div><button id="clear">Reset</button></div>
       <div id="status" role="status"></div><div id="note" role="status"></div>
-      <p class="hint">Readings apply at the gauge. Check public access and parking before you go. <a href="https://www.michigan.gov/dnr/things-to-do/fishing/maps" target="_blank" rel="noopener">DNR regulation map</a></p>
+      <p class="hint">Readings apply at the gauge. Brown squares mark rules only. Check public access and parking before you go. <a href="https://www.michigan.gov/dnr/things-to-do/fishing/maps" target="_blank" rel="noopener">DNR regulation map</a></p>
       <a class="pilot-link" id="pilotLink" href="/map.html?reach=north-branch&amp;site=247">Explore the North Branch Au Sable →</a>
     </div>
     <section id="detail" tabindex="-1" hidden></section>
@@ -195,17 +196,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 <button id="toggle" aria-expanded="false" aria-controls="directory">Search sites &amp; gauges</button>
 <noscript><p>Enable JavaScript for interactive listings or <a href="https://www.michigan.gov/dnr/things-to-do/fishing/where/trout-trails">open Michigan DNR Trout Trails</a>.</p></noscript>
 <script src="/trout-observation-evidence.js?v=20261129-1"></script>
-<script src="/trout-reaches.js?v=20261218-1"></script>
-<script src="/trout-map.js?v=20261218-1"></script>
+<script src="/trout-west-places.js?v=20261219-1"></script>
+<script src="/trout-west.js?v=20261219-1"></script>
+<script src="/trout-reaches.js?v=20261219-1"></script>
+<script src="/trout-map.js?v=20261219-1"></script>
 <script>
 if(document.documentElement.classList.contains('reach-page')){
   const css=document.createElement('link');
-  css.rel='stylesheet';css.href='/trout-river.css?v=20261218-1';document.head.append(css);
+  css.rel='stylesheet';css.href='/trout-river.css?v=20261219-1';document.head.append(css);
   const failed=()=>{document.querySelector('#riverView .pending p').textContent='The river map could not load.'};
   const view=document.createElement('script');
-  view.src='/trout-river-view.js?v=20261218-1';view.onerror=failed;
+  view.src='/trout-river-view.js?v=20261219-1';view.onerror=failed;
   const chart=document.createElement('script');
-  chart.src='/trout-river-chart.js?v=20261218-1';
+  chart.src='/trout-river-chart.js?v=20261219-1';
   chart.onload=chart.onerror=()=>document.head.append(view);
   document.head.append(chart);
 }else{
