@@ -1,0 +1,24 @@
+/* Forecast hours stay separate from observed temperature and discharge. */
+.wx-hours{color:#244b62;font:13px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;border-bottom:1px solid #c9d4c7}
+#today .wx-hours summary,#riverView .wx-hours summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;gap:4px 8px;min-height:44px;padding:5px 21px 5px 0;list-style:none;cursor:pointer;font:inherit}
+.wx-hours summary span{white-space:nowrap}
+.wx-hours summary>b{font-size:15px}
+.wx-hours summary::-webkit-details-marker{display:none}
+.wx-hours summary::after{content:"";position:absolute;right:3px;top:calc(50% - 6px);width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.wx-hours[open] summary::after{transform:rotate(225deg);top:calc(50% - 2px)}
+.wx-hours summary:focus-visible{outline:3px solid #a74317;outline-offset:2px}
+.wx-hours table{width:100%;border-collapse:collapse;font-size:12.5px}
+.wx-hours caption{font-weight:670;text-align:left;padding:4px 0 6px}
+.wx-hours th,.wx-hours td{text-align:right;padding:6px 2px;border-bottom:1px solid #c9d4c7}
+.wx-hours tr>:first-child{text-align:left;white-space:nowrap}
+.wx-hours td small{display:block;font:inherit;font-size:12px}
+.wx-hours .wx-pick{background:#dcece4;color:#0b4434;font-weight:650}
+.wx-note,.wx-source{font-size:12.5px;line-height:1.45;margin:8px 0}
+#today .wx-hours a{text-underline-offset:3px}
+#today:has(.wx-hours) .temp-call,#riverView #tripOnMap:has(.wx-hours) .temp-call{margin-bottom:0}
+#today:has(.wx-hours) .trip-water{margin-top:6px}
+@media(max-width:400px){
+ #today .wx-hours summary,#riverView .wx-hours summary{gap:3px 6px;font-size:12px}
+ .wx-hours summary>b{font-size:14px}
+ .wx-hours table{font-size:12px}
+}

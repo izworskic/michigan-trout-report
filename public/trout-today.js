@@ -118,6 +118,7 @@
       tempAt:temp==null?null:c.observationTimes.temp_c};
     water.trend=root.TroutFlow?.trend(c?.trace,water,now)??null;
     water.thermal=root.TroutTemperature?.trend(c?.temperature,water,now,data.day)??null;
+    water.forecast=root.TroutWeather?.read(c?.forecast,water.station,now,data.day)??null;
     return water;
   }
   function assess(data,key,id,side,method='any',now=Date.now()){
@@ -164,7 +165,10 @@
     if(Math.abs(Date.parse(g.flowAt)-Date.parse(g.tempAt))>2*H)
       return out('gap','Flow and temperature were measured more than two hours apart.');
     const hatch=hatchAt(data.windows,temp,now,key);
-    const window=root.TroutTemperature?.timing(g,hatch,hour(now),now);
+    const localHour=hour(now);
+    const waterWindow=root.TroutTemperature?.timing(g,hatch,localHour,now);
+    const window=root.TroutWeather?.plan(g,g.forecast,waterWindow,hatch,localHour,method)??
+      {kind:'check',title:'Check local conditions',reason:'Trip timing is unavailable.',weight:0};
     const normal=flow>=low&&flow<=high;
     const ratio=flow/median;
     const pct=Math.round((ratio-1)*100);
@@ -175,7 +179,7 @@
     const flowText=normal?'within its usual range':flow>high?'above its usual range':'below its usual range';
     const reason=(temp<46?'Cold water. ':temp>=61?'Watch for warming. ':'')+
       (g.trend?.note||'Flow is '+flowText+' for this date.');
-    return {...result,eligible:true,state:'consider',score,reason,hatch,pct,normal,window};
+    return {...result,eligible:true,state:'consider',score,reason,hatch,pct,normal,window,waterWindow};
   }
   function tactic(row){
     if(!row.eligible)return '';
@@ -186,10 +190,15 @@
     if(h)return 'Watch for rises. A pattern to try is '+h.fly+'.';
     return slow?'Try a slow, deep nymph drift.':'Look for feeding fish before picking a dry fly. Try a nymph along a seam.';
   }
+  function priority(row){
+    const v=row.window;
+    if(v?.kind==='switch'||v?.kind==='check'&&v.seek)return 2;
+    return v?.start!=null?0:1;
+  }
   function compare(data,{water='all',method='any',now=Date.now()}={}){
     return places.filter(p=>water==='all'||p.key===water).map(p=>({...p,...assess(data,p.key,p.id,p.side,method,now)}))
       .sort((a,b)=>Number(b.eligible)-Number(a.eligible)||
-        Number(a.window?.kind==='switch')-Number(b.window?.kind==='switch')||
+        priority(a)-priority(b)||
         (b.score||0)-(a.score||0)||a.title.localeCompare(b.title));
   }
   // Offer an actual open alternative, retaining tackle and the same clock.
@@ -197,11 +206,11 @@
   function otherRiver(data,row,now=Date.now()){
     const cool=['warm','hot','warming'].includes(row?.state);
     const warm=row?.state==='cold'||row?.window?.kind==='switch';
-    if(!cool&&!warm&&row?.window?.kind!=='later')return null;
+    if(!cool&&!warm&&row?.window?.kind!=='later'&&!row?.window?.seek)return null;
     const w=row.water;
     return compare(data,{method:row.method,now}).find(p=>p.eligible && p.window?.kind==='go' &&
       p.water.station!==w.station && M.branches[p.key].river!==M.branches[row.key].river &&
-      (cool?p.water.temp<=60:warm?p.water.temp>w.temp:p.water.temp>=w.temp))||null;
+      (cool?p.water.temp<=60:warm?p.water.temp>w.temp:row.window.seek?p.water.temp<=60:p.water.temp>=w.temp))||null;
   }
   async function load(){
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10500);

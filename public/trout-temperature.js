@@ -59,7 +59,7 @@
         return call('switch','Look for warmer water','The water is cold and still cooling.',-4);
       }
       if(minutes<13*60 && t.warmer>=2 && !hatch?.active)
-        return call('later','Aim for 1–3 pm ET','Afternoons were warmer on '+t.warmer+' of '+t.days.length+' recent days. '+(minutes<12*60?'Recheck at noon.':'Recheck before leaving.'));
+        return {...call('later','Aim for 1–3 pm ET','Afternoons were warmer on '+t.warmer+' of '+t.days.length+' recent days. '+(minutes<12*60?'Recheck at noon.':'Recheck before leaving.')),aimHour:13};
       if(minutes<11*60 && t.kind==='warming' && !hatch?.active)
         return call('later','Check again at 11 am ET','The water is cold and starting to warm. See if the rise holds.');
       if(t.kind==='warming')return call('go','Go now','Cold water is warming. Start with a slow presentation.',2);
