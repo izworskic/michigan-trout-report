@@ -1,0 +1,70 @@
+/* The inventory opens over either map or planner, outside the report layout. */
+.fb-bar,.fb-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fb-bar{margin:4px 0 7px}
+.fb-bar .trip-status{padding:0}
+#today .fb-bar button,#riverView .fb-map,.gear [data-fly-library]{flex:none;background:#eef2e6;border:1px solid #a6baaa;border-radius:6px;padding:0 12px;font:650 14px/1.3 system-ui,sans-serif;color:#174839;min-height:44px}
+#riverView .fb-map,.gear [data-fly-library]{margin-bottom:10px}
+#riverView #tripOnMap:has(.fb-actions)+.fb-map{display:none}
+.fb-actions{margin-top:8px;flex-wrap:wrap;gap:0 10px}
+#today .fb-actions button,#riverView .fb-actions button,.fb-actions b{font:650 14px/1.3 system-ui,sans-serif;color:#135142}
+#today .fb-actions button,#riverView .fb-actions button{padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.fb-note{font-size:14px;margin:8px 0;color:#6e3716}
+.fb-warning{display:block;margin-bottom:8px;color:#743513}
+html:has(.fb-panel[open]){overflow:hidden}
+.fb-panel{width:min(530px,calc(100vw - 24px));height:min(730px,92vh);height:min(730px,92dvh);max-width:100%;max-height:100%;padding:0;margin:auto;border:none;border-radius:14px;background:#faf9f1;color:#153f36;font:15px/1.4 system-ui,sans-serif;box-shadow:0 16px 55px #04291f40;overflow:hidden}
+.fb-panel[open]{display:flex;flex-direction:column}
+.fb-panel::backdrop{background:rgba(7,33,28,.58)}
+.fb-panel button,.fb-panel input,.fb-panel select{font:inherit;color:inherit;border-radius:6px;background:#fffefa;border:1px solid #9eb1a4;min-height:44px;cursor:pointer;margin:0}
+.fb-panel :focus-visible{outline:3px solid #b24c14;outline-offset:1px}
+.fb-panel header{background:#113c34;color:#fffefa;display:flex;align-items:center;justify-content:space-between;padding:12px 19px}
+.fb-panel h2,.fb-panel h3,.fb-panel p{margin:0;padding:0}
+.fb-panel h2{font:normal 29px/1.1 Georgia,serif;letter-spacing:-.03em}
+.fb-panel .fb-close{padding:0 14px;font-size:14px;font-weight:650;background:#f8e4b6;color:#143e34;border:0}
+.fb-panel .fb-close:focus-visible{outline-color:white;outline-offset:3px}
+.fb-tools{padding:16px 18px 10px;border-bottom:1px solid #becfbe}
+.fb-panel [hidden]{display:none!important}
+.fb-views,.fb-search{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fb-panel form{padding:2px 18px 18px;overflow:auto;flex:1}
+.fb-panel form label{display:block;font-size:14px;font-weight:650;margin:10px 0}
+.fb-panel form input,.fb-panel form select,.fb-panel form button{display:block;font-size:16px;font-weight:400;margin-top:4px;padding:0 10px;width:100%}
+.fb-panel form p{font-size:14px;margin:14px 0}
+.fb-panel form button{background:#174f40;color:#fff;font-weight:650}
+.fly-link:has(.fb-actions>button:only-child){display:flex;align-items:center;justify-content:space-between;border-top:1px solid #bccbbc;margin-top:10px}
+.fly-link:has(.fb-actions>button:only-child) .fly-options,.fly-link:has(.fb-actions>button:only-child) .fb-actions{margin:0;border:0}
+.fly-link:has(.fb-actions>button:only-child) .fly-options>a{position:static}
+.fly-link:has(.fb-warning){flex-wrap:wrap}
+.fb-views button{font-weight:650;font-size:14px}
+.fb-search{grid-template-columns:minmax(0,1fr) 36%;margin:11px 0 8px}
+.fb-search input,.fb-search select{min-width:0;font-size:16px;width:100%;padding:0 8px}
+.fb-search input{cursor:text}
+.fb-help,.fb-storage{font-size:13px;color:#445f53}
+.fb-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1;padding:0 18px;scroll-padding:10px}
+.fb-panel .fb-list:focus-visible{outline-offset:-3px}
+.fb-list section{padding:14px 0 16px;border-bottom:1px solid #cbd6ca}
+.fb-pattern{display:flex;gap:11px;align-items:center;margin-bottom:9px}
+.fb-pattern svg{width:52px;height:40px;flex:none;transform:rotate(-8deg)}
+.fb-pattern h3{font:normal 21px/1.18 Georgia,serif;letter-spacing:-.018em;overflow-wrap:anywhere}
+.fb-status{overflow-wrap:anywhere}
+.fb-pattern span{font-size:13px;color:#71411e}
+.fb-sizes{display:flex;gap:6px;flex-wrap:wrap}
+.fb-sizes button{padding:0 8px;min-width:49px;font-size:14px;font-weight:600}
+.fb-panel button[aria-pressed=true]{background:#174f40;border-color:#174f40;color:white}
+.fb-sizes button[aria-pressed=true]::before{content:'✓';margin-right:3px;color:#fce3a5}
+.fb-panel footer{padding:11px 18px 13px;border-top:1px solid #bacbc0;background:#ebf1e7;color:#174637;text-align:left}
+.fb-status{font-size:14px;font-weight:650}
+.fb-list .fb-empty{padding:25px 6px}
+@media(max-width:410px){
+ .fb-bar .trip-status{font-size:12px}
+ #today .fb-bar button{padding:0 9px;font-size:13px}
+ .fb-tools,.fb-panel header,.fb-list,.fb-panel footer{padding-inline:13px}
+ .fb-search input,.fb-search select{padding:0 5px}
+ .fb-sizes button{min-width:46px;padding:0 6px}
+ .fb-views button{padding:0 3px;font-size:13px}
+}
+@media(max-height:520px){
+ .fb-panel{height:100dvh;width:100vw;border-radius:0}
+ .fb-panel header{padding-block:4px}
+ .fb-tools,.fb-panel footer{padding-block:4px}
+ .fb-search{margin:4px 0 0}
+ .fb-help{display:none}
+}

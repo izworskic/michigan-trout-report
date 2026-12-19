@@ -109,9 +109,19 @@ Use the first hour of the selected window to filter the Detroit hatch calendar b
 
 * Start subsurface unless the angler reports bulges, noses or chasing bait. Those observations favor an emerger, dry or streamer respectively. Cold or cooling water, relative flow, channel type and wind change the presentation.
 * Only the angler supplies visibility. Clear and stained water adjust hook size or contrast. Muddy water withdraws the pick. Keep the two observations local to this tab, calendar day, river, station, point and side for 30 minutes. Storage failure falls back to memory. The selections do not go into a shared URL or the data service.
-* Offer a technique guide and a substitute from the fly box. Keep commerce inside “Don’t have it?” after selection. Only the curated name and hook size feed the Amazon search. Use the existing trout site tag and show the paid link disclosure next to it. An empty tag disables the link. Test the destination in the DOM without making an affiliate request. Account ownership and actual commissions require verification in Associates.
+* Offer a technique guide and a fallback from the fly box. Only the curated name and hook size feed the Amazon search. Use the existing trout site tag and show the paid link disclosure next to it. An empty tag disables the link. Test the destination in the DOM without making an affiliate request. Account ownership and actual commissions require verification in Associates.
 
 Editorial references include [winter presentation](https://howtoflyfish.orvis.com/how-to-articles/trout-fishing-articles/tips-for-winter-trout), [emerger technique](https://howtoflyfish.orvis.com/how-to-articles/trout-fishing-articles/how-to-fish-emergers) and the local hatch charts referenced in `lib/hatches.js`. Review [Amazon disclosure guidance](https://affiliate-program.amazon.com/help/node/topic/GHQNZAU6669EZS98) when changing the shopping section.
+
+### My Fly Box
+
+Open `/#my-fly-box` even if the report is paused. The home page and map share `public/trout-box.js` and the same origin’s `trout-fly-box-v1` local storage key. Count distinct pattern and size pairs. Tap a size again to remove it. The catalog comes from the seasonal families and named alternatives in the selector. Custom flies store a local name, type and size. No account, cross-device sync, inventory upload or change to river ranking. Browser storage errors fall back to the open page with a visible warning. Field observations still expire independently.
+
+The planner must first approve the window, place, current conditions and tackle. Resolve the main fly and any suggested next pattern separately. Keep the same type and stay within two hook numbers. Rank the exact tie first, then its named substitute at the target size, a neighboring size of the original, an exact-size general pattern, and neighboring substitutes. On ties favor a finer profile in clear water or a larger one in stained water. The fit rule is an editorial starting point.
+
+An owned match withdraws the purchase link. A close specialty or custom fly warrants comparison and also suppresses the link. Only an uncovered type and size in a populated box earns “Fill this gap.” With no inventory keep the previous opt-in “Don’t have it?” path. Both give an alternative before the paid link. Never use custom names in a shopping query or shared URL. The inventory dialog itself has no shopping links.
+
+Browser tests cover saving, removal, filtering, hand-tied flies, return visits, report-to-map matching, shopping suppression, missing data, and blocked storage. Keep both new assets in the offline shell and continue to exclude live trip data.
 
 ## Acceptance
 

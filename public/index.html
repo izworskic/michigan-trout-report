@@ -421,7 +421,8 @@ footer a { color:#4a7c4a; }
 <link rel="stylesheet" href="/trout-temperature.css?v=20261219-8">
 <link rel="stylesheet" href="/trout-weather.css?v=20261219-8">
 <link rel="stylesheet" href="/trout-field.css?v=20261219-11">
-<link rel="stylesheet" href="/trout-flies.css?v=20261219-12">
+<link rel="stylesheet" href="/trout-flies.css?v=20261219-13">
+<link rel="stylesheet" href="/trout-box.css?v=20261219-13">
 </head>
 <body>
 
@@ -447,7 +448,10 @@ footer a { color:#4a7c4a; }
         <label>Method<select id="tripMethod"></select></label>
       </div>
     </div>
-    <p class="trip-status" role="status" id="tripStatus">Use current readings and check today’s regulations before you go.</p>
+    <div class="fb-bar">
+      <p class="trip-status" role="status" id="tripStatus">Use current readings and check today’s regulations before you go.</p>
+      <button type="button" data-fly-library aria-haspopup="dialog" hidden>My Fly Box</button>
+    </div>
     <div class="trip-layout">
       <div id="tripLead"></div>
       <section id="tripCompare" aria-label="Other stretches" hidden></section>
@@ -722,7 +726,8 @@ footer a { color:#4a7c4a; }
 <script defer src="/trout-monitors.js?v=20261219-11"></script>
 <script defer src="/trout-today.js?v=20261219-12"></script>
 <script defer src="/trout-field.js?v=20261219-11"></script>
-<script defer src="/trout-flies.js?v=20261219-12"></script>
+<script defer src="/trout-box.js?v=20261219-13"></script>
+<script defer src="/trout-flies.js?v=20261219-13"></script>
 <script defer src="/trout-today-home.js?v=20261219-12"></script>
 <script>
 
@@ -1357,7 +1362,8 @@ function installApp() {
 (function() {
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   const isStandalone = window.navigator.standalone === true;
-  const dismissed = localStorage.getItem('trout_ios_dismiss');
+  let dismissed;
+  try { dismissed = localStorage.getItem('trout_ios_dismiss'); } catch { return; }
   if (isIOS && !isStandalone && !dismissed) {
     showInstallBar('Tap <strong>Share ↑</strong> then <strong>"Add to Home Screen"</strong> for the full app experience', true);
   }
@@ -1372,7 +1378,7 @@ function showInstallBar(msg, isIOS) {
     <div style="font-size:13px;line-height:1.4">${msg}</div>
     <div style="display:flex;gap:8px;flex-shrink:0">
       ${isIOS ? '' : '<button onclick="installApp()" style="font-family:Georgia,serif;background:#2c5f2d;color:#fff;border:none;padding:8px 16px;border-radius:5px;font-size:13px;cursor:pointer;font-weight:bold">Install App</button>'}
-      <button onclick="document.getElementById('installBar').remove();${isIOS ? "localStorage.setItem('trout_ios_dismiss','1');" : ''}" style="font-family:Georgia,serif;background:transparent;color:#7ab87a;border:1px solid #3a6a3a;padding:8px 12px;border-radius:5px;font-size:12px;cursor:pointer">${isIOS ? 'Got it' : 'Not now'}</button>
+      <button onclick="document.getElementById('installBar').remove();${isIOS ? "try{localStorage.setItem('trout_ios_dismiss','1')}catch{}" : ''}" style="font-family:Georgia,serif;background:transparent;color:#7ab87a;border:1px solid #3a6a3a;padding:8px 12px;border-radius:5px;font-size:12px;cursor:pointer">${isIOS ? 'Got it' : 'Not now'}</button>
     </div>`;
   document.body.appendChild(bar);
 }
