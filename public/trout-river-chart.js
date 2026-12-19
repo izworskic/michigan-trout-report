@@ -11,9 +11,12 @@
     const towns=data.towns.map(([name,x,y])=>[name,project([x,y])]);
     const pins=places.map(({id,lon,lat,source})=>({id,source,pos:project([lon,lat]),name:branch.mapped.find(s=>s[0]===id)[1]}));
     const boundaries=branch.changes.flatMap((name,i)=>name?[{name,pos:lines[i+1][0]}]:[]);
-    const bound=boundaries[0].pos;
+    if(branch.ends)boundaries.push({name:branch.ends[0],pos:lines[0][0]},{name:branch.ends[1],pos:lines.at(-1).at(-1)});
+    const other=(data.context||[]).map(line=>line.map(project));
+    const junction=data.junction && project(data.junction);
+    const bound=boundaries[0]?.pos;
     let gauge=station?project([station.lon,station.lat]):null;
-    const allPoints=[...lines.flat(),...pins.map(p=>p.pos)];
+    const allPoints=[...lines.flat(),...other.flat(),...pins.map(p=>p.pos)];
     const limits=[0,1].map(k=>[Math.min(...allPoints.map(p=>p[k])),Math.max(...allPoints.map(p=>p[k]))]);
     const byId=id=>pins.find(p=>String(p.id)===String(id));
     const zoomLabel=document.getElementById('frame');
@@ -28,6 +31,7 @@
       localScale=cosine;
       if(wide){
         const fit=pins.map(p=>p.pos).concat(boundaries.map(b=>b.pos));
+        if(junction)fit.push(junction);
         const [x,y]=[0,1].map(k=>fit.map(p=>p[k]));
         cx=(Math.min(...x)+Math.max(...x))/2;
         cy=(Math.min(...y)+Math.max(...y))/2;
@@ -39,6 +43,8 @@
         // At these two landmarks the normal extent hides the distinction between sides.
         if(['bas-657','bas-659',174].includes(active))scale=cosine*Math.min(width/1030,height/800);
         if(active==='rule-weir')scale=cosine*Math.min(width/470,height/375);
+        if(active===71||active===67||active===66)scale=cosine*Math.min(width/1120,height/830);
+        if(active===94||active===72)scale=cosine*Math.min(width/1440,height/1220);
         if(active===237)cy=(cy+bound[1])/2;
       }
       spatial=false;
@@ -90,6 +96,13 @@
         dots+=`<path class="change-mark" d="M${x-6} ${y-6}l12 12m-12 0l12 -12"/>`;
         labelAt(change,near?'× DNR boundary':'× '+name,'change-label',1);
       }
+      if(junction){
+        const p=px(junction);
+        if(on(p))labelAt(p,'Branches meet','place-label',1);
+        const mid=other.length===1?other[0]:other[2];
+        const at=px(mid[Math.floor(mid.length*.6)]);
+        if(on(at))labelAt(at,other.length===1?'East Branch':'Main Branch','place-label');
+      }
       if(gaugeVisible){
         labelAt(st,'USGS gauge','gauge-label',1);
         buttons+=point(st,'station','See USGS readings at '+station.gauge,'gauge-pin');
@@ -103,7 +116,7 @@
           buttons+=`<button type="button" class="map-dot group${g===selected?' with-selection':''}" data-group="${members.map(r=>r.id).join(',')}" style="left:${x}px;top:${y}px" aria-label="Zoom to ${name}"><i>${members.length}</i></button>`;
         }else{
           const caption=g===selected?'Selected · '+name:name;
-          buttons+=point([x,y],members[0].id,caption,(g===selected?'chosen':'other')+(members[0].source==='rule'?' rule-marker':''));
+          buttons+=point([x,y],members[0].id,caption,(g===selected?'chosen':'other')+(members[0].source==='rule'?' rule-marker':branch.walk?.includes(members[0].id)?' approach-marker':''));
         }
       }
       for(const [name,pos] of towns){
@@ -152,10 +165,12 @@
         labels+=`<text class="road-label" transform="translate(${r.x} ${r.y}) rotate(${r.angle})" y="4">${esc(r.name)}</text>`;
         if(seen.size>Math.max(4,width*height/50000))break;
       }
+      for(const line of other)water+=`<path class="river-line neighbor" d="${path(line.map(px))}"/>`;
       lines.forEach((line,i)=>{
         const points=line.map(px),d=path(points),chosen=side===i;
         const dim=side!==null && side!==i;
-        water+=`<path class="river-bank" d="${d}"/><path class="river-line${chosen?' lit':dim?' dim':''}" d="${d}"/>`;
+        water+=`<path class="river-bank" d="${d}"/><path class="river-line${branch.uncertain===i?' unresolved':chosen?' lit':dim?' dim':''}" d="${d}"/>`;
+        if(branch.uncertain===i) return;
         let distance=0;
         for(let j=1;j<points.length;j++){
           const [x,y]=points[j],[a,b]=points[j-1];

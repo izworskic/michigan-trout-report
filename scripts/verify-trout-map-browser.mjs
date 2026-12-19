@@ -211,6 +211,65 @@ try{
     await visit('/map.html?water=au-sable-river');
     await page.waitForFunction(()=>document.querySelectorAll('.row').length===37);
     assert.match(await page.locator('#pilotLink').getAttribute('href'),/reach=main-stem/);
+    const beforeBlack=calls;
+    await visit('/map.html?reach=black-main&site=71');
+    await page.locator('#canvas svg').waitFor();
+    await page.locator('[data-pin="71"]').waitFor();
+    await page.locator('[data-pin="67"]').waitFor();
+    await shot('tin-shanty');
+    assert.equal(calls,beforeBlack);
+    assert.match(await water.innerText(),/No live USGS/);
+    assert.equal(await page.locator('#showGauge').isVisible(),false);
+    await overview(17);
+    await page.locator('[data-side="0"]').click();
+    assert.match(await rules.innerText(),/Trout season closed/);
+    await page.locator('[data-side="1"]').click();
+    assert.match(await rules.innerText(),/Artificial lures only/);
+    await choosePlace(41);
+    assert.match(await page.locator('#advisory').innerText(),/Walk-in/);
+    await choosePlace(72);
+    await shot('town-corner');
+    await page.locator('#when').fill('2026-06-17');
+    await page.locator('#swapBranch').click();
+    await page.locator('#canvas svg').waitFor();
+    assert.equal(await page.locator('#when').inputValue(),'2026-06-17');
+    assert.match(await rules.innerText(),/Type 1/);
+    assert.equal(calls,beforeBlack);
+    await overview(5);
+    await choosePlace(33);
+    await shot('highbanks');
+    await visit('/map.html?reach=pigeon&site=94');
+    await page.locator('#canvas .unresolved').waitFor();
+    await overview(11);
+    assert.match(await rules.innerText(),/540 m/);
+    assert.equal(await page.locator('#canvas .change-mark').count(),0);
+    await shot('old-vanderbilt');
+    await choosePlace(90);
+    await page.locator('[data-side="3"]').click();
+    assert.match(await rules.innerText(),/at most one brown/);
+    assert.match(await water.innerText(),/Vanderbilt/);
+    await shot('elk-hill');
+    await visit('/map.html?reach=muskegon&site=168');
+    await page.locator('#canvas svg').waitFor();
+    await overview(14);
+    assert.match(await rules.innerText(),/20 inches/);
+    await page.locator('#gaugeCompare summary').click();
+    assert.equal(await page.locator('#gaugeRows button').count(),3);
+    await shot('bridgeton');
+    await page.locator('[data-gauge-place="158"]').click();
+    assert.match(await water.innerText(),/Newaygo/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await visit('/map.html?site=41');
+    await popup.getByText(/Walk-in approach/).waitFor();
+    await toggle();
+    await page.locator('#search').fill('Upper Black River');
+    assert.equal(await page.locator('.row').count(),22);
+    assert.match(await page.locator('#pilotLink').getAttribute('href'),/reach=black-main/);
+    await page.locator('#search').fill('Barber Bridge');
+    assert.match(await page.locator('#pilotLink').getAttribute('href'),/reach=black-east/);
+    await page.locator('#search').fill('Newaygo Riverfront');
+    assert.equal(await page.locator('.row').count(),1);
+    assert.match(await page.locator('#pilotLink').getAttribute('href'),/reach=muskegon/);
     await visit('/map.html?reach=manistee');
     await page.locator('#canvas svg').waitFor();
     assert.match(await water.innerText(),/Wellston/);
@@ -314,7 +373,7 @@ try{
     assert.equal(await rows.filter({hasText:'458 cfs'}).count(),1);
     const main=rows.filter({hasText:'Main Branch Black River'});
     assert.doesNotMatch(await main.innerText(),/811|Au Sable|Prime/);
-    assert.match(await main.locator('a').getAttribute('href'),/water=main-branch-black-river/);
+    assert.match(await main.locator('a').getAttribute('href'),/reach=black-main&site=71/);
     for(const [k,id] of [['south-branch',208],['main-stem',252]]){
       assert.equal(await page.locator('.river-row a[href*="reach='+k+'&site='+id+'"]').count(),1);
     }
@@ -322,6 +381,9 @@ try{
     assert.doesNotMatch(await trib.innerText(),/537 cfs|Prime/);
     assert.match(await trib.locator('a').getAttribute('href'),/gamble-creek-michigan/);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    for(const [k,id] of [['black-east',31],['pigeon',90],['muskegon',156]]){
+      assert.equal(await page.locator('.river-row a[href*="reach='+k+'&site='+id+'"]').count(),1);
+    }
     await shot('home');
     // Exercise the stored city groups directly, without location permission or routing requests.
     const filterCity=(city,hours)=>page.evaluate(([c,h])=>{_nearMeCity=c;setNearMe(h);},[city,hours]);
@@ -355,7 +417,7 @@ try{
     await page.locator('#sourcesNotice').getByText(/listings are unavailable/).waitFor();
     assert.equal(await rows.filter({hasText:'811 cfs'}).count(),1);
     assert.deepEqual(errors,[]);
-    console.log('PASS '+width+'px seven river maps, location, dates, rules, anchor, history, map, directory, clicks, guides, expiry, failed API/catalog/Leaflet and cluster fallback');
+    console.log('PASS '+width+'px eleven river maps, location, dates, rules, anchor, history, map, directory, clicks, guides, expiry, failed API/catalog/Leaflet and cluster fallback');
     await context.close();
   }
 }finally{await browser.close();}

@@ -189,3 +189,16 @@
 #riverView .jumps button:hover{background:#cde5d7}
 #riverView .sides button{min-width:0;padding:6px}
 #riverView #advisory{margin:8px 0}
+
+#canvas .river-line.neighbor{stroke:#6599a7;stroke-width:3.5}
+#canvas .river-line.unresolved{stroke:#904318;stroke-width:5;stroke-dasharray:8 6}
+#riverView .map-dot.approach-marker i{background:#fcfbf5;border:4px solid #275948}
+#riverView .map-dot.approach-marker.chosen i{border-color:#bd5025}
+#riverView .branch-swap{display:flex;align-items:center;gap:5px;min-height:42px;font-size:15px;font-weight:650}
+#riverView .branch-swap .ricon{margin-left:auto}
+#riverView #gaugeCompare{border-top:1px solid var(--line);margin-top:5px}
+#riverView #gaugeCompare summary{font-size:14px;font-weight:650;min-height:44px;line-height:22px;padding:11px 0;cursor:pointer}
+#riverView #gaugeRows p{font-size:13px;margin:2px 0 6px}
+#riverView #gaugeRows button{width:100%;display:grid;justify-content:stretch;text-align:left;gap:3px;padding:10px 8px;border-top:1px solid var(--line);font-weight:400}
+#riverView #gaugeRows small{color:var(--sub);font-size:12px}
+#riverView #gaugeRows button:hover{background:#eef2eb}

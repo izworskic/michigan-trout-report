@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-export const valid=([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&x>-87&&x<-83&&y>43&&y<45;
+export const valid=([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&x>-87&&x<-83&&y>43&&y<45.6;
 // Retain contiguous runs inside the river corridor. Include both ends of crossing road segments.
 export function nearby(lines,roads){
   const cells=new Set();

@@ -5,6 +5,7 @@ import '../public/trout-observation-evidence.js';
 import '../public/trout-map.js';
 import '../public/trout-west-places.js';
 import '../public/trout-west.js';
+import '../public/trout-north.js';
 import '../public/trout-reaches.js';
 import '../public/trout-river-chart.js';
 import {RIVERS} from '../lib/rivers.js';
@@ -16,11 +17,14 @@ const n='north-branch',j='jordan',winter='2026-12-17',now=Date.parse(winter+'T14
 const project=globalThis.TroutRiverChart.project;
 const south='south-branch',main='main-stem';
 const {boundary,reference}=globalThis.TroutReaches;
-const counts={manistee:34,'little-manistee':8,'pere-marquette':15,[n]:13,[j]:3,[south]:20,[main]:37};
-const road={manistee:'W County Road 612','little-manistee':'Nine Mile Bridge Rd','pere-marquette':'M-37',[n]:'E North Down River Rd',[j]:'Graves Crossing Rd',[south]:'Chase Bridge Rd',[main]:'S Wakeley Bridge Rd'};
+const counts={'black-main':17,'black-east':5,pigeon:11,muskegon:14,manistee:34,'little-manistee':8,'pere-marquette':15,[n]:13,[j]:3,[south]:20,[main]:37};
+const road={'black-main':'Tin Shanty Rd','black-east':'East Branch Rd',pigeon:'Old Vanderbilt Rd',muskegon:'M-120',manistee:'W County Road 612','little-manistee':'Nine Mile Bridge Rd','pere-marquette':'M-37',[n]:'E North Down River Rd',[j]:'Graves Crossing Rd',[south]:'Chase Bridge Rd',[main]:'S Wakeley Bridge Rd'};
 for(const key of [south,main,...Object.keys(globalThis.TroutWest.branches)])geo[key]=json('trout-'+key);
 
-test('all seven maps match the existing site IDs, station identities and exact water groups',()=>{
+for(const [key,b] of Object.entries(globalThis.TroutNorth.branches)){
+  geo[key]=globalThis.TroutReaches.geography(key,json(b.file.slice(0,-5)));
+}
+test('all eleven maps match the existing site IDs, station identities and exact water groups',()=>{
   for(const [key,b] of Object.entries(branches)){
     const rows=all.filter(s=>s.waterId===b.water);
     assert.equal(rows.length,counts[key]);
@@ -28,17 +32,25 @@ test('all seven maps match the existing site IDs, station identities and exact w
     for(const {id,locationStatus,s,source} of rows){
       assert.equal(locationStatus,[175,206,210,226].includes(id)?'review':'catalog');
       if(source)assert.deepEqual(s,[]);
+      else if(b.sibling)assert.deepEqual(s,['brook']);
+      else if(key==='muskegon'&&id===163)assert.deepEqual(s,[]);
       else{
         assert.ok(s.includes('brown'));
-        if(key!==main&&key!=='manistee')assert.ok(s.includes('brook'));
+        if(![main,'manistee','muskegon','pigeon'].includes(key))assert.ok(s.includes('brook'));
       }
       const ref=reference(key,id);
-      assert.ok(registry.some(g=>g.id===ref.station && g.rivers.includes(b.river)));
-      assert.ok(RIVERS.find(r=>r.id===b.river).gauges.some(g=>g.id===ref.station));
+      if(b.sibling){
+        assert.equal(ref.station,undefined);
+        assert.equal(station(key,registry,id),undefined);
+      }else{
+        const river=ref.river||b.river;
+        assert.ok(registry.some(g=>g.id===ref.station && g.rivers.includes(river)));
+        assert.ok(RIVERS.find(r=>r.id===river).gauges.some(g=>g.id===ref.station));
+      }
       assert.equal(select(key,id)[0],id);
       assert.equal(link(b.water,id),'/map.html?reach='+key+'&site='+id);
     }
-    assert.ok(RIVERS.find(r=>r.id===b.river).gauges.some(g=>g.id===b.station));
+    if(!b.sibling)assert.ok(RIVERS.find(r=>r.id===b.river).gauges.some(g=>g.id===b.station));
     assert.deepEqual(b.mapped.map(r=>r[0]).sort(),rows.filter(r=>r.locationStatus==='catalog').map(r=>r.id).sort());
     if(key===main||key===south||b.reviewed){assert.equal(b.stationPlace,undefined);continue;}
     const point=all.find(p=>p.id===b.stationPlace),g=registry.find(g=>g.id===b.station);
@@ -120,8 +132,8 @@ test('Mio, the wrong river and expired measurements cannot fill the North Branch
 
 test('the river view stays routeless and every local asset is available to the worker',()=>{
   const sw=read('sw.js');
-  for(const path of ['trout-west-places.js','trout-west.js','trout-manistee.json','trout-little-manistee.json','trout-pere-marquette.json','trout-reaches.js','trout-river.css','trout-river-view.js','trout-river-chart.js','trout-corridors.json','trout-south-branch.json','trout-main-stem.json']){
-    assert.ok(sw.includes('/'+path+'?v=20261219-1'));
+  for(const path of ['trout-north.js','trout-black.json','trout-muskegon.json','trout-pigeon.json','trout-west-places.js','trout-west.js','trout-manistee.json','trout-little-manistee.json','trout-pere-marquette.json','trout-reaches.js','trout-river.css','trout-river-view.js','trout-river-chart.js','trout-corridors.json','trout-south-branch.json','trout-main-stem.json']){
+    assert.ok(sw.includes('/'+path+'?v=20261219-2'));
   }
   assert.doesNotMatch(read('trout-river-view.js')+read('trout-reaches.js'),/maps\.google|google\.com\/maps|maps\.apple|\/maps\/dir|navigator\.geolocation/);
   const guide=read('stream/ausable-river.html');
@@ -249,4 +261,69 @@ test('Gleason’s downstream ramp edge ends the fly water, Rainbow Rapids starts
   assert.equal(rule(pm,boundary(pm,'fs-47665').down,'2026-09-01').label,'Type 4');
   assert.equal(rule(pm,boundary(pm,'fs-47663').down).label,'Type 3');
   assert.equal(rules(pm,up,winter,Date.parse('2027-04-02')),null);
+});
+
+const black='black-main',east='black-east';
+test('Upper Black branch junction matches and other Black Rivers cannot lend gauges',()=>{
+  assert.deepEqual(geo[black].lines[2][299],geo[east].lines[0].at(-1));
+  assert.deepEqual(geo[black].context,geo[east].lines);
+  assert.deepEqual(geo[east].context,geo[black].lines);
+  const entries=globalThis.TroutMapData.assemble(all,registry,[],now);
+  for(const k of [black,east]){
+    assert.equal(station(k,entries,branches[k].start),undefined);
+    assert.equal(select(k,207),null);
+    assert.equal(select(k,242),null);
+  }
+  assert.equal(link(branches[east].water,71),'');
+  assert.equal(select(black,31),null);
+  const matches=(q)=>entries.filter(r=>globalThis.TroutMapData.matches(r,{mode:'sites',query:q}));
+  assert.equal(matches('Upper Black River').length,22);
+  assert.deepEqual(matches('Agnes Andreae').map(r=>r.id),[87]);
+  assert.equal(matches('Newaygo Riverfront')[0].id,165);
+});
+test('Black River uses the two-trout brook cap only between Tin Shanty and Town Corner',()=>{
+  const a=boundary(black,71),z=boundary(black,72);
+  assert.equal(a.down,z.up);
+  assert.equal(rule(black,a.up).fishing,false);
+  assert.equal(rule(black,z.down).fishing,false);
+  const mid=rule(black,a.down);
+  assert.equal(mid.headline,'Artificial lures only');
+  assert.match(mid.note,/Release all brook trout/);
+  assert.match(mid.note,/Brown and rainbow trout possession is open year-round/);
+  assert.match(rule(black,z.up,'2026-04-25').note,/at most two brook/);
+  assert.equal(rule(east,0,'2026-04-24').fishing,false);
+  assert.equal(rule(east,0,'2026-04-25').fishing,true);
+  assert.equal(rule(east,0,'2026-09-30').fishing,true);
+  assert.equal(rule(east,0,'2026-10-01').fishing,false);
+  assert.equal(rule(east,0,'2027-04-01'),null);
+});
+test('northern Pigeon leaves the disputed reach unclassified and changes limits at both camps',()=>{
+  const d=boundary('pigeon',94);
+  assert.match(d.caution,/540 m/);
+  assert.equal(rule('pigeon',1),null);
+  assert.equal(rule('pigeon',d.up).label,'Type 1');
+  assert.equal(rule('pigeon',d.down).label,'Type 2');
+  assert.equal(rule('pigeon',boundary('pigeon',90).up).fishing,false);
+  assert.match(rule('pigeon',3).note,/at most one brown/);
+  assert.match(rule('pigeon',3,'2026-09-30').note,/12 inches for brown/);
+  assert.equal(rule('pigeon',boundary('pigeon',95).down).label,'Type 4');
+  assert.equal(station('pigeon',[{id:'04108862',station:true,rivers:['pigeon-river-olive']}],96),undefined);
+});
+test('Croton, Newaygo and Bridgeton are distinct and subject to the Muskegon exception',()=>{
+  const r=rule('muskegon',0);
+  assert.equal(r.label,'Type 3');
+  assert.match(r.note,/only one rainbow .*20 inches/);
+  assert.match(r.note,/three trout measuring 15/);
+  assert.equal(rule('muskegon',0,'2026-07-31').hook,false);
+  assert.equal(rule('muskegon',0,'2026-08-01').hook,true);
+  assert.equal(rule('muskegon',0,'2026-11-15').hook,true);
+  assert.equal(rule('muskegon',0,'2026-11-16').hook,false);
+  const entries=globalThis.TroutMapData.assemble([],registry,[],now);
+  for(const [id,gauge] of [[156,'04121970'],[165,'04122001'],[168,'04122025']]){
+    assert.equal(station('muskegon',entries,id).id,gauge);
+    assert.equal(station('muskegon',entries.filter(r=>r.id!==gauge),id),undefined);
+  }
+  for(const [gauge,[k,id]] of Object.entries(globalThis.TroutNorth.stationLinks)){
+    assert.equal(station(k,entries,id).id,gauge);
+  }
 });

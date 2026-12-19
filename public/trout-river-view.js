@@ -26,6 +26,8 @@
   const fail=msg=>{app.innerHTML=`<section class="pending"><h1>River map</h1><p>${msg}</p><a href="/map.html">Search the statewide map</a> · ${ext(links.trails,'DNR Trout Trails')}</section>`;};
   if(!initial){fail('This river and place could not be matched. Check the listing before using its details.');return;}
   if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  const refs=b.station?[b,...(b.references||[])]:[];
+  const reportIds=new Set(refs.map(r=>r.river||b.river));
   const today=()=>model.day();
   const dateLabel=d=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
   const shapes={
@@ -67,8 +69,11 @@
         <button id="layers" title="Map layers" aria-label="Map layers" aria-expanded="false">${ico('layers')}</button></div>
         <div class="float layer-options" id="layerOptions" hidden>
           <label><input id="showMarkers" type="checkbox" checked>Other places</label>
-          <label><input id="showGauge" type="checkbox" checked>USGS gauge</label>
-          <span>× &nbsp; Approximate DNR boundary</span>
+          <label ${b.station?'':'hidden'}><input id="showGauge" type="checkbox" checked>USGS gauge</label>
+          ${b.changes.some(Boolean)||b.ends?'<span>× &nbsp; Approximate DNR boundary</span>':''}
+          ${b.sibling?'<span>Light blue · Other Black River branch</span>':''}
+          ${b.walk?'<span>Hollow dot · Walk-in approach</span>':''}
+          ${b.dispute?'<span>Dashed · Boundary under review</span>':''}
           <span>North is up · Arrows follow the current</span>
         </div>
         <a class="credit" href="#sources" id="mapSources">MI DNR · NHD · MI StreetMap</a>
@@ -86,6 +91,7 @@
           <div id="fish" class="sub"></div>
           <p class="alert" id="advisory" hidden></p>
           <section id="water" tabindex="-1" aria-label="Gauge observations"><p>Checking the gauge…</p></section>
+          ${key==='muskegon'?'<details id="gaugeCompare"><summary>Compare three Muskegon gauges</summary><div id="gaugeRows"></div></details>':''}
           <section class="rule">
             <div class="topic">${ico('book')}<h3>Fishing rules</h3><label class="day" for="when"><span id="whenText"></span>
               <input aria-label="Fishing date" id="when" type="date"></label></div>
@@ -111,7 +117,7 @@
     <dialog id="picker" aria-labelledby="pickTitle">
       <div class="pick-top"><h2 id="pickTitle">${b.title}</h2><button id="closePick" aria-label="Close places">×</button></div>
       ${b.jumps?`<div class="jumps">${b.jumps.map(id=>`<button data-jump="${id}">${model.select(key,id)[1]}</button>`).join('')}</div>`:''}
-      <input id="match"  type="search" placeholder="Find a bridge or place" aria-label="Search places">
+      <input id="match" type="search" placeholder="Find a bridge or place" aria-label="Search places">
       <div class="pick-label">${b.mapped.length} mapped · Upstream to downstream${b.held?' · '+b.held.length+' under review':''}</div><div id="placeList"></div>
     </dialog>`;
   const get=async (name,ms=12000)=>{
@@ -122,7 +128,31 @@
       return await res.json();
     }finally{clearTimeout(timer);}
   };
+  function compareStations(entries){
+    const box=el('gaugeRows');
+    if(!box)return;
+    const markup=refs.map(ref=>{
+      const g=model.station(key,entries,ref.place);
+      const values=[[g?.flow,'cfs','flow'],[g?.temp,'°F','temp_c']]
+        .filter(([value,,field])=>Number.isFinite(value) && (field!=='flow'||value>=0))
+        .map(([value,unit,field])=>`<span>${value.toLocaleString('en-US')} ${unit} <small>${esc(E.stamp(g.c,field))}</small></span>`);
+      return `<button data-gauge-place="${ref.place}"><strong>${ref.gauge}</strong>
+        ${values.join('')||(observations==='pending'?'Checking…':'No current reading')}<small>USGS ${ref.station} · View nearby place →</small></button>`;
+    }).join('');
+    const html=`<p>Upstream to downstream. Readings apply only at each station.</p>${markup}`;
+    if(box.innerHTML!==html){
+      const focused=box.contains(document.activeElement)?document.activeElement.dataset.gaugePlace:null;
+      box.innerHTML=html;
+      if(focused)box.querySelector('[data-gauge-place="'+focused+'"]')?.focus({preventScroll:true});
+    }
+  }
   function gaugePanel(force=false){
+    if(b.sibling){
+      const other=model.branches[b.sibling];
+      el('water').classList.add('reference');
+      el('water').innerHTML=`<a class="branch-swap" id="swapBranch" href="${model.link(other.water)}${follow?'':'&date='+date}">${key==='black-main'?'East Branch':'Main Branch'} · ${other.stops.length} places ${ico('right')}</a><p class="remote">No live USGS reading for this branch.</p>`;
+      return;
+    }
     if(place[0]==='bas-657'){
       station=null;stationSignature='';chart?.setStation(null);
       el('water').innerHTML='<p class="remote">No pond reading. The Wellston gauge measures the river below Tippy Dam.</p>';
@@ -133,7 +163,9 @@
     const row=registry.find(r=>r.id===ref.station);
     station=row?{...row,gauge:ref.gauge}:null;
     chart?.setStation(station);
-    const g=model.station(key,root.TroutMapData.assemble([],registry,reports),place[0]);
+    const entries=root.TroutMapData.assemble([],registry,reports);
+    if(key==='muskegon')compareStations(entries);
+    const g=model.station(key,entries,place[0]);
     const flow=g?.flow!=null && g.flow>=0?g.flow:null,temp=g?.temp??null;
     const site=sites.find(s=>s.id===place[0]);
     const gap=station && Number.isFinite(site?.lat)?Math.hypot((site.lat-station.lat)*69.1,
@@ -198,7 +230,8 @@
     const species={brook:'Brook trout',brown:'Brown trout',rainbow:'Rainbow trout',steelhead:'Steelhead'};
     const id=place[0],agency=record?.source;
     const src=root.TroutWest?.source(record)||'Trout Trails';
-    const warning=root.TroutWest?.warning(record)||'';
+    const info=root.TroutNorth?.places.get(id);
+    const warning=info?.warning||(info?.walk?'Walk-in approach. The pin marks the start of a walk to the river.':root.TroutWest?.warning(record)||'');
     el('advisory').hidden=!warning;
     el('advisory').textContent=warning;
     el('fish').textContent=record?[record.c+' County',...(agency?[src]:record.s.map(k=>species[k]).filter(Boolean))].join(' · '):'';
@@ -208,7 +241,9 @@
       `Reviewed ${reviewed}. Observation times appear with the readings.`;
     const origin=record?.url?ext(record.url,'Forest Service notice'):agency==='launch'?ext(links.launch,'DNR boating'):
       agency==='rule'?ext(links.map,'DNR map'):typeof id==='number'?ext(links.trails,'Trout Trails'):'';
-    el('accessLinks').innerHTML=`${origin} ${ext(links.contact,'Contact DNR')}
+    const guide=root.TroutNorth?.links[id];
+    el('accessLinks').innerHTML=`${origin} ${guide?ext(...guide):''}
+      ${b.sibling?ext('https://www.upperblack.org/index.php/homepage/ubrc-access-navigation-tool','Upper Black River Council'):''} ${ext(links.contact,'Contact DNR')}
       ${id===247?ext(links.bridge,'County bridge record'):''}
       ${id===206?ext(links.camp,'DNR campground'):''}
       ${[174,175,'bas-657','bas-659'].includes(id)?ext(links.park,'Tippy Dam park'):''}
@@ -233,6 +268,7 @@
     gaugePanel(true);
     chart?.select(id,highlight());
     rulePanel();
+    if(el('gaugeCompare'))el('gaugeCompare').open=false;
     el('riverPanel').scrollTop=0;
     if(forceFocus)el('place').focus({preventScroll:true});
   }
@@ -271,9 +307,10 @@
     const term=fold(el('match').value);
     const buttons=group=>group.map(([id,name,reach])=>{
       const i=b.mapped.findIndex(r=>r[0]===id);
-      const alias=key==='north-branch'?'Lovells':key==='south-branch' && (reach>0||b.choices[id])?'Mason Tract':
+      const alias=key==='black-main'?'Upper Black Main Branch':key==='black-east'?'Upper Black East Branch':
+        key==='north-branch'?'Lovells':key==='south-branch' && (reach>0||b.choices[id])?'Mason Tract':
         key==='main-stem' && (reach===2||[252,261,262].includes(id))?'Holy Water Holy Waters':'';
-      const alt={250:'Pollak',261:'Knight Tract',273:'Evans Road McKinley Bridge',276:'River Dune Loop',291:'F 4001'};
+      const alt={87:'Agnes Andreae',92:'VanCampen Helmers',94:'Meadows',96:'Vanderbilt',156:'Croton Dam',165:'Newaygo',250:'Pollak',261:'Knight Tract',273:'Evans Road McKinley Bridge',276:'River Dune Loop',291:'F 4001'};
       const row=sites.find(p=>p.id===id);
       if(term && ![id,name,b.title,row?.n,row?.c,alias,alt[id],b.segments[reach]].some(v=>fold(v).includes(term)))return '';
       return `<button data-place="${id}" aria-current="${id===place[0]}"><span>${i<0?'–':String(i+1).padStart(2,'0')}</span>${name}${id===place[0]?'<small>Selected</small>':ico('right')}</button>`;
@@ -313,13 +350,17 @@
   };
   el('up').onclick=()=>pick(b.mapped[b.mapped.indexOf(place)-1]?.[0]);
   el('down').onclick=()=>pick(b.mapped[b.mapped.indexOf(place)+1]?.[0]);
+  if(el('gaugeRows'))el('gaugeRows').onclick=e=>{
+    const button=e.target.closest('[data-gauge-place]');
+    if(button)pick(button.dataset.gaugePlace);
+  };
   el('ruleText').onclick=e=>{
     const btn=e.target.closest('[data-side]');if(!btn)return;
     side=Number(btn.dataset.side);writeURL(false);rulePanel();
     el('ruleText').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
   };
   el('when').onchange=e=>{
-    date=e.target.value||today();follow=date===today();writeURL(false);rulePanel();
+    date=e.target.value||today();follow=date===today();writeURL(false);rulePanel();if(b.sibling)gaugePanel();
   };
   el('when').onclick=e=>{try{e.target.showPicker?.();}catch{}};
   el('layers').onclick=()=>{
@@ -347,17 +388,17 @@
     sites=subset;
     details();gaugePanel();
   }).catch(()=>{sites=[];});
-  const loadedStations=get('/trout-stations.json?v=20261217-1').then(rows=>{
-    const ids=[b.station,...(b.references||[]).map(r=>r.station)];
-    registry=rows.filter(s=>ids.includes(s.id) && s.rivers.includes(b.river) && Number.isFinite(s.lat) && Number.isFinite(s.lon));
+  const loadedStations=!refs.length?Promise.resolve():get('/trout-stations.json?v=20261217-1').then(rows=>{
+    registry=rows.filter(s=>refs.some(ref=>ref.station===s.id && s.rivers.includes(ref.river||b.river))
+      && Number.isFinite(s.lat) && Number.isFinite(s.lon));
   }).catch(()=>{registry=[];}).finally(()=>gaugePanel());
-  const geo=get('/'+(b.file||'trout-corridors.json')+'?v=20261219-1').then(rows=>{geography=b.file?rows:rows[key];}).catch(()=>{geography=null;});
+  const geo=get('/'+(b.file||'trout-corridors.json')+'?v=20261219-2').then(rows=>{geography=model.geography(key,rows);}).catch(()=>{geography=null;});
   Promise.all([loadedSites,loadedStations,geo]).then(initChart);
-  get('/api/generate',25000).then(data=>{
-    if(data?.success && Array.isArray(data.rivers))reports=data.rivers.filter(r=>r.id===b.river);
+  if(refs.length)get('/api/generate',25000).then(data=>{
+    if(data?.success && Array.isArray(data.rivers))reports=data.rivers.filter(r=>reportIds.has(r.id));
   }).catch(()=>{reports=[];}).finally(()=>{observations='done';gaugePanel();});
   E?.watch(()=>{
-    if(lastDay!==today()){lastDay=today();if(follow)date=lastDay;rulePanel();}
-    gaugePanel();
+    if(lastDay!==today()){lastDay=today();if(follow)date=lastDay;rulePanel();if(b.sibling)gaugePanel();}
+    if(refs.length)gaugePanel();
   });
 })(globalThis);

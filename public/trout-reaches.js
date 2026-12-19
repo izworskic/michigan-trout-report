@@ -3,6 +3,7 @@
 (function(root){
   'use strict';
   const branches={
+    ...root.TroutNorth?.branches,
     ...root.TroutWest?.branches,
     'north-branch':{
       title:'North Branch Au Sable', water:'north-branch-au-sable-river', river:'ausable',
@@ -157,12 +158,15 @@
     }
     const tackle=fly?'No scented material in the water or on shore, even in your possession.':'';
     const base={kind,fishing,season,seasonal,reach:branch.segments[side],label,headline,note,tackle};
-    return branch.reviewed?root.TroutWest.rules(key,side,date,season,base):base;
+    if(root.TroutNorth?.branches[key])return root.TroutNorth.rules(date,base);
+    if(root.TroutWest?.branches[key])return root.TroutWest.rules(key,side,date,season,base);
+    return base;
   }
   function boundary(key,id){
     if(key==='little-manistee' && id==='rule-weir')return {name:'the weir',up:2,center:3,down:4,
       caution:'The 300 ft on each side of the weir are closed year-round. Above and below refer to water outside that zone.'};
     const b=branches[key],down=b?.choices?.[id];
+    if(b?.dispute && b.dispute.id===id)return b.dispute;
     if(!Number.isInteger(down))return null;
     const name=b.changes[down-1];
     return {name:name||'Lower High Banks',up:down-1,down,caution:name?'':b.caution};
@@ -185,7 +189,15 @@
   }
   function station(key,entries,id){
     const b=branches[key];
-    return entries.find(r=>r.station && r.id===reference(key,id).station && r.rivers.includes(b.river));
+    const ref=reference(key,id);
+    if(!ref.station)return;
+    return entries.find(r=>r.station && r.id===ref.station && r.rivers.includes(ref.river||b.river));
+  }
+  function geography(key,data){
+    const b=branches[key];
+    if(!b.sibling)return b.file?data:data[key];
+    return {lines:data[key],streets:data.streets,towns:data.towns,context:data[b.sibling],
+      junction:data['black-east'][0].at(-1)};
   }
   function comparison(g){
     if(!Number.isFinite(g?.flow) || g.flow<0 || !Number.isFinite(g.median)||g.median<=0)return '';
@@ -193,5 +205,5 @@
     return (pct===0?'Near':Math.abs(pct)+'% '+(pct>0?'above':'below'))+
       ' the daily median of '+g.median.toLocaleString('en-US')+' cfs';
   }
-  root.TroutReaches={branches,day,rules,boundary,reference,link,select,station,comparison,start,end,reviewed};
+  root.TroutReaches={branches,geography,day,rules,boundary,reference,link,select,station,comparison,start,end,reviewed};
 })(globalThis);

@@ -121,7 +121,7 @@ test('published surfaces and cache cannot reintroduce legacy matching, direction
   assert.doesNotMatch(page+js,/matchRiverId|Artificial Only|Extended Season|maps\.google|google\.com\/maps|maps\.apple|setReg\(/i);
   assert.match(js,/trout-stations\.json/);
   assert.ok(!sw.includes("'trout-v7'"));
-  for(const asset of ['trout-map.js?v=20261219-1','trout-access-points.json','trout-stations.json','water-bodies.json','map.html'])assert.ok(sw.includes('/'+asset));
+  for(const asset of ['trout-map.js?v=20261219-2','trout-access-points.json','trout-stations.json','water-bodies.json','map.html'])assert.ok(sw.includes('/'+asset));
   for(const name of ['eddy','gamble','houghton','klacking','wilkins']){
     const page=read('public/stream/'+name+'-creek-michigan.html');
     assert.doesNotMatch(page,/\/api\/(generate|river|recommend)/);

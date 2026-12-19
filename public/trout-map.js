@@ -10,6 +10,13 @@
     .replace(/\bnb\b/g,'north branch').replace(/\bsb\b/g,'south branch').replace(/\bbr\b/g,'bridge');
   const position = p => Number.isFinite(p.lat) && p.lat>41 && p.lat<49 && Number.isFinite(p.lon) && p.lon>-91 && p.lon<-82;
   function aliases(p){
+    const local=root.TroutNorth?.places.get(p.id);
+    if(local){
+      const area=local.key==='black-main'?'Upper Black River Main Branch':local.key==='black-east'?'Upper Black River East Branch':
+        local.key==='pigeon'?'Pigeon River Country':'Muskegon River';
+      const alt={87:'Agnes Andreae Agnes S Andreae',92:'VanCampen Helmers',94:'Meadows',96:'Vanderbilt',156:'Croton Dam',165:'Newaygo',168:'Bridgeton'};
+      return [area,local.name,alt[p.id]].join(' ');
+    }
     if(p.source)return root.TroutReaches?.select(p.waterId.replace(/-river$/,''),p.id)?.[1]||'';
     if(p.waterId==='north-branch-au-sable-river')return 'Lovells';
     if(p.waterId==='south-branch-au-sable-river' && [208,225,220,228,219,215,221,223,230,212,213,211,222].includes(p.id))return 'Mason Tract';
@@ -27,7 +34,7 @@
       }
     }
     const entries=sites.map(p=>({
-      key:'site-'+p.id, id:p.id, name:p.n, water:p.waterId, county:p.c+' County',
+      key:'site-'+p.id, id:p.id, name:p.id===165?'Muskegon River · Newaygo Riverfront Park':p.n, water:p.waterId, county:p.c+' County',
       source:p.source,closure:p.closure,url:p.url,carry:p.carry,species:p.s, year:p.year, point:p.locationStatus==='catalog' && position(p)?[p.lat,p.lon]:null,
       search:[p.id,p.n,p.c+' County',p.waterId,aliases(p)].map(normalize)
     }));
@@ -94,11 +101,12 @@
           ${r.url?external(esc(r.url),'Forest Service notice'):r.source==='launch'?external('https://www.michigan.gov/dnr/things-to-do/boating','DNR boating'):''}
           ${external(dnr+'/maps','Regulation map')}${external(dnr+'/fishing-regulations','Fishing guide')}</div></article>`;
       }
+      const info=root.TroutNorth?.places.get(r.id);
       const details=r.species.map(k=>species[k]).filter(Boolean).join(' · ');
       return `<article class="card"><span class="tag">Trout Trails · ${address(r)}</span>
         <h2>${esc(r.name)}</h2><div class="meta">${esc(r.county)} · DNR listing year ${r.year}</div>
         ${details?' <p>'+esc(details)+'</p>':''}
-        <p class="notice">${r.point?'Catalog location only. Confirm access, parking and rules for this stretch.':r.id===175?'Location under review. Look for the separate upper and lower Tippy Dam launches.':'Location under review. We’re checking the nearby Canoe Harbor, Dogtown and Smith Bridge listings before showing this pin.'}</p>
+        <p class="notice">${info?.warning|| (info?.walk?'Walk-in approach. Check the route to the river before you go.':r.point?'Catalog location only. Confirm access, parking and rules for this stretch.':r.id===175?'Location under review. Look for the separate upper and lower Tippy Dam launches.':'Location under review. We’re checking the nearby Canoe Harbor, Dogtown and Smith Bridge listings before showing this pin.')}</p>
         <p>Local reading unavailable.</p><div class="actions">
         ${pilot?'<a href="'+pilot+'">'+(r.point?'Explore this stretch':'Review this listing')+'</a>':''}
         ${r.id===247?'<a href="/map.html?station=04135800">Kellogg’s Bridge gauge</a>':''}
@@ -106,7 +114,7 @@
         ${external(dnr+'/where/trout-trails','DNR Trout Trails')}
         ${external(dnr+'/maps','Regulation map')}${external(dnr+'/fishing-regulations','Fishing guide')}</div></article>`;
     }
-    const reach=root.TroutWest?.stationLinks[r.id];
+    const reach=root.TroutNorth?.stationLinks[r.id]||root.TroutWest?.stationLinks[r.id];
     const line=(value,field,unit)=>value==null?'':`<div class="reading"><strong>${value.toLocaleString('en-US')} ${unit}</strong>
       <span class="meta">${esc(root.TroutObservationEvidence.stamp(r.c,field))}</span></div>`;
     return `<article class="card"><span class="tag station-tag">USGS ${esc(r.id)}</span>
@@ -177,7 +185,7 @@
     const markers=[];
     for(const r of visible){
       if(!r.point)continue;
-      const kind=r.station?'station'+(r.hasData?'':' missing'):r.source==='rule'?'rule-marker':'';
+      const kind=r.station?'station'+(r.hasData?'':' missing'):r.source==='rule'?'rule-marker':root.TroutNorth?.places.get(r.id)?.walk?'walk-in':'';
       const icon=L.divIcon({className:'',iconSize:[30,30],html:`<span class="marker ${kind}"></span>`});
       const title=(r.station?'USGS '+r.id:source(r)+' '+address(r))+' · '+r.name;
       markers.push(L.marker(r.point,{icon,title,alt:title,keyboard:true}).on('click',()=>choose(r)));
@@ -202,7 +210,12 @@
     const query=normalize(filters.query);
     const groups=new Set(visible.filter(r=>r.water).map(r=>r.water));
     const focus=water || (query && groups.size===1?[...groups][0]:null);
+    // Only promote a river actually represented in the current results. A Black River
+    // gauge in the UP or a Pigeon River station in Ottawa County is a separate water.
     const branch=focus?rivers.find(r=>r.water===focus):
+      query.includes('black')?rivers.find(r=>groups.has(r.water)&&r.sibling&&(!query.includes('east')||r.water==='east-branch-black-river')):
+      query.includes('muskegon')||query.includes('pigeon')?rivers.find(r=>groups.has(r.water)&&['muskegon','pigeon'].includes(r.river)):
+
       rivers.find(r=>r.water===(query.includes('little manistee')?'little-manistee-river':
         query.includes('manistee')?'manistee-river':query.includes('pere marquette')?'pere-marquette-river':query.includes('jordan')?'jordan-river':query.includes('south branch')?'south-branch-au-sable-river':
         query.includes('ausable')?'au-sable-river':'north-branch-au-sable-river'));
