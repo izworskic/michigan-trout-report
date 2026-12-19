@@ -828,7 +828,7 @@ test('local thermometer can check a hatch, never replace missing water or persis
   const sample={station:ctx.station,at:midday,temp:42};
   const check=(input,t=midday)=>field.interpret(ctx,null,t,input);
   assert.equal(check(null).hatch,'');
-  assert.match(check(sample).hatch,/Possible midge activity until 3 pm ET/);
+  assert.match(check(sample).hatch,/Possible midge activity · usually 11 am–3 pm ET/);
   assert.match(check(sample).text,/Your reading/);
   assert.match(check(sample).weather,/unavailable/);
   for(const m of [{station:'04126195'},{at:midday+1},{temp:null},{temp:29},{temp:45.2,at:midday-H/2}]){
@@ -864,6 +864,7 @@ test('weather response follows the river, and each missing or wrong forecast sta
   const rain={hours:[{type:'rain',time:'noon',pop:55}]};
   const check=id=>field.interpret(contextFor(id,(_,c)=>{c.tempF=null;}),rain,midday);
   assert.match(check('04142000').weather,/clarity on the Rifle/);
+  assert.match(check('04142000').weather,/this hour/);
   assert.match(check('04121970').weather,/dam gauge/);
   const station='04142000',weather=calm(station,midday),payload={station,weather,checkedAt:date(midday),day:M.day(midday)};
   assert.equal(field.forecast(payload,station,midday).hours[0].air,41);

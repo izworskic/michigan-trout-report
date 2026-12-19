@@ -22,28 +22,29 @@
   function weatherNote(f,kind){
     const hours=f?.hours.slice(0,3);
     if(!hours?.length)return {text:'Local NWS forecast unavailable.'};
+    const when=h=>h===hours[0]?'this hour':'at '+h.time+' ET';
     const hazard=hours.find(h=>['thunder','heavy','ice'].includes(h.type));
     if(hazard){
       const what={thunder:'Thunderstorms',heavy:'Heavy rain',ice:'Icy precipitation'}[hazard.type];
-      return {hold:true,text:what+' possible at '+hazard.time+' ET. Check the NWS forecast before leaving.'};
+      return {hold:true,text:what+' possible '+when(hazard)+'. Check the NWS forecast before leaving.'};
     }
     const rain=hours.find(h=>h.type==='rain'&&h.pop>=35);
     const wind=hours.find(h=>h.gust>=30||h.wind>=20)||hours.find(h=>h.gust>=24||h.wind>=14);
     if(wind&&(wind.gust>=30||wind.wind>=20))return {hold:true,text:
-      (wind.gust>=30?'Gusts to '+wind.gust:'Wind at '+wind.wind)+' mph at '+wind.time+' ET. Recheck the wind before heading out.'};
+      (wind.gust>=30?'Gusts to '+wind.gust:'Wind at '+wind.wind)+' mph '+when(wind)+'. Recheck the wind before heading out.'};
     if(rain){
       const check=kind==='tailwater'?'Check the dam gauge for a release change.':
         kind==='runoff'?'Watch for a rise or a change in clarity on the Rifle.':
         kind==='downstream'?'Recheck flow at this crossing after rain.':'Watch for a change in level or clarity after rain.';
-      return {text:rain.pop+'% chance of rain at '+rain.time+' ET. '+check};
+      return {text:rain.pop+'% chance of rain '+when(rain)+'. '+check};
     }
-    if(wind)return {text:(wind.gust>=24?'Gusts to '+wind.gust:'Wind at '+wind.wind)+' mph at '+wind.time+' ET. Ripples can hide subtle rises.'};
-    const wet=hours.find(h=>h.pop>=35);
-    if(wet)return {text:wet.pop+'% chance of '+({snow:'snow',mix:'rain or snow'}[wet.type]||'precipitation')+' at '+wet.time+' ET.'};
+    if(wind)return {text:(wind.gust>=24?'Gusts to '+wind.gust:'Wind at '+wind.wind)+' mph '+when(wind)+'. Ripples can hide subtle rises.'};
+    const wet=hours.reduce((a,b)=>b.pop>a.pop?b:a);
+    if(wet.pop>=35)return {text:wet.pop+'% chance of '+({snow:'snow',mix:'rain or snow'}[wet.type]||'precipitation')+' '+when(wet)+'.'};
     const h=hours[0],later=hours.at(-1);
     if(later.air>=h.air+6)return {text:'Air could reach '+later.air+'°F by '+later.time+' ET. '+
       (kind==='groundwater'?'Spring-fed water may warm more slowly.':'Check for a rise on the thermometer.')};
-    return {text:h.time+' ET forecast · '+h.air+'°F air · '+h.wind+' mph wind · '+h.pop+'% precipitation.'};
+    return {text:'This hour · '+h.air+'°F air · '+h.wind+' mph wind · '+h.pop+'% precipitation.'};
   }
   function insect(data,key,temp,now){
     if(!T.valid(data,now)||!Number.isFinite(temp))return '';
@@ -51,8 +52,8 @@
     if(!h||h.hours[0]>Number(hour.format(now))+2)return '';
     const name=h.name.toLowerCase();
     const watch=h.id==='midge'?'Look for tiny dimples along a slow seam.':'Watch for insects on the surface and repeated rises.';
-    return (h.active?'Possible '+name+' activity until ':'Possible '+name+' activity around ')+
-      (h.active?h.period.replace('now to ',''):h.period)+' ET. '+watch;
+    const label=h=>h===24?'midnight':(h%12||12)+(h>=12?' pm':' am');
+    return 'Possible '+name+' activity · usually '+h.hours.map(label).join('–')+' ET. '+watch;
   }
   function interpret(context,f,now,manual=null){
     const {water:w,monitor:r,key,allowHatch,data}=context;
@@ -90,7 +91,7 @@
       if(hatch)return result('',hatch);
       return result(warm?'Check whether the two-hour rise holds.':cool?'Watch for the cooling to slow.':'');
     }
-    if(local)return result(hatch?'':'No close hatch match on today’s calendar. Look for insects at the water.',hatch);
+    if(local)return result(hatch?'':'No hatch matches this reading in the next few hours. Look for insects at the water.',hatch);
     if(!w.trend)return result('Check the local water level and clarity. Flow history is incomplete.',hatch);
     const note=warm?'Water is warming. Check whether that rise holds.':
       cool?'Water is cooling. Recheck the temperature at the river.':

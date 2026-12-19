@@ -11,10 +11,10 @@
 }
 .field-entry{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:flex-end;margin:12px 0 5px}
 .field-entry label{display:grid;gap:4px;font-size:13px;font-weight:650}
-.field-entry input,.field-entry button{box-sizing:border-box;min-height:44px;border:1px solid #426d5c;border-radius:6px;padding:8px 12px;font:inherit}
+.field-entry input,:is(#today,#riverView) .field-entry button{box-sizing:border-box;min-height:44px;border:1px solid #426d5c;border-radius:6px;padding:8px 12px;font:inherit}
 .field-entry input{width:100%;font-size:16px;color:#193c34;background:white}
-.field-entry button{cursor:pointer;background:#174d40;color:white;font-size:14px;font-weight:650}
-.field-entry button:hover{background:#0f3b32}
+:is(#today,#riverView) .field-entry button{cursor:pointer;background:#174d40;color:white;font-size:14px;font-weight:650}
+:is(#today,#riverView) .field-entry button:hover{background:#0f3b32}
 .field-entry :focus-visible,#fieldLinks a:focus-visible{outline:3px solid #a74419;outline-offset:3px}
 .field-check small{display:block;color:#486354;font-size:12px}
 #riverTemps li .field-sensor{flex-basis:100%;grid-column:1/-1;min-width:0;align-self:start;line-height:1.45;color:#314f46}
