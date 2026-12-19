@@ -426,6 +426,8 @@ export async function verifyToday(browser){
     assert.equal(await kit.locator('.fb-pattern').count(),1);
     assert.equal(await kit.locator('a').count(),0);
     await kit.locator('.fb-close').click();
+    // Native dialog close is queued. Wait for the handler to remove the fragment.
+    await page.waitForURL(url=>url.hash==='');
     assert.equal(new URL(page.url()).hash,'');
     await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('Storage disabled');}}));
     await page.goto(origin+'/?method=fly#my-fly-box');
