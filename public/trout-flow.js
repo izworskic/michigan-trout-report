@@ -86,7 +86,7 @@
     const range=w.median==null?'':`<span class="flow-range"><span>Usual ${fmt(w.low)}–${fmt(w.high)} cfs</span><span>Median ${fmt(w.median)} cfs</span></span>`;
     return `<details class="flow-figure" data-kind="${kind}">
       <summary>
-        <span class="flow-head"><b>${label}</b><span class="flow-changes">${recentTurn?'<span>2h <b>'+signed(two)+'</b></span>':''}<span>6h <b>${sixText}</b></span><span>24h <b>${dayText}</b></span></span></span>
+        <span class="flow-head"><b>Flow · ${label}</b><span class="flow-changes">${recentTurn?'<span>2h <b>'+signed(two)+'</b></span>':''}<span>6h <b>${sixText}</b></span><span>24h <b>${dayText}</b></span></span></span>
         <span class="flow-plot" aria-hidden="true">
           <svg viewBox="0 0 384 56" preserveAspectRatio="none" focusable="false">
             ${band}

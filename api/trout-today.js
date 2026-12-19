@@ -1,6 +1,7 @@
 // The trip planner has a shorter clock than the daily editorial report.
 // No model calls, personalization or client-supplied USGS parameters.
-import { fetchAllStats, fetchLiveReadings, fetchFlowHistory, flowTrace } from '../lib/usgs.js';
+import { fetchAllStats, fetchLiveReadings, fetchFlowHistory, fetchTemperatureHistory, flowTrace } from '../lib/usgs.js';
+import { fahrenheit, temperatureEvidence } from '../lib/trout-temperature.js';
 import { buildConditions } from '../lib/rater.js';
 import { RIVERS } from '../lib/rivers.js';
 import { MAYFLIES, detroitCalendar, inSeason } from '../lib/mayfly-forecast.js';
@@ -38,19 +39,22 @@ export function hatchWindows(date){
 }
 
 export async function snapshot(date=new Date()){
-  const [live,normals,history]=await Promise.all([
+  const day=localDate(date);
+  const [live,normals,history,temperatures]=await Promise.all([
     fetchLiveReadings(ids,{timeoutMs:7500}),
     fetchAllStats(ids,{timeoutMs:7500,now:date}),
-    fetchFlowHistory(ids,{timeoutMs:6000,now:date})
+    fetchFlowHistory(ids,{timeoutMs:6000,now:date}),
+    fetchTemperatureHistory(ids,{timeoutMs:6500,now:date})
   ]);
   const rivers=waters.map(r=>({id:r.id,allGauges:r.gauges.map(g=>{
     const reading=live[g.id];
-    const {tempF,observationTimes,observationStates,stats,do_mgl}=buildConditions(reading,normals[g.id]);
+    const {tempC,observationTimes,observationStates,stats,do_mgl}=buildConditions(reading,normals[g.id]);
     // Keep the original precision for small streams and exact trend endpoints.
     const flow=reading?.flow??null,trace=flowTrace(reading,history,+date);
-    return {id:g.id,conditions:{flow,tempF,observationTimes,observationStates,stats,do_mgl,trace}};
+    const tempF=fahrenheit(tempC),temperature=temperatureEvidence(reading,temperatures,+date,day);
+    return {id:g.id,conditions:{flow,tempF,observationTimes,observationStates,stats,do_mgl,trace,temperature}};
   })}));
-  return {version:1,day:localDate(date),checkedAt:date.toISOString(),rivers,windows:hatchWindows(date)};
+  return {version:1,day,checkedAt:date.toISOString(),rivers,windows:hatchWindows(date)};
 }
 
 // Coalesce simultaneous page loads in one warm instance. Cache partial outages
