@@ -1,4 +1,26 @@
 /* Shared by the trip planner and the selected place on a river map. */
+.flow-record{display:block;font:12px/1.5 system-ui,sans-serif;color:#43625f}
+#tempLinks:not([hidden]){display:flex;align-items:center;gap:0 16px;flex-wrap:wrap;font:14px/1.5 system-ui,sans-serif;color:#194e48;padding:8px 0}
+#tempLinks a{display:inline-flex;align-items:center;min-height:40px}
+#riverTemps{margin:12px 0;scroll-margin-top:80px;padding:14px 16px;border-radius:8px;background:#f1f6ed;color:#163e39;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#riverTemps h3{margin:0;font:700 18px/1.25 system-ui,sans-serif;letter-spacing:normal;text-transform:none;color:inherit}
+#riverTemps p{margin:5px 0 8px;font:inherit;color:inherit}
+#riverTemps ul{list-style:none;margin:0 0 8px;padding:0}
+#riverTemps li{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px 14px;padding:9px 0;border-block-start:1px solid #c8d9cc;font-size:13px;color:#37574d}
+#riverTemps li:last-child{border-block-end:1px solid #c8d9cc}
+#riverTemps li b{font-size:16px;color:#113f3a}
+#riverTemps small{display:block;font-size:12px;color:#415e54}
+#riverTemps a,#tempLinks a{color:#165946;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#riverTemps li a{display:inline-block;padding-block:4px}
+@media(min-width:920px){
+  #today #riverTemps ul{display:flex;border-block:1px solid #c8d9cc}
+  #today #riverTemps li{display:grid;grid-template-columns:1fr;gap:0;flex:1;border:0}
+  #today #riverTemps li+li{padding-left:20px;border-left:1px solid #c8d9cc}
+  #today #riverTemps li:only-child{grid-template-columns:1fr 2fr;gap:16px}
+  #today #riverTemps li div+div b{font-size:19px}
+}
+#riverTemps a:focus-visible,#tempLinks a:focus-visible{outline:2px solid #a74317;outline-offset:2px}
+@media(max-width:520px){#tempLinks b{width:100%}#riverTemps{padding:12px}}
 .flow-figure{margin:6px 0 8px;color:#194e58;font:13px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #today .flow-figure summary,#riverView .flow-figure summary{display:block;padding:4px 0;font:inherit;list-style:none;cursor:pointer}
 .flow-figure summary::-webkit-details-marker{display:none}

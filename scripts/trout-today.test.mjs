@@ -17,10 +17,89 @@ import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
 import {parseFlowHistory,parseTemperatureHistory,parseLiveObservations,flowTrace,temperatureTrace} from '../lib/usgs.js';
 import {temperatureEvidence,fahrenheit} from '../lib/trout-temperature.js';
 import {hourlyGrid,attachWeather} from '../lib/trout-weather.js';
+import {monitors,parseMonitor,instrument} from '../lib/trout-monitors.js';
+import '../public/trout-monitors.js';
 
 const {TroutToday:T,TroutReaches:M}=globalThis;
 const now=Date.parse('2026-12-19T13:00:00Z'),H=3600000;
 const date=t=>new Date(t).toISOString();
+
+function metadata(site){
+  return {samplingfeaturecode:site.code,samplingfeaturename:site.name,resultid:monitors.indexOf(site)+1,
+    resultuuid:site.uuid,variablecode:site.sensor,variablenamecv:'Temperature',
+    sampledmediumcv:'Liquid aqueous',unitsname:'Degree Fahrenheit',unitsabbreviation:'degF'};
+}
+function observations(end=now,offset=-5){
+  return Array.from({length:9},(_,i)=>({valuedatetime:end+offset*H-(8-i)*900000,
+    valuedatetimeutcoffset:offset,datavalue:38+i/10}));
+}
+test('independent temperature monitors match the mapped river and published instrument',()=>{
+  const {groups}=globalThis.TroutMonitors;
+  assert.equal(Object.values(groups).flatMap(g=>g.sites).length,monitors.length);
+  for(const site of monitors){
+    const links=groups[site.river].sites.filter(([code])=>code===site.code);
+    assert.equal(links.length,1);
+    const place=links[0][2];
+    if(place)assert.ok(M.link(M.branches[site.river].water,place).includes('site='+place));
+    if(site.code==='Whirlpool')assert.equal(place,undefined);
+    const {lines}=JSON.parse(readFileSync('public/'+M.branches[site.river].file));
+    assert.ok(lines.flat().some(([x,y])=>Math.hypot((x-site.lon)*79000,(y-site.lat)*111000)<50));
+    assert.deepEqual(parseMonitor(observations(),site,now),{code:site.code,at:date(now),tempF:38.8,change2h:0.8});
+  }
+});
+test('time series checks identity, medium, units, UTC, last point and uninterrupted trend',()=>{
+  const site=monitors[0],sensor=metadata(site),parse=x=>parseMonitor(x,site,now);
+  assert.equal(instrument([sensor],site),sensor);
+  assert.equal(instrument([{...sensor,resultid:42}],site).resultid,42);
+  assert.equal(instrument([{...sensor,resultuuid:monitors[1].uuid}],site),null);
+  assert.equal(instrument([sensor,sensor],site),null);
+  for(const key of Object.keys(sensor))assert.equal(instrument([{...sensor,[key]:'wrong'}],site),null,key);
+  assert.equal(parse(observations(now-2*H-1000)),null);
+  assert.equal(parse(observations(now+1000)),null);
+  assert.equal(parse(observations(now,-4)).at,date(now));
+  assert.equal(parse(observations(now,0)),null);
+  const rows=observations();
+  assert.equal(parse([...rows,rows.at(-1)]),null);
+  for(const value of [-9999,undefined,103,null,'38.8'])assert.equal(parse([...rows.slice(0,-1),{...rows.at(-1),datavalue:value}]),null);
+  assert.equal(parse(rows.map((r,i)=>i===3?{...r,datavalue:-9999}:r)).change2h,null);
+  const gap=parse(rows.filter((_,i)=>i!==3));
+  assert.equal(gap.tempF,38.8);assert.equal(gap.change2h,null);
+  const {recent}=globalThis.TroutMonitors;
+  const data={river:site.river,checkedAt:date(now),readings:[gap]};
+  assert.equal(recent(data,site.river,site.code,now),gap);
+  assert.equal(recent(data,'manistee',site.code,now),null);
+  assert.equal(recent(data,site.river,site.code,now+H),null);
+  assert.equal(recent({...data,readings:[gap,gap]},site.river,site.code,now),null);
+  assert.equal(recent({...data,readings:[{...gap,at:date(now-3*H)}]},site.river,site.code,now),null);
+});
+test('monitor requests are allowlisted, isolated from the USGS snapshot and coalesced by river',async t=>{
+  const urls=[],end=Math.floor(Date.now()/900000)*900000;
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    const q=JSON.parse(options.body.get('request_data'));
+    urls.push([url,q]);
+    if(q.method==='get_sampling_feature_metadata'){
+      const site=monitors.find(s=>s.code===q.sampling_feature_code);
+      if(site.code==='PMTU60-1')throw Error('timeout');
+      return Response.json(JSON.stringify([metadata(site)]));
+    }
+    return Response.json(JSON.stringify(observations(end)));
+  });
+  const call=async river=>{
+    const res={setHeader(k,v){this[k]=v;},status(x){this.code=x;return this;},json(x){this.payload=x;}};
+    await handler({method:'GET',query:{monitors:river,station:'777777'}},res);return res;
+  };
+  assert.equal((await call('constructor')).code,400);
+  const [a,b]=await Promise.all([call('pere-marquette'),call('pere-marquette')]);
+  assert.equal(a.code,200);assert.equal(b.code,200);
+  assert.equal(urls.length,5);
+  assert.ok(urls.every(([url,q])=>url==='https://monitormywatershed.org/dataloader/ajax/'&&!JSON.stringify(q).includes('777777')));
+  assert.deepEqual(urls.filter(([,q])=>q.method==='get_result_timeseries').map(([,q])=>q.resultid),[1,3]);
+  assert.deepEqual(a.payload.readings.map(r=>r.code),['PMTU37-1','Maple Leaf']);
+  assert.deepEqual(a.payload.unavailable,[{code:'PMTU60-1',reason:'network'}]);
+  assert.ok(!a.payload.rivers&&!a.payload.windows);
+  assert.match(a.payload.license,/by-sa/);
+  assert.match(a['Cache-Control'],/s-maxage=/);
+});
 const sample=(t=now,tempF=42,flow=105)=>({flow,tempF,stats:{p25:80,p50:100,p75:130},
   observationTimes:{flow:date(t-30*60000),temp_c:date(t-25*60000)},
   observationStates:{flow:'fresh',temp_c:'fresh'}});
@@ -171,8 +250,8 @@ test('live endpoint shares four USGS batches and looks up weather only at a qual
       return {ok:true,json:async()=>collection(records)};
     }
     const data=normal?{...properties,data:[{parameter_code:'00060',unit_of_measure:'ft^3/s',parent_statistic_id:'00003',
-      values:[{time_of_year:M.day(+dt).slice(5),time_of_year_type:'day_of_year',approval_status:'approved',sample_count:30,computation:'percentile',
-        percentiles:[10,25,50,75,90],values:[70,80,100,120,130]}]}]}:null;
+      values:[{time_of_year:M.day(+dt).slice(5),time_of_year_type:'day_of_year',approval_status:'approved',sample_count:4,computation:'percentile',
+        percentiles:[10,25,50,75,90],values:['nan',80,100,120,'nan']}]}]}:null;
     const values=normal?[data]:[['00060','ft^3/s','105'],['00010','degC','10']].map(([parameter_code,unit_of_measure,value])=>({
       ...properties,parameter_code,unit_of_measure,value,time:date(+dt-H),statistic_id:'00011',time_series_id:'croton'}));
     return {ok:true,json:async()=>({type:'FeatureCollection',next:null,links:[],numberReturned:values.length,
@@ -191,6 +270,7 @@ test('live endpoint shares four USGS batches and looks up weather only at a qual
   for(const p of T.places.filter(p=>p.station))assert.ok(usgs.every(url=>url.includes(p.station)));
   const d=a.payload;
   assert.equal(croton(d,Date.now()).water.temp,50);
+  assert.equal(croton(d,Date.now()).water.sampleCount,4);
   for(const [code,hours] of [['00060',26],['00010',90]]){
     const url=new URL(requests.find(s=>s.includes('/continuous/items')&&s.includes('parameter_code='+code+'&')));
     const [from,to]=url.searchParams.get('datetime').split('/').map(Date.parse);
@@ -711,8 +791,9 @@ test('upstream evidence is one-way, time bounded and cannot supply a local obser
 test('both shells and the offline worker load the river rules before weather and comparison',()=>{
   for(const file of ['index.html','map.html','sw.js']){
     const src=readFileSync('public/'+file,'utf8');
-    const order=['response','weather','today'].map(name=>src.indexOf('/trout-'+name+'.js?v=20261219-9'));
-    assert.ok(order[0]>=0&&order[0]<order[1]&&order[1]<order[2]);
+    const order=['response','weather','monitors','today'].map((name,i)=>src.indexOf('/trout-'+name+'.js?v=20261219-'+(i<2?9:10)));
+    assert.ok(order[0]>=0&&order.every((v,i)=>!i||v>order[i-1]));
+    for(const ext of ['css','js'])assert.ok(src.includes('/trout-flow.'+ext+'?v=20261219-10'));
   }
 });
 test('a flow-only or missing-normal report can explain recent readings without giving advice',()=>{
