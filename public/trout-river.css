@@ -208,3 +208,7 @@
 #riverView .river-nav[hidden]{display:none}
 #riverView .river-nav[hidden]+article{padding-top:12px}
 #riverView .layer-options{max-height:calc(100% - 28px);overflow:auto}
+
+#riverView #tripOnMap{padding:12px 0 14px;border-top:1px solid var(--line);font-size:14px}
+#riverView #tripOnMap strong{font-size:16px}
+#riverView #tripOnMap a{display:inline-flex;align-items:center;min-height:40px;font-weight:640}

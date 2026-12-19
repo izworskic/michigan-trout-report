@@ -30,6 +30,10 @@
   const reportIds=new Set(refs.map(r=>r.river||b.river));
   const related=b.system?Object.entries(model.branches).filter(([,r])=>r.system===b.system):[];
   const today=()=>model.day();
+  const planner=root.TroutToday;
+  const method=planner&&Object.hasOwn(planner.methods,q.get('method'))?q.get('method'):'any';
+  const comparison='/'+(method==='any'?'':'?method='+method)+'#today';
+  let tripData=null;
   const dateLabel=d=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
   const shapes={
     fish:'<path d="M2 6l5 4Q15 3 23 12Q15 21 7 14l-5 4 1-6zM10 8l3-4 3 3m-6 9 2 3 3-2"/><circle cx="18" cy="11" r=".85"/><path d="M15 8q-2 4 0 8M7 10l1 4"/>',
@@ -94,6 +98,7 @@
           <div id="shareState" role="status"></div>
           <div id="fish" class="sub"></div>
           <p class="alert" id="advisory" hidden></p>
+          <section id="tripOnMap" hidden aria-label="Today at this stretch"></section>
           <section id="water" tabindex="-1" aria-label="Gauge observations"><p>Checking the gauge…</p></section>
           ${b.compare?`<details id="gaugeCompare"><summary>${b.compare}</summary><div id="gaugeRows"></div></details>`:''}
           <section class="rule">
@@ -208,7 +213,30 @@
   const boundary=()=>model.boundary(key,place[0]);
   const held=()=>b.held?.includes(place[0]);
   const highlight=()=>model.rules(key,side,date) && !(b.caution && side>0)?side:null;
+  function tripPanel(){
+    const box=el('tripOnMap');
+    const hide=()=>{box.hidden=true;box.textContent='';};
+    if(!planner||date!==today()||held()||side==null||b.tributary)return hide();
+    const row=planner.assess(tripData,key,place[0],side,method);
+    if(['closed','unknown','unmeasured','remote','access','review'].includes(row.state))return hide();
+    if(row.state==='unavailable' && observations==='pending')return hide();
+    const w=row.water;
+    if(w && (!registry.some(r=>r.id===w.station)||!sites.length))return hide();
+    const title=row.eligible?'Today at the gauge':row.state==='gear'?'Check your tackle':'Before you go';
+    const h=row.hatch;
+    const timing=h?'Possible '+h.name.toLowerCase()+' activity · '+h.period+' ET. ':'';
+    const observed=w&&row.eligible?(w.flowAt===w.tempAt?planner.fullTime(w.flowAt):
+      'Flow '+planner.fullTime(w.flowAt)+' · Temperature '+planner.fullTime(w.tempAt)):'';
+    const summary=row.eligible?`<p>${w.temp}°F · ${w.flow.toLocaleString('en-US')} cfs · ${esc(w.gauge)}</p>
+      <p>${row.reason} ${esc(timing+planner.tactic(row))}</p>
+      <div class="sub">${esc(observed)}</div>`:
+      '<p>'+esc(row.reason)+'</p>';
+    const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}<a href="${comparison}">Compare today’s stretches →</a>`;
+    if(box.innerHTML!==html)box.innerHTML=html;
+    box.hidden=false;
+  }
   function rulePanel(){
+    tripPanel();
     const when=el('when');
     when.value=date;
     el('whenText').textContent=(date===today()?'Today · ':'')+dateLabel(date)+' ▾';
@@ -400,19 +428,26 @@
     if(!subset.every(p=>p && (b.held?.includes(p.id)?p.locationStatus==='review' && p.lat==null && p.lon==null:
       p.locationStatus==='catalog' && Number.isFinite(p.lat) && Number.isFinite(p.lon))))throw Error('Missing locations');
     sites=subset;
-    details();gaugePanel();
+    details();gaugePanel();tripPanel();
   }).catch(()=>{sites=[];});
   const loadedStations=!refs.length?Promise.resolve():get('/trout-stations.json?v=20261219-3').then(rows=>{
     registry=rows.filter(s=>refs.some(ref=>ref.station===s.id && s.rivers.includes(ref.river||b.river))
       && Number.isFinite(s.lat) && Number.isFinite(s.lon));
-  }).catch(()=>{registry=[];}).finally(()=>gaugePanel());
+  }).catch(()=>{registry=[];}).finally(()=>{gaugePanel();tripPanel();});
   const geo=get('/'+(b.file||'trout-corridors.json')+'?v=20261219-3').then(rows=>{geography=model.geography(key,rows);}).catch(()=>{geography=null;});
   Promise.all([loadedSites,loadedStations,geo]).then(initChart);
-  if(refs.length)get('/api/generate',25000).then(data=>{
-    if(data?.success && Array.isArray(data.rivers))reports=data.rivers.filter(r=>reportIds.has(r.id));
-  }).catch(()=>{reports=[];}).finally(()=>{observations='done';gaugePanel();});
+  async function loadReports(){
+    tripData=await planner?.load();
+    if(tripData)return tripData.rivers;
+    // Keep the dated daily gauge panel available without reviving a pick.
+    const daily=await get('/api/generate',25000);
+    return daily?.success && Array.isArray(daily.rivers)?daily.rivers:[];
+  }
+  if(refs.length)loadReports().then(rows=>{
+    reports=rows.filter(r=>reportIds.has(r.id));
+  }).catch(()=>{reports=[];}).finally(()=>{observations='done';gaugePanel();tripPanel();});
   E?.watch(()=>{
     if(lastDay!==today()){lastDay=today();if(follow)date=lastDay;rulePanel();if(b.sibling)gaugePanel();}
-    if(refs.length)gaugePanel();
+    if(refs.length){gaugePanel();tripPanel();}
   });
 })(globalThis);

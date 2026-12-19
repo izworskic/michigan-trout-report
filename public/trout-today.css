@@ -1,0 +1,111 @@
+/* The planner is separate from the daily station directory below. */
+body>.hdr{background:#113c34;border:0;padding:7px max(18px,calc((100% - 1060px)/2));gap:16px}
+body>.hdr{padding-top:max(7px,env(safe-area-inset-top))}
+.hdr .hdr-title svg{width:34px;flex:none;fill:none;stroke:#edc980;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.3}
+.hdr .hdr-title{display:flex;align-items:center;gap:9px;font:normal 23px/1.18 Georgia,serif;letter-spacing:-.025em;color:#fffef8}
+.hdr .hdr-nav{gap:20px}
+.hdr .hdr-nav a{display:flex;align-items:center;min-height:44px;color:#f5f3df;font:600 14px/1.25 system-ui,sans-serif}
+.hdr .hdr-nav a:hover{text-decoration:underline}
+#today{background:#faf9f1;color:#153f36;font:15px/1.43 system-ui,sans-serif;border-bottom:1px solid #ced5c4}
+#today [hidden]{display:none!important}
+#today a,#stationSummary a{color:#15534d;text-decoration:underline;text-underline-offset:3px}
+#today button,#today select{color:inherit;font:inherit;cursor:pointer;min-height:44px}
+#today button{background:none;border:none}
+#today :focus-visible,.hdr a:focus-visible{outline:3px solid #cf7229;outline-offset:2px}
+.trip-inner{max-width:1100px;padding:25px 20px 6px;margin:auto}
+.trip-head,.trip-filters,.trip-tools,.trip-water,.trip-scale,.trip-alt{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.trip-day,.trip-kicker,.trip-filters label{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.104em;text-transform:uppercase}
+.trip-day,.trip-filters label{color:#49675d}
+.trip-head h2,#today h3{font:400 clamp(30px,3.4vw,43px)/1.1 Georgia,serif;letter-spacing:-.035em}
+.trip-head h2{margin:4px 0}
+.trip-filters{max-width:54%;min-width:0}
+.trip-filters label{display:block;min-width:0}
+#today select{display:block;width:100%;background:#fffef9;border:1px solid #96aa9d;border-radius:5px;font:550 15px/1.2 system-ui,sans-serif;padding:0 8px;margin-top:4px;max-width:100%;text-overflow:ellipsis}
+.trip-status,.trip-reach,.trip-note,.trip-stamp{font-size:13px;color:#496259}
+.trip-status{padding:3px 0 15px}
+#today[aria-busy=true] .trip-layout:has(#tripLead:empty){min-height:380px}
+.trip-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);gap:36px;align-items:start;border-top:2px solid #184639;padding:20px 0}
+#tripLead{min-width:0;scroll-margin-top:12px}
+.trip-layout:has(#tripCompare[hidden]){grid-template-columns:1fr}
+#tripLead{max-width:680px}
+.trip-kicker{color:#994617;margin-bottom:5px}
+#today #tripName{font-size:clamp(32px,3vw,40px);margin:0 0 4px}
+.trip-reach{font-size:14px}
+.trip-water{display:grid;grid-template-columns:.9fr 1.1fr;margin:15px 0 11px;gap:8px;color:#135263;align-items:start}
+.trip-water>div+div{border-left:1px solid #bfcdc6;padding-left:18px}
+.trip-water span{font-size:13px;display:block}
+.trip-water strong{font:normal clamp(30px,2.7vw,36px)/1.18 Georgia,serif;display:block;font-variant-numeric:tabular-nums}
+.trip-water small{font:500 13px/1.1 system-ui,sans-serif}
+.trip-water strong small{font-size:16px}
+.trip-track{height:7px;position:relative;border-radius:4px;background:#dce6e3;margin:9px 0 7px}
+.trip-track>*{position:absolute;display:block}
+.trip-track i{height:100%;background:#77acae}
+.trip-track b{height:13px;top:-3px;width:2px;background:#114459}
+.trip-track span{width:13px;height:13px;top:-3px;background:#ad4914;transform:translateX(-50%) rotate(45deg);border:2px solid #fffef8;box-shadow:0 0 0 1px #ad4914}
+.trip-scale{font-size:12.5px;color:#224f58;font-weight:600;gap:6px;flex-wrap:wrap}
+.trip-stamp{margin:6px 0 13px;font-size:12.5px}
+.trip-why{font:normal 21px/1.3 Georgia,serif;letter-spacing:-.013em}
+.trip-hatch,.trip-rule{margin:10px 0;font-size:15px}
+.trip-rule{font-size:14px}
+#today .trip-go{background:#134d41;color:white;font-weight:650;font-size:15px;text-decoration:none;border-radius:5px;padding:11px 16px;line-height:1.4;display:inline-flex;align-items:center;min-height:46px;text-align:left}
+#today .trip-go:hover{background:#0a3931}
+.trip-action{margin-top:14px}
+.trip-note{font-size:12.5px;margin-top:8px}
+#tripCompare{border-left:1px solid #c9d4c7;padding-left:28px}
+#tripCompare h3,#today .trip-empty h3{font-size:26px;margin:0 0 10px}
+#today .trip-alt{width:100%;font-size:13px;text-align:left;padding:15px 0;border-bottom:1px solid #c9d4c7;border-radius:0;gap:6px}
+#today .trip-alt:hover{background:#ecf0e4}
+.trip-alt span:first-child{flex:1 1 48%;min-width:0}
+.trip-alt span+span{text-align:right;color:#235d68;font-size:12.5px}
+.trip-alt strong{display:block;font:normal 19px/1.14 Georgia,serif;margin-bottom:4px}
+.trip-alt b{display:block;font-size:14px}
+#today .trip-empty p{margin-bottom:12px}
+#tripMore,.trip-tools{border-top:1px solid #c9d4c7;font-size:14px}
+#today summary,#today #tripRefresh{font-weight:650;font-size:14px;cursor:pointer;min-height:44px;padding:12px 0}
+#today #tripRefresh{color:#245659;text-decoration:underline;text-underline-offset:3px;align-self:flex-start;flex:none}
+#tripAbout{max-width:720px}
+#tripAbout p{margin-bottom:13px}
+#tripOthers ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}
+#tripOthers li{padding:10px 0 14px;border-top:1px solid #dce3d8}
+#tripOthers a{display:inline-block;padding:3px 0;font-weight:650}
+#tripOthers small{display:block;font-size:12.5px}
+#tripOthers p{color:#4b6258}
+#tripOthers [data-reason=closed] p,#tripOthers [data-reason=hot] p{color:#8b391a}
+#stationSummary,.persona-bar{padding-inline:max(18px,calc((100% - 1060px)/2));font-family:system-ui,sans-serif}
+#stationSummary p{max-width:none}
+#riverSearch{scroll-margin-top:90px}
+@media(max-width:800px){
+  .trip-head{display:block}
+  .trip-filters{max-width:none;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-top:13px}
+  .trip-layout{display:block;padding:14px 0}
+  #tripLead{max-width:660px}
+  #tripCompare{border:0;border-top:1px solid #c9d4c7;padding:15px 0 0;margin-top:16px}
+  .trip-inner{padding:16px 16px 4px}
+  .trip-status{padding:10px 0}
+  .trip-why{font-size:19px}
+  .trip-water>div+div{padding-left:10px}
+  #tripOthers ul{grid-template-columns:1fr}
+  .trip-tools:has(details[open]){display:block}
+  .trip-stamp,.trip-note{font-size:12px}
+  .hdr .hdr-nav{gap:12px}
+  .hdr .hdr-nav a{font-size:13px}
+  body>.hdr{padding:max(5px,env(safe-area-inset-top)) 16px 5px;gap:10px}
+  .hdr .hdr-title{font-size:19px}
+  .trip-action a{width:100%;justify-content:center}
+}
+@media(max-width:650px){
+  .hdr .hdr-nav a:nth-child(n+3){display:none}
+  .hdr .hdr-nav{flex:none}
+  #today select{font-size:16px;padding:0 5px}
+  .trip-water span{font-size:12px}
+  .trip-scale{font-size:12px}
+  .hdr .hdr-title{max-width:12em}
+}
+@media(max-width:390px){.hdr .hdr-title svg{display:none}}
+@media(max-width:380px){
+  .trip-inner,body>.hdr{padding-inline:12px}
+  .trip-water span{font-size:11.5px}
+  .trip-scale{font-size:11.5px}
+  #today .trip-go{padding-inline:10px;font-size:14px}
+  .trip-day,.trip-kicker,.trip-filters label{font-size:10.5px}
+}
