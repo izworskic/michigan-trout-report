@@ -3,6 +3,7 @@
 import { fetchAllStats, fetchLiveReadings, fetchFlowHistory, fetchTemperatureHistory, flowTrace } from '../lib/usgs.js';
 import { fahrenheit, temperatureEvidence } from '../lib/trout-temperature.js';
 import { attachWeather } from '../lib/trout-weather.js';
+import { monitorReport } from '../lib/trout-monitors.js';
 import { buildConditions } from '../lib/rater.js';
 import { RIVERS } from '../lib/rivers.js';
 import { MAYFLIES, detroitCalendar, inSeason } from '../lib/mayfly-forecast.js';
@@ -65,6 +66,7 @@ export async function snapshot(date=new Date()){
 let pending,cache;
 export default async function handler(req,res){
   if(req.method!=='GET')return res.status(405).json({error:'GET required'});
+  if(req.query?.monitors!==undefined)return monitorReport(req.query.monitors,res);
   const now=new Date();
   try{
     if(!cache || cache.day!==localDate(now) || cache.until<=+now){

@@ -81,6 +81,7 @@
       ${w.thermal?root.TroutTemperature.details(w):''}
       ${w.trend?root.TroutFlow.figure(w):`${strip(w)}
       <div class="trip-scale"><span>Usual ${fmt(w.low)}–${fmt(w.high)} cfs</span><span>Median ${fmt(w.median)} cfs</span></div>
+      <span class="flow-record">${root.TroutFlow.record(w)}</span>
       <div class="trip-note">Flow trend unavailable. We need six hours of consecutive readings and a recent update.</div>`}
       <div class="trip-stamp">${station(w)} · ${esc(w.gauge)}${same?' · '+fullTime(w.flowAt):crossDay?'':' · '+fullTime(w.flowAt).split(',')[0]}</div>
       ${rules(row)}
@@ -113,7 +114,7 @@
     const t=w?.trend;
     const changes=t?[t.short,t.recentTurn?t.sixText+' in 6h':'',t.day!=null?t.dayText+' in 24h':'']:[w?.flow>0?'Trend unavailable':''];
     const detail=[w?.flow!=null?fmt(w.flow)+' cfs':'',w?.temp!=null?w.temp+'°F':'',w?.median!=null?'Median '+fmt(w.median)+' cfs':'',
-      w?.thermal?'Water '+w.thermal.short:'',changes[0]?'Flow '+changes.filter(Boolean).join(' · '):''].filter(Boolean).join(' · ');
+      root.TroutFlow.record(w),w?.thermal?'Water '+w.thermal.short:'',changes[0]?'Flow '+changes.filter(Boolean).join(' · '):''].filter(Boolean).join(' · ');
     const summary=p.rule?.fishing && !['review','gear','unknown'].includes(p.state)?esc(p.rule.headline)+' · ':'';
     return `<li data-reason="${p.state}"><a href="${mapLink(p)}">${esc(p.title)} · ${esc(p.place)} →</a>
       <p>${summary}${esc(p.reason)}</p>${!detail?'':'<small>'+detail+' · '+station(w)+' · '+fullTime(w.flowAt||w.tempAt)+(w.flowAt&&w.tempAt&&w.flowAt!==w.tempAt?' · Temp '+fullTime(w.tempAt):'')+'</small>'}</li>`;
@@ -129,6 +130,14 @@
     const version=[Math.floor(now/60000),M.day(now),gear.value,river.value,selection,T.valid(data,now)].join('|');
     if(!force&&version===stamp)return;
     stamp=version;
+    const links=el('tempLinks');
+    links.hidden=river.value!=='all';
+    if(!links.hidden)for(const a of links.querySelectorAll('a')){
+      const url=new URL(a.href);
+      if(gear.value==='any')url.searchParams.delete('method');else url.searchParams.set('method',gear.value);
+      a.href=url.href;
+    }
+    root.TroutMonitors?.show(river.value,gear.value);
     el('tripDay').textContent=dateTitle(now)+' · Eastern time';
     const rows=T.compare(data,{now,water:river.value,method:gear.value});
     const good=rows.filter(r=>r.eligible),rest=rows.filter(r=>!r.eligible);
@@ -169,6 +178,7 @@
   function change(){
     selection=null;more.open=false;
     const url=new URL(location.href);
+    if(url.hash==='#riverTemps')url.hash='today';
     for(const [key,value,fallback] of [['fish',river.value,'all'],['method',gear.value,'any']]){
       if(value===fallback)url.searchParams.delete(key);else url.searchParams.set(key,value);
     }
@@ -177,6 +187,7 @@
   }
   async function load(){
     if(busy)return;
+    root.TroutMonitors?.show(river.value,gear.value,true);
     busy=true;
     el('today').setAttribute('aria-busy','true');
     status.textContent='Checking flow, temperature, weather and today’s rules…';

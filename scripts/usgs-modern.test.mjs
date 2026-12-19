@@ -22,10 +22,23 @@ const series={parameter_code:'00060',unit_of_measure:'ft^3/s',parent_statistic_i
 const normals=(data=[series])=>({type:'FeatureCollection',features:[{type:'Feature',properties:{monitoring_location_id:'USGS-'+id,data}}],next:null});
 test('actual approved daily-mean USGS normals schema returns percentile baseline and excludes missing gauge',()=>{
  const r=parseSeasonalNormals(normals(),[id,other],'11-26');
- assert.deepEqual(r[id],{gaugeId:id,p10:755.5,p25:855.75,p50:961.5,p75:1080,p90:1255});assert.equal(r[other].p50,null);
+ assert.deepEqual(r[id],{gaugeId:id,p10:755.5,p25:855.75,p50:961.5,p75:1080,p90:1255,sampleCount:74});assert.equal(r[other].p50,null);
  assert.equal(parseSeasonalNormals(normals(),[id],'11-27')[id].p50,null);
  assert.equal(parseSeasonalNormals(normals([{...series,parent_statistic_id:'00001'}]),[id],'11-26')[id].p50,null);
  assert.throws(()=>parseSeasonalNormals({...normals(),next:'token'},[id],'11-26'));
+});
+test('approved short records need the middle half, with honest gaps in the tails',()=>{
+ const short={...normalRow,sample_count:4,values:['nan','nan','176.25','189.0','208.5','nan','nan']};
+ const read=(...rows)=>parseSeasonalNormals(normals([{...series,values:rows}]),[id],'11-26')[id];
+ assert.deepEqual(read(short),{gaugeId:id,p10:null,p25:176.25,p50:189,p75:208.5,p90:null,sampleCount:4});
+ const core={...short,percentiles:[25,50,75],values:[140,165,198],sample_count:7};
+ assert.equal(read(core).p50,165);
+ for(const bad of [{sample_count:2},{approval_status:'provisional'},{values:['nan',165,198]},
+  {values:[140,null,198]},{values:[140,165,'nan']},{values:[166,165,198]},
+  {percentiles:[25,50,'50',75],values:[140,165,165,198]},
+  {percentiles:[25,50,75,90],values:[140,165,198,180]},
+  {percentiles:[10,25,50,75],values:['bad',140,165,198]}])assert.equal(read({...core,...bad}).p50,null);
+ assert.equal(read(core,short).p50,null);
 });
 test('network adapter uses modern API, Detroit calendar and one request for multiple gauges',async()=>{
  const old=globalThis.fetch,urls=[];

@@ -112,10 +112,12 @@
     const flow=recent('flow')&&c.flow>=0?c.flow:null;
     const temp=recent('temp_c')?c.tempF:null;
     const oxygen=recent('do_mgl')?c.do_mgl:null;
-    const {p25,p50,p75}=c?.stats||{};
-    const baseline=[p25,p50,p75].every(Number.isFinite)&&p25>=0&&p50>0&&p25<=p50&&p50<=p75;
+    const {p25,p50,p75,sampleCount}=c?.stats||{};
+    const baseline=[p25,p50,p75].every(Number.isFinite)&&p25>=0&&p50>0&&p25<=p50&&p50<=p75&&
+      (sampleCount==null||(Number.isInteger(sampleCount)&&sampleCount>=3));
     const median=baseline?p50:null;
     const water={gauge:ref.gauge,station:ref.station,flow,temp,oxygen,median,
+      sampleCount:baseline?sampleCount:null,
       low:baseline?p25:null,high:baseline?p75:null,flowAt:flow==null?null:c.observationTimes.flow,
       tempAt:temp==null?null:c.observationTimes.temp_c};
     water.trend=root.TroutFlow?.trend(c?.trace,water,now)??null;

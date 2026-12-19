@@ -32,11 +32,18 @@ export async function verifyToday(browser){
       const u=new URL(route.request().url());
       if(u.origin!==origin)return route.abort();
       if(u.pathname==='/api/trout-today'){
+        if(u.searchParams.has('monitors')){
+          const river=u.searchParams.get('monitors');
+          return route.fulfill({json:{river,checkedAt:stamp(now),readings:[
+            {code:'PMTU37-1',at:stamp(now-1800000),tempF:39.4,change2h:0.5},
+            {code:'PMTU60-1',at:stamp(now-10800000),tempF:71,change2h:null},
+            {code:'Maple Leaf',at:stamp(now-1800000),tempF:38.8,change2h:null}]}});
+        }
         requests++;
         if(mode==='fail')return route.fulfill({status:503,json:{}});
         if(mode==='partial'){
           const rifle=gauge('04142000',241,null,now,Array(25).fill(241));
-          rifle.conditions.stats={p25:200,p50:234,p75:298};
+          rifle.conditions.stats={p25:200,p50:234,p75:298,sampleCount:4};
           const little=gauge('04126195',128,39,now,Array(25).fill(128));
           little.conditions.stats=null;
           for(const g of [rifle,little])g.conditions.forecast=null;
@@ -249,6 +256,7 @@ export async function verifyToday(browser){
     await lead.locator('.trip-observed').waitFor();
     const seen=await lead.locator('.trip-observed').innerText();
     assert.match(seen,/Sterling.*241 cfs/);
+    assert.match(await lead.innerText(),/Short record · 4 daily averages/);
     assert.match(await lead.innerText(),/No fishing window.*Water temperature is missing/);
     assert.equal(await lead.locator('.wx-hours,.temp-detail,[data-window="go"]').count(),0);
     await fits();
@@ -260,6 +268,20 @@ export async function verifyToday(browser){
     assert.match(await lead.innerText(),/No fishing window.*No historical/);
     assert.equal(await lead.locator('.temp-detail').count(),1);
     assert.equal(await lead.locator('.flow-range,.wx-hours').count(),0);
+    await fits();
+    await page.selectOption('#tripRiver','pere-marquette');
+    const monitors=page.locator('#riverTemps');
+    await monitors.getByText('39.4°F',{exact:true}).waitFor();
+    assert.match(await monitors.innerText(),/Up 0.5° in 2h/);
+    assert.equal(await monitors.getByText('No recent reading').count(),1);
+    assert.doesNotMatch(await monitors.innerText(),/71\.0/);
+    assert.equal(await lead.locator('[data-window="go"],.wx-hours').count(),0);
+    await fits();
+    await page.selectOption('#tripRiver','rifle');
+    assert.equal(await monitors.isVisible(),false);
+    await page.goto(origin+'/map.html?reach=pere-marquette&site=fs-47662');
+    await monitors.getByText('38.8°F',{exact:true}).waitFor();
+    assert.equal(await panel.locator('.wx-hours').count(),0);
     await fits();
     mode='good';
     await page.goto(origin+'/?fish=muskegon');

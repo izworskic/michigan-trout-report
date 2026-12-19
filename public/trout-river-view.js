@@ -100,6 +100,7 @@
           <p class="alert" id="advisory" hidden></p>
           <section id="tripOnMap" hidden aria-label="Today at this stretch"></section>
           <section id="water" tabindex="-1" aria-label="Gauge observations"><p>Checking the gauge…</p></section>
+          <section id="riverTemps" aria-label="River temperature sensors" hidden></section>
           ${b.compare?`<details id="gaugeCompare"><summary>${b.compare}</summary><div id="gaugeRows"></div></details>`:''}
           <section class="rule">
             <div class="topic">${ico('book')}<h3>Fishing rules</h3><label class="day" for="when"><span id="whenText"></span>
@@ -190,7 +191,7 @@
     const gap=station && Number.isFinite(site?.lat)?Math.hypot((site.lat-station.lat)*69.1,
       (site.lon-station.lon)*69.1*Math.cos((site.lat+station.lat)*Math.PI/360)):null;
     const distance=gap==null?'':gap<.1?'Within 0.1 mi':(gap<10?gap.toFixed(1):Math.round(gap))+' mi away';
-    const signature=[ref.station,distance,flow,temp,observations,g?.median,registry.length].join('|');
+    const signature=[ref.station,distance,flow,temp,observations,g?.median,g?.c?.stats?.sampleCount,registry.length].join('|');
     if(!force && stationSignature===signature)return;
     stationSignature=signature;
     const metric=(name,value,unit,field)=>`<div class="measure"><span>${name}</span>
@@ -204,6 +205,7 @@
       ${flow!=null||temp!=null?`<div class="measurements">${metric('Flow',flow,'cfs','flow')}${metric('Water temperature',temp,'°F','temp_c')}</div>`:
         '<p class="no-reading">'+(observations==='pending'?'Checking observations…':'Current readings unavailable. Check USGS before you go.')+'</p>'}
       ${pct?'<p class="compare">'+pct+'.</p>':''}
+      ${pct&&g?.c?.stats?.sampleCount?'<span class="flow-record">'+root.TroutFlow?.record({...g,sampleCount:g.c.stats.sampleCount})+'</span>':''}
       <div class="station-foot">${ext(stationURL,'USGS '+ref.station)}<span>${flow!=null||temp!=null?'Provisional · At the gauge only':'Station record'}</span>
       ${place[0]!==b.stationPlace && station && chart?'<button id="locateGauge">Locate</button>':''}</div>`;
     el('water').innerHTML=local
@@ -218,6 +220,7 @@
   const held=()=>b.held?.includes(place[0]);
   const highlight=()=>model.rules(key,side,date) && !(b.caution && side>0)?side:null;
   function tripPanel(){
+    root.TroutMonitors?.show(date===today()&&!held()?key:'',method);
     const box=el('tripOnMap');
     const hide=()=>{box.hidden=true;box.textContent='';tripHTML='';};
     if(!planner||date!==today()||held()||side==null||b.tributary)return hide();
@@ -231,7 +234,7 @@
     const timing=h?'Possible '+h.name.toLowerCase()+' activity · '+h.period+' ET. ':'';
     const observed=w&&row.eligible?(w.flowAt===w.tempAt?planner.fullTime(w.flowAt):
       'Flow '+planner.fullTime(w.flowAt)+' · Temperature '+planner.fullTime(w.tempAt)):'';
-    const trend=w?.trend?root.TroutFlow.figure(w):w?.flow>0?'<p class="sub">Flow trend unavailable. Recent gauge history is incomplete or too old.</p>':'';
+    const trend=w?.trend?root.TroutFlow.figure(w):w?.flow>0?'<p class="sub">Flow trend unavailable. '+root.TroutFlow.record(w)+'</p>':'';
     const temp=row.window&&!w.thermal?'':root.TroutTemperature?.details(w)||'';
     const other=planner.otherRiver(tripData,row,now);
     const backup=other?`<a class="temp-other" href="${esc(other.link+(method==='any'?'':'&method='+method))}">${row.window?.postpone?'Compare':'If leaving now, try'} ${esc(other.title)} · ${esc(other.place)} (${other.water.temp}°F) →</a>`:'';

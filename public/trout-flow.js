@@ -97,11 +97,16 @@
         </span>
         <span class="flow-axis" aria-hidden="true"><span>${hours}h ago</span><span>${hours/2}h ago</span><span>Latest</span></span>
         ${range}
+        ${record(w)?'<span class="flow-record">'+record(w)+'</span>':''}
       </summary>
       <table><caption>USGS flow in cfs · Change to latest</caption>
         <thead><tr><th>Reading</th><th>Time</th><th>Flow</th><th>Change</th></tr></thead><tbody>${detail}</tbody></table>
       <div class="flow-key">The blue line shows 15-minute readings. The orange diamond marks the latest.${w.median==null?'':' Shading shows the middle half of historical flows for today. The dashed line marks the median.'} Readings are provisional.</div>
     </details>`;
   }
-  root.TroutFlow={trend,figure};
+  function record(w){
+    if(!Number.isInteger(w?.sampleCount)||!w.median)return '';
+    return (w.sampleCount<10?'Short record · ':'')+w.sampleCount+' daily averages for this date';
+  }
+  root.TroutFlow={trend,figure,record};
 })(globalThis);

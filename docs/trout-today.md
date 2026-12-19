@@ -74,6 +74,23 @@ Without a required measurement or a historical comparison, show only verified tr
 - Review the [DNR fishing guide](https://www.michigan.gov/dnr/things-to-do/fishing/fishing-regulations), [orders](https://www.michigan.gov/dnr/managing-resources/laws/orders/fisheries-orders) and [map](https://www.michigan.gov/dnr/things-to-do/fishing/maps) before changing the 2026 rules. The comparison automatically withdraws picks after March 31, 2027. Update dates, seasonal exceptions and tests together after review.
 - Context for the editorial choices includes the [USGS streamflow categories](https://waterdata.usgs.gov/blog/build-r-animations/), [Pere Marquette Trout Unlimited](https://www.pmtu.org/pmtu-projects/water-monitoring-stations/), [northern Michigan hatches](https://www.oldausable.com/the-hatches) and [winter midge tactics](https://www.patdorseyflyfishing.com/2018/01/01/tips-to-catch-winter-trout/).
 
+## Flow history and independent thermometers
+
+The USGS daily normals reader requires the approved 25th, 50th and 75th percentiles, in order, for the station and Michigan calendar date. Missing outer percentiles stay null. Use at least three daily means and label fewer than ten as a short record. Those are display and eligibility choices here. A small sample is less representative. On Dec 19, 2026 the approved records for Grayling 04123500, Lovells 04135800 and Bridgeton 04122025 had 4, 7 and 3 daily means respectively. Nine Mile Bridge 04126195 had no approved comparison for that date. Never fill it from another station.
+
+The home filter and detailed map call `GET /api/trout-today?monitors=<river>` independently of the USGS and NWS snapshot. Each river has an allowlist of one to three instruments. The server checks single-result CSV exports against the [Monitor My Watershed](https://monitormywatershed.org/) station pages. Combined CSVs give site metadata for only the first station. The four river views use the following Trout Unlimited stations.
+
+| River | Station pages | Location checks |
+| --- | --- | --- |
+| Pere Marquette | [M-37](https://monitormywatershed.org/sites/PMTU37-1/), [Bowman](https://monitormywatershed.org/sites/PMTU60-1/), [Maple Leaf](https://monitormywatershed.org/sites/Maple%20Leaf/) | [Chapter locations](https://www.pmtu.org/pmtu-projects/water-monitoring-stations/), all upstream of Scottville |
+| Manistee | [M-72](https://monitormywatershed.org/sites/M72/), [near 4 Mile Bend](https://monitormywatershed.org/sites/ManisteeHO-1/) | Upper river only. Keep M-72 independent of the adjacent Grayling gauge. |
+| Boardman | [Boardman Plains 2](https://monitormywatershed.org/sites/Boardman%20Plains%202/) | The older Boardman Plains monitor stopped in 2023. |
+| Au Sable main stem | [Whirlpool](https://monitormywatershed.org/sites/Whirlpool/) | West of Mio. Its coordinates are about 19 miles from the Whirlpool access near Grayling. Never alias it to point 258. |
+
+Check codes, sensor IDs, coordinates, organization, liquid medium, Fahrenheit units and UTC against the export before adding a station. Every listed sensor must be within 50 m of the reviewed river geometry. Map links point to nearby public listings only. Show the latest provisional reading for up to two hours. Require nine uninterrupted quarter-hour observations for a two-hour difference. No blending with a different sensor, no interpolation and no forecast or ranking from this feed. Recheck the response age on visibility and minute ticks. The server caches valid responses for up to 15 minutes and partial results for up to three. Live queries bypass the offline cache.
+
+Trout Unlimited via Monitor My Watershed licenses the [data](https://monitormywatershed.org/terms/) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The same license applies to the rounded observations and differences. Keep the source links, credit and modification notice with the readings.
+
 ## Acceptance
 
 Run `npm test`, `node scripts/verify-trout-observations-browser.mjs` and `node scripts/verify-trout-map-browser.mjs` with the browser dependencies in the [map data notes](trout-map-data.md). Exercise a missing temperature, normal service outage, date change, tackle mismatch, ambiguous boundary, heat and a switch from Croton to Newaygo. Check approaching rain, clearing weather, storms, a missing forecast and the hourly table on both pages. Confirm no suggestion travels with the old location. When changing assets, update the versioned references on home, map and service worker together.

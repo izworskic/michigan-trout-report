@@ -416,8 +416,8 @@ footer a { color:#4a7c4a; }
   .chip { font-size:10px; padding:4px 8px; }
 }
 </style>
-<link rel="stylesheet" href="/trout-today.css?v=20261219-8">
-<link rel="stylesheet" href="/trout-flow.css?v=20261219-8">
+<link rel="stylesheet" href="/trout-today.css?v=20261219-10">
+<link rel="stylesheet" href="/trout-flow.css?v=20261219-10">
 <link rel="stylesheet" href="/trout-temperature.css?v=20261219-8">
 <link rel="stylesheet" href="/trout-weather.css?v=20261219-8">
 </head>
@@ -450,12 +450,20 @@ footer a { color:#4a7c4a; }
       <div id="tripLead"></div>
       <section id="tripCompare" aria-label="Other stretches" hidden></section>
     </div>
+    <section id="riverTemps" aria-label="River temperature sensors" hidden></section>
+    <nav id="tempLinks" aria-label="Water temperatures by river" hidden>
+      <b>Water temperatures</b>
+      <a href="/?fish=main-stem#riverTemps">Au Sable</a>
+      <a href="/?fish=boardman#riverTemps">Boardman</a>
+      <a href="/?fish=manistee#riverTemps">Manistee</a>
+      <a href="/?fish=pere-marquette#riverTemps">Pere Marquette</a>
+    </nav>
     <details id="tripMore" hidden><summary id="tripMoreLabel"></summary><div id="tripOthers"></div></details>
     <div class="trip-tools">
       <details id="tripAbout">
         <summary>How we choose</summary>
         <p>We compare selected stretches on the detailed river maps. A place needs today’s reviewed fishing season and compatible tackle, a nearby USGS gauge on the same water, a historical range and two recent readings. Check the access notes on each map. Private property, temporary restrictions and parking can vary.</p>
-        <p>Flow is measured in cubic feet per second (cfs). The teal band shows the middle half of historical daily averages at that gauge for today’s date. The orange diamond marks the latest reading. Tap the graph to see the readings behind the changes.</p>
+        <p>Flow is measured in cubic feet per second (cfs). The teal band shows the middle half of historical daily averages at that gauge for today’s date. We need at least three daily averages and flag records with fewer than ten. A short record gives a less certain picture of usual flow. The orange diamond marks the latest reading. Tap the graph to see the readings behind the changes.</p>
         <p>We compare the latest flow with the same gauge 6 and 24 hours earlier. We also check the last two hours for a turn or a plateau. A change of 15% in six hours or 8% in two can count as rapid. We give less weight to stretches with sharp changes or swings. These are our planning thresholds. A falling river can still be high.</p>
         <p>A trend needs an update within two hours and an unbroken stretch of 15-minute readings. If only six hours are complete, we show those. When history is missing, the other checks still apply.</p>
         <p>Tap the water temperature trend to see changes over 2, 6 and 24 hours. We call a change of 0.5°F in two hours warming or cooling. A slower change of 1°F in six hours also counts if the last two hours moved at least 0.2°F in the same direction.</p>
@@ -702,12 +710,13 @@ footer a { color:#4a7c4a; }
 <script defer src="/trout-north.js?v=20261219-3"></script>
 <script defer src="/trout-systems.js?v=20261219-3"></script>
 <script defer src="/trout-reaches.js?v=20261219-3"></script>
-<script defer src="/trout-flow.js?v=20261219-8"></script>
+<script defer src="/trout-flow.js?v=20261219-10"></script>
 <script defer src="/trout-temperature.js?v=20261219-8"></script>
 <script defer src="/trout-response.js?v=20261219-9"></script>
 <script defer src="/trout-weather.js?v=20261219-9"></script>
-<script defer src="/trout-today.js?v=20261219-9"></script>
-<script defer src="/trout-today-home.js?v=20261219-9"></script>
+<script defer src="/trout-monitors.js?v=20261219-10"></script>
+<script defer src="/trout-today.js?v=20261219-10"></script>
+<script defer src="/trout-today-home.js?v=20261219-10"></script>
 <script>
 
 // ── Embedded USGS metadata ────────────────────────────────────────────────────
