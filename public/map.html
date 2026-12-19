@@ -134,7 +134,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 .reach-page body>.layout,.reach-page body>.hdr,.reach-page body>#toggle {display:none}
 #riverView{display:none}.reach-page #riverView{display:block}
 #riverView .pending{margin:10vh auto;padding:24px;max-width:34em}
-.pilot-link {display:inline-block;font-weight:650;font-size:13px;padding:10px 0 4px}
+.map-links {display:flex;flex-wrap:wrap;column-gap:18px}
+.pilot-link {display:inline-flex;align-items:center;min-height:44px;font-weight:650;font-size:13px}
 </style>
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Michigan Trout Stream Map: USGS Gauges and Trout Trails">
@@ -176,7 +177,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
       <div class="title-line"><div id="listHeader" role="status">Loading listings…</div><button id="clear">Reset</button></div>
       <div id="status" role="status"></div><div id="note" role="status"></div>
       <p class="hint">Readings apply at the gauge. Brown squares mark rules. Hollow pins mark walk-in approaches. Check public access and parking before you go. <a href="https://www.michigan.gov/dnr/things-to-do/fishing/maps" target="_blank" rel="noopener">DNR regulation map</a></p>
-      <a class="pilot-link" id="pilotLink" href="/map.html?reach=north-branch&amp;site=247">Explore the North Branch Au Sable →</a>
+      <div class="map-links">
+        <a class="pilot-link" id="pilotLink" href="/map.html?reach=north-branch&amp;site=247">Explore the North Branch Au Sable →</a>
+        <a class="pilot-link" id="branchLink" hidden></a>
+      </div>
     </div>
     <section id="detail" tabindex="-1" hidden></section>
     <div class="sb-list" id="sbList"></div>
@@ -203,7 +207,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 <script src="/trout-system-places.js?v=20261219-3"></script>
 <script src="/trout-systems.js?v=20261219-3"></script>
 <script src="/trout-reaches.js?v=20261219-3"></script>
-<script src="/trout-map.js?v=20261219-3"></script>
+<script src="/trout-map.js?v=20261219-4"></script>
 <script>
 if(document.documentElement.classList.contains('reach-page')){
   const css=document.createElement('link');
