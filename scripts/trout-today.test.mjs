@@ -25,8 +25,8 @@ const now=Date.parse('2026-12-19T13:00:00Z'),H=3600000;
 const date=t=>new Date(t).toISOString();
 
 function metadata(site){
-  return {samplingfeaturecode:site.code,samplingfeaturename:site.name,resultid:site.result,
-    resultuuid:'11111111-2222-3333-4444-555555555555',variablecode:site.sensor,variablenamecv:'Temperature',
+  return {samplingfeaturecode:site.code,samplingfeaturename:site.name,resultid:monitors.indexOf(site)+1,
+    resultuuid:site.uuid,variablecode:site.sensor,variablenamecv:'Temperature',
     sampledmediumcv:'Liquid aqueous',unitsname:'Degree Fahrenheit',unitsabbreviation:'degF'};
 }
 function observations(end=now,offset=-5){
@@ -50,6 +50,8 @@ test('independent temperature monitors match the mapped river and published inst
 test('time series checks identity, medium, units, UTC, last point and uninterrupted trend',()=>{
   const site=monitors[0],sensor=metadata(site),parse=x=>parseMonitor(x,site,now);
   assert.equal(instrument([sensor],site),sensor);
+  assert.equal(instrument([{...sensor,resultid:42}],site).resultid,42);
+  assert.equal(instrument([{...sensor,resultuuid:monitors[1].uuid}],site),null);
   assert.equal(instrument([sensor,sensor],site),null);
   for(const key of Object.keys(sensor))assert.equal(instrument([{...sensor,[key]:'wrong'}],site),null,key);
   assert.equal(parse(observations(now-2*H-1000)),null);
@@ -77,7 +79,7 @@ test('monitor requests are allowlisted, isolated from the USGS snapshot and coal
     urls.push([url,q]);
     if(q.method==='get_sampling_feature_metadata'){
       const site=monitors.find(s=>s.code===q.sampling_feature_code);
-      if(site.result===3209)throw Error('timeout');
+      if(site.code==='PMTU60-1')throw Error('timeout');
       return Response.json(JSON.stringify([metadata(site)]));
     }
     return Response.json(JSON.stringify(observations(end)));
@@ -91,7 +93,7 @@ test('monitor requests are allowlisted, isolated from the USGS snapshot and coal
   assert.equal(a.code,200);assert.equal(b.code,200);
   assert.equal(urls.length,5);
   assert.ok(urls.every(([url,q])=>url==='https://monitormywatershed.org/dataloader/ajax/'&&!JSON.stringify(q).includes('777777')));
-  assert.deepEqual(urls.filter(([,q])=>q.method==='get_result_timeseries').map(([,q])=>q.resultid),[3201,4939]);
+  assert.deepEqual(urls.filter(([,q])=>q.method==='get_result_timeseries').map(([,q])=>q.resultid),[1,3]);
   assert.deepEqual(a.payload.readings.map(r=>r.code),['PMTU37-1','Maple Leaf']);
   assert.deepEqual(a.payload.unavailable,[{code:'PMTU60-1',reason:'network'}]);
   assert.ok(!a.payload.rivers&&!a.payload.windows);

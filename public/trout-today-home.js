@@ -21,6 +21,8 @@
   if(Object.hasOwn(T.methods,params.get('method')))gear.value=params.get('method');
   document.querySelector('.trip-filters').hidden=false;
   refresh.hidden=false;
+  // Keep a direct sensor link in place while the USGS comparison loads.
+  if(location.hash==='#riverTemps')document.querySelector('.trip-layout').before(el('riverTemps'));
   let data=null,busy=false,selection=null,stamp='';
   const mapLink=p=>esc(p.link+(gear.value==='any'?'':'&method='+gear.value));
   const station=g=>'<a href="https://waterdata.usgs.gov/monitoring-location/USGS-'+g.station+'/">USGS '+g.station+'</a>';

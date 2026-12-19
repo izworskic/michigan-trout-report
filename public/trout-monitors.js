@@ -60,12 +60,13 @@
     };
     if(!Object.hasOwn(groups,river))return draw('');
     let entry=cache.get(river);
-    if(!entry||(!entry.pending&&(refresh||Date.now()>=entry.next))){
+    if(!entry||(!entry.pending&&(refresh||(!document.hidden&&Date.now()>=entry.next)))){
       entry={pending:true};
       cache.set(river,entry);
       load(river).then(data=>{
         entry.data=data;
-        entry.next=Date.now()+(data?.readings?.length===groups[river].sites.length?900000:180000);
+        const limited=Array.isArray(data?.unavailable)&&data.unavailable.some(s=>s?.reason==='http-429');
+        entry.next=Date.now()+(limited||data?.readings?.length===groups[river].sites.length?900000:180000);
         entry.pending=false;
         if(box.dataset.river===river)show(river,box.dataset.method);
       });
