@@ -420,6 +420,7 @@ footer a { color:#4a7c4a; }
 <link rel="stylesheet" href="/trout-flow.css?v=20261219-10">
 <link rel="stylesheet" href="/trout-temperature.css?v=20261219-8">
 <link rel="stylesheet" href="/trout-weather.css?v=20261219-8">
+<link rel="stylesheet" href="/trout-field.css?v=20261219-11">
 </head>
 <body>
 
@@ -451,6 +452,7 @@ footer a { color:#4a7c4a; }
       <section id="tripCompare" aria-label="Other stretches" hidden></section>
     </div>
     <section id="riverTemps" aria-label="River temperature sensors" hidden></section>
+    <nav id="fieldLinks" hidden aria-label="Partial gauge reports"></nav>
     <nav id="tempLinks" aria-label="Water temperatures by river" hidden>
       <b>Water temperatures</b>
       <a href="/?fish=main-stem#riverTemps">Au Sable</a>
@@ -462,6 +464,8 @@ footer a { color:#4a7c4a; }
     <div class="trip-tools">
       <details id="tripAbout">
         <summary>How we choose</summary>
+        <p>When a gauge has a recent trend but lacks flow, water temperature or a historical range, we show what to check at that stretch. The local weather note covers up to three forecast hours. A possible hatch needs a matching water temperature, season and time of day. Look for insects and rising fish to confirm it.</p>
+        <p>On a flow-only report, you can check a thermometer reading from the same stretch. It stays on this page for up to 30 minutes. It cannot change the rankings or create a fishing window. Separate sensor readings apply only at their named locations.</p>
         <p>We compare selected stretches on the detailed river maps. A place needs today’s reviewed fishing season and compatible tackle, a nearby USGS gauge on the same water, a historical range and two recent readings. Check the access notes on each map. Private property, temporary restrictions and parking can vary.</p>
         <p>Flow is measured in cubic feet per second (cfs). The teal band shows the middle half of historical daily averages at that gauge for today’s date. We need at least three daily averages and flag records with fewer than ten. A short record gives a less certain picture of usual flow. The orange diamond marks the latest reading. Tap the graph to see the readings behind the changes.</p>
         <p>We compare the latest flow with the same gauge 6 and 24 hours earlier. We also check the last two hours for a turn or a plateau. A change of 15% in six hours or 8% in two can count as rapid. We give less weight to stretches with sharp changes or swings. These are our planning thresholds. A falling river can still be high.</p>
@@ -714,9 +718,10 @@ footer a { color:#4a7c4a; }
 <script defer src="/trout-temperature.js?v=20261219-8"></script>
 <script defer src="/trout-response.js?v=20261219-9"></script>
 <script defer src="/trout-weather.js?v=20261219-9"></script>
-<script defer src="/trout-monitors.js?v=20261219-10"></script>
-<script defer src="/trout-today.js?v=20261219-10"></script>
-<script defer src="/trout-today-home.js?v=20261219-10"></script>
+<script defer src="/trout-monitors.js?v=20261219-11"></script>
+<script defer src="/trout-today.js?v=20261219-11"></script>
+<script defer src="/trout-field.js?v=20261219-11"></script>
+<script defer src="/trout-today-home.js?v=20261219-11"></script>
 <script>
 
 // ── Embedded USGS metadata ────────────────────────────────────────────────────

@@ -106,6 +106,7 @@
     return '<div class="trip-empty"><div class="trip-kicker">Gauge report · '+esc(p.place)+'</div>'+
       '<h3>'+esc(p.title)+'</h3><p class="trip-observed">'+esc(p.observation)+'</p>'+
       '<p class="temp-call" data-window="check"><b>No fishing window.</b> '+esc(p.reason)+'</p>'+
+      '<section class="field-check" aria-label="Local conditions and checks"></section>'+
       (w.thermal?root.TroutTemperature.details(w):'')+(w.trend?root.TroutFlow.figure(w):'')+
       '<div class="trip-stamp">'+station(w)+' · '+times.join(' · ')+'</div>'+rules(p)+
       '<p><a href="'+mapLink(p)+'">Map &amp; rules at '+esc(p.place)+' →</a></p>'+
@@ -139,7 +140,7 @@
       if(gear.value==='any')url.searchParams.delete('method');else url.searchParams.set('method',gear.value);
       a.href=url.href;
     }
-    root.TroutMonitors?.show(river.value,gear.value);
+    root.TroutMonitors?.show(river.value,gear.value,false,data);
     el('tripDay').textContent=dateTitle(now)+' · Eastern time';
     const rows=T.compare(data,{now,water:river.value,method:gear.value});
     const good=rows.filter(r=>r.eligible),rest=rows.filter(r=>!r.eligible);
@@ -156,9 +157,15 @@
     if(!ruleWindow)statusText='Picks paused. Check the current DNR guide for today’s rules.';
     else if(!valid)statusText=busy?'Checking the latest USGS readings…':problem;
     else if(!good.length)statusText='No stretch meets all the checks'+current+'.';
-    if(status.textContent!==statusText)status.textContent=statusText;
     const excluded=river.value==='all'?null:rest.find(p=>['hot','warm','warming','cold'].includes(p.state));
     const observed=river.value!=='all'&&!excluded&&rest.find(p=>p.observation);
+    const checks=rest.filter(p=>p.observation&&(main||p!==observed));
+    const partialLinks=el('fieldLinks');
+    partialLinks.hidden=!checks.length;
+    replace(partialLinks,checks.length?'<b>More gauge reports</b><span>Local checks without a fishing window</span><div>'+
+      checks.map(p=>'<a href="'+mapLink(p)+'">'+esc(p.title)+' · '+esc(p.place)+' →</a>').join('')+'</div>':'');
+    if(!main&&observed&&valid)statusText='Gauge report only'+current+'.';
+    if(status.textContent!==statusText)status.textContent=statusText;
     const html=main?primary(main,alternatives[0],main===good[0],now):observed?partial(observed):
       `<div class="trip-empty"><h3>${river.value==='all'?'Check before you go':esc(titles.get(river.value))}</h3>
        <p>${!ruleWindow?'The reviewed dates have ended.':!valid?'No current recommendation is available.':
@@ -167,6 +174,9 @@
        ${excluded?backup(excluded,now):''}
        ${river.value==='all'&&gear.value==='any'?'<a class="trip-go" href="/map.html">Browse the stream map →</a>':'<button class="trip-go" type="button" data-reset>Compare all waters and methods</button>'}</div>`;
     replace(lead,html);
+    if(!main&&observed)root.TroutField?.mount(lead.querySelector('.field-check'),{
+      station:observed.water.station,water:observed.water,key:observed.key,method:gear.value,
+      place:observed.id,data,allowHatch:true});
     const moreHtml=alternatives.length?'<h3>Compare stretches</h3>'+alternatives.map(p=>alternative(p,p===good[0])).join('')+
       '<p class="trip-note">Select a stretch for its readings, insect timing and rules.</p>':'';
     replace(compare,moreHtml);
@@ -189,7 +199,7 @@
   }
   async function load(){
     if(busy)return;
-    root.TroutMonitors?.show(river.value,gear.value,true);
+    root.TroutMonitors?.show(river.value,gear.value,true,data);
     busy=true;
     el('today').setAttribute('aria-busy','true');
     status.textContent='Checking flow, temperature, weather and today’s rules…';

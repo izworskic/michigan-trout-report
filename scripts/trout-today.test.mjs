@@ -13,6 +13,7 @@ import '../public/trout-temperature.js';
 import '../public/trout-response.js';
 import '../public/trout-weather.js';
 import '../public/trout-today.js';
+import '../public/trout-field.js';
 import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
 import {parseFlowHistory,parseTemperatureHistory,parseLiveObservations,flowTrace,temperatureTrace} from '../lib/usgs.js';
 import {temperatureEvidence,fahrenheit} from '../lib/trout-temperature.js';
@@ -791,7 +792,8 @@ test('upstream evidence is one-way, time bounded and cannot supply a local obser
 test('both shells and the offline worker load the river rules before weather and comparison',()=>{
   for(const file of ['index.html','map.html','sw.js']){
     const src=readFileSync('public/'+file,'utf8');
-    const order=['response','weather','monitors','today'].map((name,i)=>src.indexOf('/trout-'+name+'.js?v=20261219-'+(i<2?9:10)));
+    const order=['response','weather','monitors','today','field'].map((name,i)=>src.indexOf('/trout-'+name+'.js?v=20261219-'+(i<2?9:11)));
+    assert.ok(src.includes('/trout-field.css?v=20261219-11'));
     assert.ok(order[0]>=0&&order.every((v,i)=>!i||v>order[i-1]));
     for(const ext of ['css','js'])assert.ok(src.includes('/trout-flow.'+ext+'?v=20261219-10'));
   }
@@ -812,4 +814,95 @@ test('a flow-only or missing-normal report can explain recent readings without g
   assert.equal(atStation('04142000',(h,c)=>{c.tempF=null;c.trace.station='04121970';}).observation,'');
   const closed=atStation('04128990',(h,c)=>{c.tempF=null;});
   assert.equal(closed.state,'closed');assert.equal(closed.observation,'');
+});
+
+const field=globalThis.TroutField,midday=Date.parse('2026-12-19T17:00Z');
+function contextFor(id,edit,values=Array(25).fill(39)){
+  const data=feed(midday),p=atStation(id,edit,values,[],midday);
+  assert.equal(p.eligible,false);assert.ok(p.observation);
+  return {key:p.key,station:id,allowHatch:true,data,water:p.water};
+}
+test('local thermometer can check a hatch, never replace missing water or persist across station/time',()=>{
+  const ctx=contextFor('04142000',(_,c)=>{c.tempF=null;});
+  const before=JSON.stringify(ctx);
+  const sample={station:ctx.station,at:midday,temp:42};
+  const check=(input,t=midday)=>field.interpret(ctx,null,t,input);
+  assert.equal(check(null).hatch,'');
+  assert.match(check(sample).hatch,/Possible midge activity until 3 pm ET/);
+  assert.match(check(sample).text,/Your reading/);
+  assert.match(check(sample).weather,/unavailable/);
+  for(const m of [{station:'04126195'},{at:midday+1},{temp:null},{temp:29},{temp:45.2,at:midday-H/2}]){
+    assert.equal(check({...sample,...m}).hatch,'');
+    assert.doesNotMatch(check({...sample,...m}).text,/Your reading/);
+  }
+  for(const temp of [37,62,64.5,68])assert.equal(check({...sample,temp}).hatch,'');
+  assert.match(check({...sample,temp:68}).text,/Give trout a break/);
+  assert.equal(check(sample,midday+H/2).hatch,'');
+  assert.equal(JSON.stringify(ctx),before);
+  assert.equal(ctx.water.temp,null);
+});
+test('a missing baseline allows corroborated insect observations and suppresses advice on adverse changes',()=>{
+  const ctx=contextFor('04126195',(_,c)=>{c.stats=null;});
+  const check=(f=null,now=midday)=>field.interpret(ctx,f,now);
+  assert.match(check().hatch,/midge/);
+  assert.equal(check(null,midday+H+1).hatch,'');
+  assert.equal(field.interpret({...ctx,allowHatch:false},null,midday).hatch,'');
+  assert.equal(field.interpret(ctx,null,midday,{station:ctx.station,at:midday,temp:70}).text,check().text);
+  const f=calm(ctx.station,midday);
+  const wind={hours:[{...f.hours[0],wind:15},{...f.hours[1],gust:31,time:'1 pm'}]};
+  assert.equal(check(wind).hatch,'');assert.match(check(wind).weather,/31 mph/);
+  for(const type of ['thunder','ice','heavy'])assert.equal(check({hours:[{type,time:'noon'}]}).hatch,'');
+  ctx.water.trend.penalty=5;assert.equal(check().hatch,'');
+  ctx.water.trend.penalty=0;
+  ctx.water.thermal.kind='cooling';assert.equal(check().hatch,'');
+  ctx.water.thermal.kind='variable';assert.equal(check().hatch,'');
+  ctx.water.thermal.kind='steady';
+  ctx.data.windows[0].hours=[16,18];assert.equal(check().hatch,'');
+  ctx.data.windows[0].hours=[9,12];assert.equal(check().hatch,'');
+});
+test('weather response follows the river, and each missing or wrong forecast stays unknown',()=>{
+  const rain={hours:[{type:'rain',time:'noon',pop:55}]};
+  const check=id=>field.interpret(contextFor(id,(_,c)=>{c.tempF=null;}),rain,midday);
+  assert.match(check('04142000').weather,/clarity on the Rifle/);
+  assert.match(check('04121970').weather,/dam gauge/);
+  const station='04142000',weather=calm(station,midday),payload={station,weather,checkedAt:date(midday),day:M.day(midday)};
+  assert.equal(field.forecast(payload,station,midday).hours[0].air,41);
+  for(const bad of [{station:'04123500'},{weather:{...weather,station:'04126195'}},{day:'2026-12-18'},
+    {checkedAt:date(midday-H-1)},{checkedAt:date(midday+1)},{weather:null}])
+    assert.equal(field.forecast({...payload,...bad},station,midday),null);
+});
+test('sensor hatch context stays on its own reviewed reach and never crosses a boundary or a closure',()=>{
+  const {reviewed}=globalThis.TroutMonitors;
+  assert.equal(reviewed('boardman',148,null,'any',midday),false);
+  assert.equal(reviewed('manistee','bas-1107',null,'any',midday),false);
+  assert.equal(reviewed('main-stem',null,null,'any',midday),false);
+  assert.equal(reviewed('pere-marquette','fs-47688','bas-558','fly',midday),false);
+  assert.equal(reviewed('pere-marquette','fs-47688',null,'fly',midday),true);
+  const ctx={key:'pere-marquette',allowHatch:true,data:feed(midday)};
+  const read=(tempF,change2h)=>field.interpret({...ctx,monitor:{tempF,change2h}},null,midday);
+  assert.match(read(42,.2).hatch,/midge/);
+  for(const args of [[42,null],[42,-.6],[63,.6],[65,0],[42,3.5]])assert.equal(read(...args).hatch,'');
+});
+test('field endpoint coalesces identical stations and accepts only registered coordinates',async t=>{
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    requests.push(url);assert.ok(opts.signal);
+    if(url.includes('/points/44.1711'))throw Error('offline');
+    const properties=url===point.forecastGridData?gridData(Date.now()):point;
+    return {ok:true,json:async()=>({properties})};
+  });
+  const get=async field=>{
+    const res={setHeader(k,v){this[k]=v;},status(x){this.code=x;return this;},json(x){this.payload=x;}};
+    await handler({method:'GET',query:{field,lat:'42.5555',temp:'54.2'}},res);return res;
+  };
+  for(const k of ['constructor','99999','43.222,-82.1','tu-Missing',['04142000']])assert.equal((await get(k)).code,400);
+  const [a,b]=await Promise.all([get('04142000'),get('04142000')]);
+  assert.equal(a.code,200);assert.equal(b.code,200);
+  assert.deepEqual(requests,['https://api.weather.gov/points/44.0725,-84.0200',point.forecastGridData]);
+  assert.equal(a.payload.weather.station,'04142000');
+  assert.equal(a.payload.rivers,undefined);assert.equal(a.payload.windows,undefined);
+  assert.match(a['Cache-Control'],/s-maxage/);
+  const sensor=await get('tu-PMTU37-1');
+  assert.equal(sensor.payload.weather.point,'43.8575,-85.8509');
+  assert.equal((await get('04126195')).payload.weather,null);
 });
