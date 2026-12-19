@@ -88,6 +88,7 @@ test('monitor requests are allowlisted, isolated from the USGS snapshot and coal
   assert.equal(urls.length,3);
   assert.ok(urls.every(url=>url.startsWith('https://monitormywatershed.org/api/csv-values/?result_ids=')&&!url.includes('777777')));
   assert.deepEqual(a.payload.readings.map(r=>r.code),['PMTU37-1','Maple Leaf']);
+  assert.deepEqual(a.payload.unavailable,[{code:'PMTU60-1',reason:'network'}]);
   assert.ok(!a.payload.rivers&&!a.payload.windows);
   assert.match(a.payload.license,/by-sa/);
   assert.match(a['Cache-Control'],/s-maxage=/);

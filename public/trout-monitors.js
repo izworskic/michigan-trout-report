@@ -43,7 +43,7 @@
       '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>';
   }
   async function load(river){
-    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6500);
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8500);
     try{
       const response=await fetch('/api/trout-today?monitors='+river,{signal:ctrl.signal});
       return response.ok?await response.json():null;
