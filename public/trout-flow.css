@@ -1,0 +1,30 @@
+/* Shared by the trip planner and the selected place on a river map. */
+.flow-figure{margin:6px 0 8px;color:#194e58;font:13px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#today .flow-figure summary,#riverView .flow-figure summary{display:block;padding:4px 0;font:inherit;list-style:none;cursor:pointer}
+.flow-figure summary::-webkit-details-marker{display:none}
+.flow-figure summary:focus-visible{outline:3px solid #a74317;outline-offset:2px}
+.flow-head,.flow-range,.flow-axis{display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap}
+.flow-head{align-items:center;position:relative;padding-right:22px}
+.flow-head>b{margin-right:auto;font-size:15px}
+.flow-changes{display:flex;flex-wrap:wrap;gap:3px 12px}
+.flow-changes span{white-space:nowrap}
+.flow-head::after{content:"";position:absolute;right:0;top:5px;border:solid currentColor;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);margin:0 3px 3px 0}
+.flow-figure[open] .flow-head::after{transform:rotate(225deg);margin:4px 3px 0 0}
+.flow-figure[data-kind=jump] .flow-head>b,.flow-figure[data-kind=variable] .flow-head>b{color:#8b3c1c}
+.flow-plot{display:block;position:relative;margin:6px 6px 2px 0;background:#edf1eb}
+.flow-plot svg{display:block;width:100%;height:56px}
+.flow-plot i{position:absolute;right:0;width:10px;height:10px;background:#ad4914;border:1.5px solid #fffef8;transform:translate(50%,-50%) rotate(45deg)}
+.flow-axis{display:grid;grid-template-columns:1fr 1fr 1fr;color:#466457;font-size:12px}
+.flow-axis span:nth-child(2){text-align:center}
+.flow-axis span:last-child{text-align:right}
+.flow-range{justify-content:space-between;font-size:12.5px;font-weight:600;margin-top:4px}
+.flow-figure table{width:100%;border-collapse:collapse;font-size:12.5px;color:#153f36}
+.flow-figure td,.flow-figure th{padding:6px 2px;border-bottom:1px solid #ccd7cd;text-align:left}
+.flow-figure tr>:nth-last-child(-n+2){text-align:right}
+.flow-figure caption,.flow-key{font-size:12.5px;text-align:left;padding:7px 0;color:#425d52}
+.flow-figure caption{font-weight:650}
+@media(max-width:380px){
+  .flow-head,.flow-range,.flow-changes{gap:3px 7px;font-size:12px}
+  .flow-head>b{font-size:14px}
+  .flow-figure table{font-size:12px}
+}
