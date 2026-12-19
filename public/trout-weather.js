@@ -57,11 +57,12 @@
       if(b.wind<a.wind)return 'Wind eases from '+a.wind+' to '+b.wind+' mph.';
       return 'Check for lighter wind at the river.';
     }
-    if(b.rainCost<a.rainCost){
+    if(b.rainCost<a.rainCost&&b.pop<a.pop){
       return 'Precipitation chance drops from '+a.pop+'% to '+b.pop+'%.';
     }
-    if(b.air>=a.air+6)return 'Air averages '+b.air+'°F then, up from '+a.air+'°F in the earlier window.';
-    return 'Cloud cover increases from '+a.sky+'% to '+b.sky+'%.';
+    if(b.airBonus)return 'Air averages '+b.air+'°F then, up from '+a.air+'°F in the earlier window.';
+    if(b.sky>a.sky)return 'Cloud cover increases from '+a.sky+'% to '+b.sky+'%.';
+    return 'The later hours fit the current water and forecast better.';
   }
   function change(h,first,response){
     if(serious(h))return 'Check the NWS forecast. '+types[h.type]+' is possible at '+h.time+'.';
@@ -89,6 +90,7 @@
     if(!response)return check('Local river guidance is unavailable. Check the gauge and weather.');
     if(response.hold)return check(response.hold,true);
     const explain=v=>root.TroutResponse.explain(w,ahead,response,v);
+    const weatherCheck=(reason,seek=true)=>explain(check(reason,seek));
     // Preserve a cold-water recheck. Do not infer a rise in stream temperature
     // from warmer air. The paired afternoon signal is handled below.
     if(base.kind==='later'&&!base.aimHour)return base;
@@ -114,14 +116,15 @@
       // clearing when fresh flow readings could change the decision.
       if(response.watchRain&&response.rainIndex>=0&&slot.i+1>=response.rainIndex)break;
       if(slot.blocked||slot.rainCost>=4||w.temp>=61&&w.thermal.kind==='warming')continue;
-      if(response.airBonus&&w.temp<46&&slot.air-first.air>=6)slot.score+=3;
+      slot.airBonus=response.airBonus&&w.temp<46&&slot.air-first.air>=6;
+      if(slot.airBonus)slot.score+=3;
       if(slot.i===target)slot.score+=3;
       if((!best||slot.score>best.score)&&(first.blocked||slot.score>=first.score+3))best=slot;
     }
-    if(!best)return check('Strong wind limits casting. Check for a calmer stretch.',true);
+    if(!best)return weatherCheck('Strong wind limits casting. Check for a calmer stretch.');
     if(target!=null&&!best.i){
-      if(!slots.some(s=>s.i===target))return check('Recent afternoons were warmer. Recheck the afternoon forecast and gauge before leaving.');
-      return check('Recent afternoons were warmer, but today’s weather makes that window less appealing. Recheck before driving.',true);
+      if(!slots.some(s=>s.i===target))return weatherCheck('Recent afternoons were warmer. Recheck the afternoon forecast and gauge before leaving.',false);
+      return weatherCheck('Recent afternoons were warmer, but today’s weather makes that window less appealing. Recheck before driving.');
     }
     const weight=base.weight-Math.min(4,Math.round(best.cost/2));
     if(best.i){
@@ -134,15 +137,15 @@
     const turn=ahead.findIndex((h,i)=>i>0&&change(h,ahead[0],response));
     if(turn===1&&localHour>hour){
       if(w.temp>=61)return check('The weather changes within the hour. Check the water temperature and forecast.',true);
-      return check(change(ahead[turn],ahead[0],response)+' Little time left before the change.',true);
+      return weatherCheck(change(ahead[turn],ahead[0],response)+' Little time left before the change.');
     }
     if(w.temp<61&&turn>0&&!serious(ahead[turn])&&first.rainCost<4){
       return explain({kind:'go',title:'Fish before '+ahead[turn].time+' ET',reason:change(ahead[turn],ahead[0],response),
         before:turn,weight,start:0,end:Math.min(turn,2)});
     }
-    if(first.rainCost>=4)return check('Precipitation chance reaches '+first.pop+'%. No clear improvement in the hours shown.',true);
+    if(first.rainCost>=4)return weatherCheck('Precipitation chance reaches '+first.pop+'%. No clear improvement in the hours shown.');
     if(turn>0&&serious(ahead[turn]))return check(change(ahead[turn],ahead[0],response));
-    if(first.windCost>=4)return check('Wind may make casting difficult. Check for a sheltered stretch.',true);
+    if(first.windCost>=4)return weatherCheck('Wind may make casting difficult. Check for a sheltered stretch.');
     return explain({...base,weight,start:0,end:2});
   }
   function details(row){

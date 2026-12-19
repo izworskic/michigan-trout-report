@@ -540,6 +540,7 @@ test('the same water can favor now, two hours later, or a recheck as weather cha
   assert.match(earlier.window.reason,/Rain possible/);
   const closing=weatherTrip(h=>period(h,1,7,wet),49,ten+30*60000);
   assert.equal(closing.window.kind,'check');assert.match(closing.window.reason,/Little time/);
+  assert.match(closing.window.reason,/Below Croton Dam.*steady.*Rain possible/);
   const later=weatherTrip(h=>period(h,0,2,wet));
   assert.equal(later.window.kind,'later');assert.equal(later.window.start,2);
   assert.match(later.window.reason,/75% to 12%/);

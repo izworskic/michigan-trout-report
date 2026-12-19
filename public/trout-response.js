@@ -28,7 +28,7 @@
   const rain=h=>h.type==='rain'&&h.pop>=35;
   const cfs=n=>n.toLocaleString('en-US',{maximumFractionDigits:2})+' cfs';
   function movement(t){
-    const recent=Math.abs(t.two)>=3;
+    const recent=Math.abs(t.two)>=3&&(t.penalty!==5||Math.abs(t.two)>=8);
     const delta=recent?t.two:t.six;
     return (delta>0?'up ':'down ')+Number(Math.abs(delta).toFixed(1))+'% in '+(recent?'two':'six')+' hours';
   }
@@ -64,8 +64,7 @@
     const flow=p.at+', flow ';
     if(dam&&Math.abs(t.two)>=3){
       response.hold=flow+'is '+movement(t)+'. Look for it to settle before heading out.';
-    }else if(!response.hold&&rainIndex>=0&&rainIndex<2&&
-      (runoff||(!dam&&(rising||high)))){
+    }else if(!response.hold&&rainIndex>=0&&rainIndex<2&&response.watchRain){
       const state=rising?'is already '+movement(t):high?'is above the usual range':'can change quickly with runoff';
       response.hold=flow+state+'. Rain is possible at '+hours[rainIndex].time+
         '. Check the next flow readings before picking a time.';
@@ -75,10 +74,11 @@
   function explain(w,hours,r,v){
     const p=profile(w.station);
     const {trend:t,thermal:temp}=w;
-    if(v.start==null)return v;
     const lead=p.at+', ';
     const current=lead+'flow '+(t.kind==='steady'?'is steady at '+cfs(w.flow):
       t.kind==='level'?'is leveling off at '+cfs(w.flow):'is '+movement(t));
+    if(v.kind==='check')return {...v,reason:current+'. '+v.reason};
+    if(v.start==null)return v;
     const showers=hours.find(h=>rain(h)&&h.pop<60);
     const warmer=w.temp<46&&!r.airBonus&&hours.some(h=>h.air>=hours[0].air+6);
     let reason=v.reason;
@@ -93,7 +93,7 @@
         reason=current+'. The '+showers.pop+'% rain chance at '+showers.time+' tells us little about the next release.';
       }else if(warmer){
         reason=lead+'the water is '+w.temp+'°F. '+(p.kind==='groundwater'?
-          'Groundwater can temper a warm spell. ':'')+'Warmer air alone is a poor reason to wait.';
+          'Groundwater can slow the warming. ':'')+'Warmer air alone is a poor reason to wait.';
       }else if(p.kind==='tailwater'){
         reason=current+'. Check the dam gauge again on arrival.';
       }else if(p.kind==='downstream'){
@@ -122,7 +122,8 @@
     if(t?.penalty)return note+' '+t.note;
     if(temp?.kind==='variable')return note+' Recent water temperatures have been uneven.';
     if(temp?.days.length>=2&&w.temp<46)
-      return note+' The water gained at least 0.5°F on '+temp.warmer+' of '+temp.days.length+' recent afternoons.';
+      return note+(temp.warmer?' The water gained at least 0.5°F on '+temp.warmer+' of '+temp.days.length+' recent afternoons.':
+        ' None of the last '+temp.days.length+' measured afternoons gained 0.5°F over the morning.');
     if(!t)return note+' Check for a fresh flow trend here.';
     if(p.kind==='runoff')return note+' The Rifle can rise quickly after rain. Look for a turn in the last two hours.';
     if(p.kind==='groundwater')return note+' Springs can keep this stretch cool. Check the water with a thermometer.';
