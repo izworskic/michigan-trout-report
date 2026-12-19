@@ -34,8 +34,9 @@
     const relative=other&&w.temp-other.water.temp;
     const otherStation=other?other.water.gauge.toLowerCase().startsWith('near ')?
       'on the '+other.title+' near '+other.water.gauge.slice(5).split(' · ')[0]:'at '+other.place:'';
-    const difference=relative>0?' Water here is '+relative+'°F warmer than '+esc(otherStation)+'.':'';
-    return '<p class="trip-why">'+row.reason+(relative>0 && w.temp<52?difference:'')+'</p>'+
+    const difference=relative>0 && w.temp<52?'Water here is '+fmt(relative)+'°F warmer than '+esc(otherStation)+'.':'';
+    const reason=!row.window||w.trend?.note||!row.normal?row.reason:difference;
+    return (reason?'<p class="trip-difference">'+reason+'</p>':'')+
       '<p class="trip-hatch">'+timing(row)+esc(T.tactic(row))+'</p>';
   }
   function strip(w){
@@ -55,35 +56,43 @@
     return `<p class="trip-rule"><strong>${esc(note.headline)}</strong>${release}
       ${note.hook?' · Special hook limits apply':''} · ${dnr}</p>`;
   }
-  function primary(row,other,first){
+  function backup(row,now){
+    const p=T.otherRiver(data,row,now);
+    if(!p)return '';
+    return `<a class="temp-other" href="${mapLink(p)}">If leaving now, try ${esc(p.title)} · ${esc(p.place)} (${p.water.temp}°F) →</a>`;
+  }
+  function primary(row,other,first,now){
     const w=row.water;
     const pct=!row.pct?'At median':Math.abs(row.pct)+'% '+(row.pct>0?'above':'below')+' median';
     const same=w.flowAt===w.tempAt;
     const crossDay=M.day(Date.parse(w.flowAt))!==M.day(Date.parse(w.tempAt));
     const measuredAt=t=>crossDay?fullTime(t):time(t)+' ET';
     return `<article class="trip-result">
-      <div class="trip-kicker">${first?'First choice':'Your comparison'} · ${esc(row.place)}</div>
+      <div class="trip-kicker">${first&&row.window?.kind!=='switch'?'First choice':'Your comparison'} · ${esc(row.place)}</div>
       <h3 id="tripName" tabindex="-1">${esc(row.title)}</h3>
       <p class="trip-reach">${esc(row.rule.reach)} · ${esc(row.rule.label)}</p>
+      ${root.TroutTemperature?.verdict(row)||''}
       <div class="trip-water">
         <div><span>Water temperature</span><strong>${w.temp}°F</strong>${same?'':'<small>'+measuredAt(w.tempAt)+'</small>'}</div>
         <div><span>Flow · ${pct}</span><strong>${fmt(w.flow)} <small>cfs</small></strong>${same?'':'<small>'+measuredAt(w.flowAt)+'</small>'}</div>
       </div>
+      ${w.thermal?root.TroutTemperature.details(w):''}
       ${w.trend?root.TroutFlow.figure(w):`${strip(w)}
       <div class="trip-scale"><span>Usual ${fmt(w.low)}–${fmt(w.high)} cfs</span><span>Median ${fmt(w.median)} cfs</span></div>
       <div class="trip-note">Flow trend unavailable. We need six hours of consecutive readings and a recent update.</div>`}
       <div class="trip-stamp">${station(w)} · ${esc(w.gauge)}${same?' · '+fullTime(w.flowAt):crossDay?'':' · '+fullTime(w.flowAt).split(',')[0]}</div>
-      ${advice(row,other)}
       ${rules(row)}
       <div class="trip-action"><a class="trip-go" href="${mapLink(row)}">Map &amp; rules at ${esc(row.place)} →</a></div>
+      ${backup(row,now)}
+      ${advice(row,other)}
       <p class="trip-note">At the gauge only. Confirm access, closures and posted limits.</p>
     </article>`;
   }
   function alternative(p,best){
     const w=p.water;
     return `<button type="button" class="trip-alt" data-select="${esc(p.id)}">
-      <span><strong>${esc(p.title)}</strong>${esc(p.place)}</span>
-      <span><b>${w.temp}°F · ${fmt(w.flow)} cfs</b>${best?'First choice':p.normal?'Usual flow':w.flow>w.median?'Above usual':'Below usual'}<br>${esc(w.trend?.short||'Trend unavailable')}</span>
+      <span><strong>${esc(p.title)}</strong>${esc(p.place)}<em>${esc(p.window?.title)}</em></span>
+      <span><b>${best?'First choice · ':''}${w.temp}°F · ${fmt(w.flow)} cfs</b>${esc(w.thermal?.short||'Temperature trend unavailable')}<br>Flow · ${esc(w.trend?.short||'Trend unavailable')}</span>
     </button>`;
   }
   function skipped(p){
@@ -91,7 +100,7 @@
     const t=w?.trend;
     const changes=t?[t.short,t.recentTurn?t.sixText+' in 6h':'',t.day!=null?t.dayText+' in 24h':'']:[w?.flow>0?'Trend unavailable':''];
     const detail=[w?.flow!=null?fmt(w.flow)+' cfs':'',w?.temp!=null?w.temp+'°F':'',w?.median!=null?'Median '+fmt(w.median)+' cfs':'',
-      ...changes].filter(Boolean).join(' · ');
+      w?.thermal?'Water '+w.thermal.short:'',changes[0]?'Flow '+changes.filter(Boolean).join(' · '):''].filter(Boolean).join(' · ');
     const summary=p.rule?.fishing && !['review','gear','unknown'].includes(p.state)?esc(p.rule.headline)+' · ':'';
     return `<li data-reason="${p.state}"><a href="${mapLink(p)}">${esc(p.title)} · ${esc(p.place)} →</a>
       <p>${summary}${esc(p.reason)}</p>${!detail?'':'<small>'+detail+' · '+station(w)+' · '+fullTime(w.flowAt||w.tempAt)+(w.flowAt&&w.tempAt&&w.flowAt!==w.tempAt?' · Temp '+fullTime(w.tempAt):'')+'</small>'}</li>`;
@@ -123,10 +132,13 @@
     else if(!valid)statusText=busy?'Checking the latest USGS readings…':problem;
     else if(!good.length)statusText='No stretch meets all the checks'+current+'.';
     if(status.textContent!==statusText)status.textContent=statusText;
-    const html=main?primary(main,alternatives[0],main===good[0]):
+    const excluded=river.value==='all'?null:rest.find(p=>['hot','warm','warming','cold'].includes(p.state));
+    const html=main?primary(main,alternatives[0],main===good[0],now):
       `<div class="trip-empty"><h3>${river.value==='all'?'Check before you go':esc(titles.get(river.value))}</h3>
        <p>${!ruleWindow?'The reviewed dates have ended.':!valid?'No current recommendation is available.':
-       'See the conditions and rules for each stretch below.'} ${dnr}</p>
+       excluded?esc(excluded.place)+' · '+esc(excluded.reason):'See the conditions and rules for each stretch below.'} ${dnr}</p>
+       ${excluded?.water.thermal?'<div class="trip-stamp">'+station(excluded.water)+' · '+fullTime(excluded.water.tempAt)+'</div>'+root.TroutTemperature.details(excluded.water):''}
+       ${excluded?backup(excluded,now):''}
        ${river.value==='all'&&gear.value==='any'?'<a class="trip-go" href="/map.html">Browse the stream map →</a>':'<button class="trip-go" type="button" data-reset>Compare all waters and methods</button>'}</div>`;
     replace(lead,html);
     const moreHtml=alternatives.length?'<h3>Compare stretches</h3>'+alternatives.map(p=>alternative(p,p===good[0])).join('')+

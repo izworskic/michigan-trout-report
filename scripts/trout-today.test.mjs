@@ -9,9 +9,11 @@ import '../public/trout-system-places.js';
 import '../public/trout-systems.js';
 import '../public/trout-reaches.js';
 import '../public/trout-flow.js';
+import '../public/trout-temperature.js';
 import '../public/trout-today.js';
 import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
-import {parseFlowHistory,parseLiveObservations,flowTrace} from '../lib/usgs.js';
+import {parseFlowHistory,parseTemperatureHistory,parseLiveObservations,flowTrace,temperatureTrace} from '../lib/usgs.js';
+import {temperatureEvidence,fahrenheit} from '../lib/trout-temperature.js';
 
 const {TroutToday:T,TroutReaches:M}=globalThis;
 const now=Date.parse('2026-12-19T13:00:00Z'),H=3600000;
@@ -147,16 +149,18 @@ test('Detroit date, guide cutoff, old snapshot, season and gear exceptions updat
   assert.ok(T.assess(feed(aug),'pigeon',96,2,'fly',aug).eligible);
   assert.ok(!T.compare(null,{now:aug}).some(x=>x.eligible));
 });
-test('live endpoint uses three bounded public requests, no caller-supplied IDs, and caches shared results',async t=>{
+test('live endpoint uses four bounded public requests, no caller-supplied IDs, and caches shared results',async t=>{
   const requests=[],dt=new Date();
-  let historyDown=false;
+  let missingSensor=null;
   t.mock.method(globalThis,'fetch',async url=>{
     requests.push(url);
     const normal=url.includes('observationNormals');
     const properties={monitoring_location_id:'USGS-04121970'};
     if(url.includes('/continuous/items')){
-      if(historyDown)throw Error('History offline');
-      const records=Array.from({length:97},(_,i)=>observation(i,{time:date(+dt-H-i*H/4)}));
+      const code=new URL(url).searchParams.get('parameter_code');
+      if(missingSensor===code)throw Error('History offline');
+      const make=code==='00010'?thermometer:observation;
+      const records=Array.from({length:97},(_,i)=>make(i,{time:date(+dt-H-i*H/4)}));
       return {ok:true,json:async()=>collection(records)};
     }
     const data=normal?{...properties,data:[{parameter_code:'00060',unit_of_measure:'ft^3/s',parent_statistic_id:'00003',
@@ -165,28 +169,36 @@ test('live endpoint uses three bounded public requests, no caller-supplied IDs, 
     const values=normal?[data]:[['00060','ft^3/s','105'],['00010','degC','10']].map(([parameter_code,unit_of_measure,value])=>({
       ...properties,parameter_code,unit_of_measure,value,time:date(+dt-H),statistic_id:'00011',time_series_id:'croton'}));
     return {ok:true,json:async()=>({type:'FeatureCollection',next:null,links:[],numberReturned:values.length,
-      features:values.map(properties=>({type:'Feature',properties}))})};
+      features:values.map(properties=>({type:'Feature',properties,geometry:{type:'Point',coordinates:[-85.66,43.45]}}))})};
   });
   const call=async()=>{
     const res={setHeader(k,v){this[k]=v;},status(x){this.code=x;return this;},json(x){this.payload=x;}};
     await handler({method:'GET',query:{station:'99999999'}},res);return res;
   };
   const [a,b]=await Promise.all([call(),call()]);await call();
-  assert.equal(a.code,200);assert.equal(b.code,200);assert.equal(requests.length,3);
+  assert.equal(a.code,200);assert.equal(b.code,200);assert.equal(requests.length,4);
   assert.ok(requests.every(s=>s.startsWith('https://api.waterdata.usgs.gov/')&&!s.includes('99999999')));
   assert.match(a['Cache-Control'],/s-maxage=/);
   for(const p of T.places.filter(p=>p.station))assert.ok(requests.every(url=>url.includes(p.station)));
   const d=a.payload;
   assert.equal(croton(d,Date.now()).water.temp,50);
-  const url=new URL(requests.find(s=>s.includes('/continuous/items')));
-  assert.equal(url.searchParams.get('parameter_code'),'00060');
-  const [from,to]=url.searchParams.get('datetime').split('/').map(Date.parse);
-  assert.equal(to-from,26*H);
+  for(const [code,hours] of [['00060',26],['00010',90]]){
+    const url=new URL(requests.find(s=>s.includes('/continuous/items')&&s.includes('parameter_code='+code+'&')));
+    const [from,to]=url.searchParams.get('datetime').split('/').map(Date.parse);
+    assert.equal(to-from,hours*H);
+  }
   assert.equal(croton(d,Date.now()).water.trend.dayText,'−31.4%');
+  assert.equal(croton(d,Date.now()).water.thermal.full,0);
+  assert.ok(croton(d,Date.now()).water.thermal.light.sunriseMin>0);
   assert.equal(d.rivers.find(r=>r.id==='boardman').allGauges[0].conditions.tempF,null);
-  historyDown=true;
+  missingSensor='00060';
   const partial=croton(await snapshot(),Date.now());
   assert.ok(partial.eligible);assert.equal(partial.water.trend,null);
+  assert.equal(partial.water.thermal.kind,'steady');assert.equal(partial.window.kind,'check');
+  missingSensor='00010';
+  const noTemp=croton(await snapshot(),Date.now());
+  assert.ok(noTemp.eligible&&noTemp.water.trend);assert.equal(noTemp.water.thermal,null);
+  assert.equal(noTemp.window.kind,'check');
   t.mock.method(globalThis,'fetch',async()=>{throw Error('Outage');});
   const failure=await snapshot();
   assert.ok(!T.compare(failure).some(p=>p.eligible));
@@ -219,6 +231,7 @@ const observation=(i,extra={})=>({type:'Feature',properties:{
   monitoring_location_id:'USGS-'+station,parameter_code:'00060',unit_of_measure:'ft^3/s',
   time_series_id:'croton',statistic_id:'00011',time:date(end-i*H/4),value:String(105+i*.5),
   qualifier:null,approval_status:'Provisional',...extra}});
+const thermometer=(i,extra={})=>observation(i,{parameter_code:'00010',unit_of_measure:'degC',value:'10',...extra});
 const collection=features=>({type:'FeatureCollection',features,numberReturned:features.length,links:[]});
 const history=()=>Array.from({length:97},(_,i)=>observation(i));
 const current=parseLiveObservations(collection([observation(0)]),[station],now)[station];
@@ -307,4 +320,121 @@ test('sharp movement can break a close call without inventing a better rating fo
   assert.equal(first(),176);
   d.rivers[0].allGauges[0].conditions.trace.values=ramp(110,105);
   assert.equal(first(),156);assert.equal(croton(d).score,croton(feed()).score);
+});
+
+test('temperature requires its own exact series, valid units and a continuous record including zero Celsius',()=>{
+  const rows=Array.from({length:97},(_,i)=>thermometer(i,{value:'0'}));
+  const live=parseLiveObservations(collection([rows[0]]),[station],now)[station];
+  const series=xs=>parseTemperatureHistory(collection(xs),[station],now);
+  const evidence=temperatureEvidence(live,series(rows),now,M.day(now));
+  assert.deepEqual(evidence.values,Array(97).fill(32));
+  assert.equal(evidence.light,null);
+  assert.equal(fahrenheit(null),null);assert.equal(fahrenheit(5.4),41.7);
+  for(const extra of [{parameter_code:'00060'},{unit_of_measure:'degF'},{statistic_id:'00003'},
+    {time_series_id:'another'},{value:null},{value:-2},{value:36},{qualifier:'ICE'},{approval_status:'Rejected'}]){
+    const xs=rows.slice();xs[3]=thermometer(3,{value:'0',...extra});
+    assert.equal(temperatureTrace(live,series(xs),now),null);
+  }
+  assert.equal(temperatureTrace(live,series([...rows,thermometer(4)]),now),null);
+  assert.equal(temperatureTrace({...live,temp_c:.001},series(rows),now),null);
+  assert.equal(temperatureTrace(live,series(rows),end+2*H+1),null);
+  assert.equal(temperatureTrace(live,series(rows.slice(0,96)),now).values.length,25);
+  assert.throws(()=>parseTemperatureHistory({...collection(rows),next:'page'},[station],now),/Incomplete/);
+});
+
+test('morning and afternoon use complete paired Michigan hours across both daylight changes',()=>{
+  for(const [stamp,start] of [['2026-03-09T14:00Z',12],['2026-11-02T15:00Z',13]]){
+    const t=Date.parse(stamp),day=M.day(t),prior=M.day(t-24*H);
+    const morning=Date.parse(prior+'T00:00Z')+start*H;
+    const rows=Array.from({length:360},(_,i)=>{
+      const at=t-i*H/4,offset=(at-morning)/H;
+      const value=offset>=0&&offset<2?(offset<1?3:5):offset>=5&&offset<7?6:10;
+      return thermometer(i,{time:date(at),value});
+    });
+    const live=parseLiveObservations(collection([rows[0]]),[station],t)[station];
+    const records=()=>temperatureEvidence(live,parseTemperatureHistory(collection(rows),[station],t),t,day);
+    assert.deepEqual(records().days[0],{day:prior,morning:39.2,afternoon:42.8});
+    assert.equal(records().days.length,3);
+    rows.find(row=>row.properties.time===date(morning)).properties.qualifier='ESTIMATED';
+    assert.equal(records().days.length,2);
+    assert.equal(records().values.length,97);
+  }
+});
+
+const ten=now+2*H;
+const warmDays=[18,17,16].map((d,i)=>({day:'2026-12-'+d,morning:40,afternoon:[40.5,41,39][i]}));
+function setTraces(g,values,days=[]){
+  const c=g.conditions,station=g.id;
+  c.tempF=values.at(-1);
+  c.trace={station,end:c.observationTimes.flow,values:Array(97).fill(c.flow)};
+  c.temperature={station,end:c.observationTimes.temp_c,values,days,light:{sunriseMin:490,sunsetMin:1020}};
+  return c;
+}
+function withWater(values,days=[],time=ten){
+  const d=feed(time);
+  setTraces(d.rivers[0].allGauges[0],values,days);
+  return d;
+}
+const waterRow=(values,days,time=ten)=>croton(withWater(values,days,time),time);
+test('same cold reading can mean leave now, wait for a warmer afternoon, check again or change rivers',()=>{
+  const steady=Array(97).fill(42),go=waterRow(steady);
+  assert.equal(go.window.kind,'go');assert.equal(go.water.thermal.full,0);
+  const wait=waterRow(steady,warmDays);
+  assert.match(wait.window.title,/1–3 pm/);assert.match(wait.window.reason,/2 of 3/);
+  for(const days of [[warmDays[0]],[warmDays[0],warmDays[0],warmDays[1]],
+    [warmDays[0],{day:'2026-12-19',morning:40,afternoon:47}]]){
+    assert.equal(waterRow(steady,days).window.kind,'go');
+  }
+  const rising=waterRow(ramp(40,42));
+  assert.equal(rising.water.thermal.full,null);assert.equal(rising.water.thermal.two,.7);
+  assert.equal(rising.water.thermal.kind,'warming');assert.match(rising.window.title,/11 am/);
+  const afternoon=waterRow(ramp(40,42),warmDays,ten+2*H);
+  assert.ok(afternoon.hatch.active);assert.equal(afternoon.window.kind,'go');
+  const cooling=[...ramp(39,43,16),...ramp(43,42,8).slice(1)];
+  assert.equal(waterRow(cooling).water.thermal.kind,'cooling');
+  assert.match(waterRow(cooling,warmDays).window.title,/noon/);
+  assert.equal(waterRow(cooling,warmDays,ten+3*H).window.kind,'switch');
+  const noon=ten+2*H,d=withWater(steady,warmDays,noon);
+  d.windows=[];
+  assert.equal(croton(d,noon).window.kind,'later');assert.doesNotMatch(croton(d,noon).window.reason,/at noon/);
+});
+test('daylight, unstable water, fast flow, stale or mismatched traces prevent a go-now window',()=>{
+  const steady=Array(25).fill(52);
+  assert.match(waterRow(steady,[],now).window.title,/sunrise/);
+  assert.equal(waterRow(steady,[],ten+6.5*H).window.kind,'late');
+  assert.match(waterRow(steady,[],ten+8*H).window.title,/ended/);
+  for(const bad of [{light:null},{light:{sunriseMin:600,sunsetMin:400}},{station:'04124200'},
+    {end:date(ten)},{values:Array(25).fill(53)},{values:[null,...steady.slice(1)]},{values:steady.slice(1)}]){
+    const d=withWater(steady);Object.assign(d.rivers[0].allGauges[0].conditions.temperature,bad);
+    assert.equal(croton(d,ten).window.kind,'check');
+  }
+  const d=withWater(steady),c=d.rivers[0].allGauges[0].conditions;
+  c.temperature.end=c.observationTimes.temp_c=date(ten-2*H);
+  assert.equal(croton(d,ten).window.kind,'go');
+  assert.equal(croton(d,ten+1).window.kind,'check');
+  c.trace.values=ramp(80,105);assert.equal(croton(d,ten).window.kind,'check');
+  const spike=steady.slice();spike[19]=54;
+  assert.equal(waterRow(spike).window.kind,'check');
+  assert.equal(waterRow(ramp(60,63)).state,'warming');
+  assert.equal(waterRow(ramp(65,63)).window.kind,'go');
+  assert.equal(waterRow(ramp(66,64.5)).state,'warm');
+  assert.equal(waterRow(ramp(70,68)).state,'hot');
+  assert.equal(waterRow(ramp(35,37.9)).state,'cold');
+});
+test('a replacement needs a different river, compatible temperature, open season, method and go-now evidence',()=>{
+  const d=withWater(ramp(61,64));
+  const pick=method=>T.otherRiver(d,croton(d,ten,method),ten);
+  setTraces(d.rivers[3].allGauges[0],Array(25).fill(54)); // Pigeon is closed
+  setTraces(d.rivers[2].allGauges[0],Array(25).fill(53)); // flies only
+  assert.equal(pick('bait'),null);
+  assert.equal(pick('fly').key,'north-branch');
+  const alt=setTraces(d.rivers[1].allGauges[0],Array(25).fill(48));
+  assert.equal(pick('bait').id,176);assert.equal(pick('bait').method,'bait');
+  setTraces(d.rivers[0].allGauges[0],Array(25).fill(36));
+  assert.equal(pick('bait').id,176);
+  setTraces(d.rivers[0].allGauges[0],Array(25).fill(42),warmDays);
+  assert.equal(pick('bait').id,176);
+  alt.temperature=null;
+  assert.equal(pick('bait'),null);
+  assert.equal(T.otherRiver(d,croton(d,ten,'fly'),ten+H+1),null);
 });

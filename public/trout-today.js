@@ -117,12 +117,13 @@
       low:baseline?p25:null,high:baseline?p75:null,flowAt:flow==null?null:c.observationTimes.flow,
       tempAt:temp==null?null:c.observationTimes.temp_c};
     water.trend=root.TroutFlow?.trend(c?.trace,water,now)??null;
+    water.thermal=root.TroutTemperature?.trend(c?.temperature,water,now,data.day)??null;
     return water;
   }
   function assess(data,key,id,side,method='any',now=Date.now()){
     const b=M.branches[key],stop=M.select(key,id);
     const rule=M.rules(key,side,M.day(now),now);
-    const result={rule,method,eligible:false};
+    const result={key,rule,method,eligible:false};
     const out=(state,reason)=>({...result,state,reason});
     if(!b||!stop||!b.mapped.includes(stop))return out('review','The location is still under review.');
     if(!rule)return out('unknown',!M.rules(key,0,M.day(now),now)?
@@ -148,7 +149,10 @@
     const {temp,flow,median,low,high,oxygen}=g;
     // Adverse readings stand on their own. Missing information never earns a ranking.
     if(temp!=null&&temp>=68)return out('hot',temp+'°F at the gauge. Give trout a break and look for cooler water.');
-    if(temp!=null&&temp>=65)return out('warm',temp+'°F at the gauge. Check for cooler water before targeting trout.');
+    // Keep the old whole-degree warm-water guard when showing tenths.
+    if(temp!=null&&Math.round(temp)>=65)return out('warm',temp+'°F at the gauge. Check for cooler water before targeting trout.');
+    if(temp>=63 && g.thermal?.kind==='warming')
+      return out('warming',temp+'°F and warming toward our cutoff. Choose cooler water.');
     if(oxygen!=null&&oxygen<5)return out('oxygen','Low dissolved oxygen at the gauge. Give trout a break.');
     if(flow===0)return out('flow','Zero flow reported. Check the gauge before planning a trip.');
     if(flow!=null&&median!=null&&(flow>1.5*median||flow<0.5*median))
@@ -160,17 +164,18 @@
     if(Math.abs(Date.parse(g.flowAt)-Date.parse(g.tempAt))>2*H)
       return out('gap','Flow and temperature were measured more than two hours apart.');
     const hatch=hatchAt(data.windows,temp,now,key);
+    const window=root.TroutTemperature?.timing(g,hatch,hour(now),now);
     const normal=flow>=low&&flow<=high;
     const ratio=flow/median;
     const pct=Math.round((ratio-1)*100);
     // Internal ordering only. Temperature and relative flow dominate. An insect
     // window breaks close comparisons without rescuing an unsuitable reading.
     const score=40-Math.max(0,52-temp)*1.6-Math.max(0,temp-60)*2
-      +(normal?12:0)-Math.abs(1-ratio)*23+(hatch?(hatch.active?5:3):0)-(g.trend?.penalty||0);
+      +(normal?12:0)-Math.abs(1-ratio)*23+(hatch?(hatch.active?5:3):0)-(g.trend?.penalty||0)+(window?.weight||0);
     const flowText=normal?'within its usual range':flow>high?'above its usual range':'below its usual range';
     const reason=(temp<46?'Cold water. ':temp>=61?'Watch for warming. ':'')+
       (g.trend?.note||'Flow is '+flowText+' for this date.');
-    return {...result,eligible:true,state:'consider',score,reason,hatch,pct,normal};
+    return {...result,eligible:true,state:'consider',score,reason,hatch,pct,normal,window};
   }
   function tactic(row){
     if(!row.eligible)return '';
@@ -183,7 +188,20 @@
   }
   function compare(data,{water='all',method='any',now=Date.now()}={}){
     return places.filter(p=>water==='all'||p.key===water).map(p=>({...p,...assess(data,p.key,p.id,p.side,method,now)}))
-      .sort((a,b)=>Number(b.eligible)-Number(a.eligible)||(b.score||0)-(a.score||0)||a.title.localeCompare(b.title));
+      .sort((a,b)=>Number(b.eligible)-Number(a.eligible)||
+        Number(a.window?.kind==='switch')-Number(b.window?.kind==='switch')||
+        (b.score||0)-(a.score||0)||a.title.localeCompare(b.title));
+  }
+  // Offer an actual open alternative, retaining tackle and the same clock.
+  // A second listing on the same river is not a change of water.
+  function otherRiver(data,row,now=Date.now()){
+    const cool=['warm','hot','warming'].includes(row?.state);
+    const warm=row?.state==='cold'||row?.window?.kind==='switch';
+    if(!cool&&!warm&&row?.window?.kind!=='later')return null;
+    const w=row.water;
+    return compare(data,{method:row.method,now}).find(p=>p.eligible && p.window?.kind==='go' &&
+      p.water.station!==w.station && M.branches[p.key].river!==M.branches[row.key].river &&
+      (cool?p.water.temp<=60:warm?p.water.temp>w.temp:p.water.temp>=w.temp))||null;
   }
   async function load(){
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10500);
@@ -194,5 +212,5 @@
       return valid(data,Date.now())?data:null;
     }catch{return null;}finally{clearTimeout(timer);}
   }
-  root.TroutToday={coverage,fullTime,places,methods,load,assess,compare,valid,tactic};
+  root.TroutToday={coverage,fullTime,places,methods,load,assess,compare,valid,tactic,otherRiver};
 })(globalThis);

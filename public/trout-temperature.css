@@ -1,0 +1,29 @@
+#today .temp-call,#riverView .temp-call{margin:10px 0 7px;padding:7px 10px;border-left:3px solid #2b7361;background:#e5eee4;font:14px/1.36 system-ui,sans-serif;color:#163f36}
+#today .temp-call:not([data-window=go]),#riverView .temp-call:not([data-window=go]){background:#f5edda;border-color:#a04b1e;color:#633413}
+.temp-call b{font-weight:730}
+.temp-detail,.temp-gap{font:13px/1.4 system-ui,sans-serif;color:#644020;font-variant-numeric:tabular-nums;border-bottom:1px solid #c9d4c7}
+.temp-gap{padding:8px 0}
+#today .temp-detail summary,#riverView .temp-detail summary{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:44px;padding:6px 22px 6px 0;list-style:none;cursor:pointer;font:inherit}
+.temp-detail summary::-webkit-details-marker{display:none}
+.temp-detail summary>b{font-size:15px;margin-right:auto}
+.temp-detail summary span{white-space:nowrap}
+.temp-detail summary:focus-visible{outline:3px solid #a74317;outline-offset:2px}
+.temp-detail summary::after{content:"";position:absolute;top:calc(50% - 6px);right:3px;border:solid currentColor;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg)}
+.temp-detail[open] summary::after{transform:rotate(225deg);top:calc(50% - 2px)}
+.temp-detail svg{width:100%;height:52px;display:block;background:#f3ecdc}
+.temp-scale{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0 6px}
+.temp-detail table{width:100%;border-collapse:collapse;color:#153f36;font-size:12.5px}
+.temp-caption,.temp-detail caption{font-weight:670;text-align:left;padding:6px 0}
+.temp-detail td,.temp-detail th{border-bottom:1px solid #ccd7cd;padding:5px 1px;text-align:right}
+.temp-detail tr>:first-child{text-align:left}
+.temp-key{font-size:12.5px;color:#425d52;padding:8px 0 12px}
+#today .trip-water{margin:9px 0 0}
+#today .trip-stamp{margin:3px 0 8px}
+#today .trip-difference{font-size:14px;line-height:1.4;margin-top:10px}
+#today .temp-other,#riverView #tripOnMap .temp-other{display:block;min-height:44px;padding:10px 0;font-weight:630;font-size:14px;text-underline-offset:3px}
+#today .trip-alt span:nth-child(2){max-width:52%}
+#today .trip-alt em{display:block;color:#5c422d;font-weight:660;font-style:normal;padding-top:3px}
+@media(max-width:380px){
+  #today .temp-detail summary,#riverView .temp-detail summary{gap:3px 7px;font-size:12px}
+  .temp-detail summary>b{font-size:14px}
+}

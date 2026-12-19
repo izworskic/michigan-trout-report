@@ -221,7 +221,7 @@
     const box=el('tripOnMap');
     const hide=()=>{box.hidden=true;box.textContent='';tripHTML='';};
     if(!planner||date!==today()||held()||side==null||b.tributary)return hide();
-    const row=planner.assess(tripData,key,place[0],side,method);
+    const now=Date.now(),row=planner.assess(tripData,key,place[0],side,method,now);
     if(['closed','unknown','unmeasured','remote','access','review'].includes(row.state))return hide();
     if(row.state==='unavailable' && observations==='pending')return hide();
     const w=row.water;
@@ -232,12 +232,17 @@
     const observed=w&&row.eligible?(w.flowAt===w.tempAt?planner.fullTime(w.flowAt):
       'Flow '+planner.fullTime(w.flowAt)+' · Temperature '+planner.fullTime(w.tempAt)):'';
     const trend=w?.trend?root.TroutFlow.figure(w):w?.flow>0?'<p class="sub">Flow trend unavailable. Recent gauge history is incomplete or too old.</p>':'';
-    const summary=row.eligible?`<p>${w.temp}°F · ${w.flow.toLocaleString('en-US')} cfs · ${esc(w.gauge)}</p>
-      ${trend}
-      <p>${row.reason} ${esc(timing+planner.tactic(row))}</p>
+    const temp=row.window&&!w.thermal?'':root.TroutTemperature?.details(w)||'';
+    const other=planner.otherRiver(tripData,row,now);
+    const backup=other?`<a class="temp-other" href="${esc(other.link+(method==='any'?'':'&method='+method))}">If leaving now, try ${esc(other.title)} · ${esc(other.place)} (${other.water.temp}°F) →</a>`:'';
+    const summary=row.eligible?`${root.TroutTemperature?.verdict(row)||''}
+      <p>${w.temp}°F · ${w.flow.toLocaleString('en-US')} cfs · ${esc(w.gauge)}</p>
+      ${temp}${trend}
+      <p>${!row.window||w.trend?.note||!row.normal?row.reason+' ':''}${esc(timing+planner.tactic(row))}</p>
       <div class="sub">${esc(observed)}</div>`:
-      '<p>'+esc(row.reason)+'</p>'+(w?.trend?'<p>'+esc(w.gauge)+' · '+w.flow.toLocaleString('en-US')+' cfs · '+esc(planner.fullTime(w.flowAt))+'</p>':'')+trend;
-    const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}<a href="${comparison}">Compare today’s stretches →</a>`;
+      '<p>'+esc(row.reason)+'</p>'+(w?.thermal?'<p>'+w.temp+'°F · '+esc(planner.fullTime(w.tempAt))+'</p>':'')+temp+
+        (w?.trend?'<p>'+esc(w.gauge)+' · '+w.flow.toLocaleString('en-US')+' cfs · '+esc(planner.fullTime(w.flowAt))+'</p>':'')+trend;
+    const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}${backup}<a href="${comparison}">Compare today’s stretches →</a>`;
     // Keep the gauge readings open and preserve keyboard focus on a minute tick.
     if(tripHTML!==html){box.innerHTML=html;tripHTML=html;}
     box.hidden=false;

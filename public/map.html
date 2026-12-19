@@ -140,7 +140,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Michigan Trout Stream Map: USGS Gauges and Trout Trails">
 <meta name="twitter:description" content="Search Michigan trout streams, lakes and DNR Trout Trails listings. See dated USGS flow and water temperature at individual gauges and check the DNR rules for your stretch.">
-<link rel="stylesheet" href="/trout-flow.css?v=20261219-6">
+<link rel="stylesheet" href="/trout-flow.css?v=20261219-7">
+<link rel="stylesheet" href="/trout-temperature.css?v=20261219-7">
 </head>
 <body>
 <main id="riverView"><div class="pending"><p>Opening the river map…</p><a href="/map.html">Browse the statewide map</a></div></main>
@@ -209,15 +210,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 <script src="/trout-systems.js?v=20261219-3"></script>
 <script src="/trout-reaches.js?v=20261219-3"></script>
 <script src="/trout-map.js?v=20261219-4"></script>
-<script src="/trout-flow.js?v=20261219-6"></script>
-<script src="/trout-today.js?v=20261219-6"></script>
+<script src="/trout-flow.js?v=20261219-7"></script>
+<script src="/trout-temperature.js?v=20261219-7"></script>
+<script src="/trout-today.js?v=20261219-7"></script>
 <script>
 if(document.documentElement.classList.contains('reach-page')){
   const css=document.createElement('link');
-  css.rel='stylesheet';css.href='/trout-river.css?v=20261219-6';document.head.append(css);
+  css.rel='stylesheet';css.href='/trout-river.css?v=20261219-7';document.head.append(css);
   const failed=()=>{document.querySelector('#riverView .pending p').textContent='The river map could not load.'};
   const view=document.createElement('script');
-  view.src='/trout-river-view.js?v=20261219-6';view.onerror=failed;
+  view.src='/trout-river-view.js?v=20261219-7';view.onerror=failed;
   const chart=document.createElement('script');
   chart.src='/trout-river-chart.js?v=20261219-3';
   chart.onload=chart.onerror=()=>document.head.append(view);

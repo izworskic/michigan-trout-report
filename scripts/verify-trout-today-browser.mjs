@@ -7,8 +7,12 @@ import {hatchWindows} from '../api/trout-today.js';
 export async function verifyToday(browser){
   const origin='http://trout.test',initial=Date.parse('2026-12-19T13:00Z');
   const stamp=ms=>new Date(ms).toISOString();
-  const gauge=(id,flow,tempF,now,values)=>({id,conditions:{flow,tempF,stats:{p25:80,p50:100,p75:135},
+  const gauge=(id,flow,tempF,now,values,temps=true)=>({id,conditions:{flow,tempF,stats:{p25:80,p50:100,p75:135},
     trace:values?{station:id,end:stamp(now-3600000),values}:null,
+    temperature:temps&&tempF!=null?{station:id,end:stamp(now-1800000),
+      values:tempF===43?[...Array(89).fill(42.4),...Array(8).fill(43)]:Array(25).fill(tempF),
+      days:tempF===43?[18,17,16].map(d=>({day:'2026-12-'+d,morning:40,afternoon:d===16?40:41})):[],
+      light:{sunriseMin:460,sunsetMin:1020}}:null,
     observationStates:{flow:'fresh',temp_c:'fresh'},
     observationTimes:{flow:stamp(now-3600000),temp_c:stamp(now-1800000)}}});
   for(const width of [340,390,1280]){
@@ -26,8 +30,8 @@ export async function verifyToday(browser){
         if(mode==='fail')return route.fulfill({status:503,json:{}});
         return route.fulfill({json:{version:1,day:'2026-12-19',checkedAt:stamp(now),windows:hatchWindows(new Date(now)),
           rivers:[{id:'muskegon',allGauges:[gauge('04121970',100,mode==='hot'?70:43,now,
-            mode==='history-out'?null:Array.from({length:97},(_,i)=>Math.max(100,118-i*.25)))]},
-            {id:'manistee',allGauges:[gauge('04124200',109,41,now,Array.from({length:25},(_,i)=>85+i))]},
+            mode==='history-out'?null:Array.from({length:97},(_,i)=>Math.max(100,118-i*.25)),mode!=='temperature-out')]},
+            {id:'manistee',allGauges:[gauge('04124200',109,41,now,mode==='hot'?Array(25).fill(109):Array.from({length:25},(_,i)=>85+i))]},
             {id:'ausable',allGauges:[gauge('04135800',119,39,now)]},
             {id:'rifle-river',allGauges:[gauge('04142000',98,null,now)]}]}});
       }
@@ -47,20 +51,34 @@ export async function verifyToday(browser){
     assert.match(await lead.innerText(),/Zebra Midge/);
     assert.match(await lead.innerText(),/7:30 AM/);
     assert.match(await lead.innerText(),/7:00 AM/);
+    const temp='.temp-detail',temperatureToggle=temp+' summary';
+    const tempPlot=await lead.locator(temp+' polyline').getAttribute('points');
+    assert.equal(tempPlot.split(' ').length,97);
+    assert.match(await lead.locator('.temp-call').innerText(),/Aim for 1–3 pm ET.*2 of 3/);
+    assert.match(await lead.locator(temperatureToggle).innerText(),/Warming/);
+    await lead.locator(temperatureToggle).press('Enter');
+    const readings=await lead.locator(temp).innerText();
+    assert.match(readings,/24h change \+0.6°F/);
+    assert.match(readings,/Dec 18/);
+    await fits();
+    await lead.locator(temperatureToggle).press('Space');
+    assert.equal(await lead.locator(temp+' svg').isVisible(),false);
     const plot='.flow-plot polyline',toggle='.flow-figure summary';
     const points=await lead.locator(plot).getAttribute('points');
     assert.equal(points.split(' ').length,97);
     assert.match(await lead.innerText(),/Leveling off/);
     assert.match(await lead.innerText(),/24h −15.3%/);
     await lead.locator(toggle).press('Enter');
-    assert.match(await lead.locator('table').innerText(),/Dec 18, 7:00 AM EST/);
-    assert.match(await lead.locator('table').innerText(),/-18/);
+    assert.match(await lead.locator('.flow-figure table').innerText(),/Dec 18, 7:00 AM EST/);
+    assert.match(await lead.locator('.flow-figure table').innerText(),/-18/);
     await fits();
     await lead.locator(toggle).press('Space');
-    assert.equal(await lead.locator('table').isVisible(),false);
+    assert.equal(await lead.locator('.flow-figure table').isVisible(),false);
     await pick(176);
     assert.match(await lead.innerText(),/Main stem at Woodpecker Creek/);
     assert.match(await lead.innerText(),/Rising rapidly/);
+    assert.match(await lead.locator('.temp-call').innerText(),/Recheck before leaving/);
+    assert.equal((await lead.locator(temp+' polyline').getAttribute('points')).split(' ').length,25);
     assert.match(await lead.innerText(),/24h unavailable/);
     assert.equal((await lead.locator(plot).getAttribute('points')).split(' ').length,25);
     await fits();
@@ -84,22 +102,29 @@ export async function verifyToday(browser){
     await panel.waitFor();
     assert.match(page.url(),/reach=muskegon&site=156&method=lure/);
     assert.match(await panel.innerText(),/spinner/);
+    assert.match(await panel.innerText(),/Aim for 1–3 pm/);
+    assert.equal(await panel.locator(temp+' polyline').getAttribute('points'),tempPlot);
+    await panel.locator(temperatureToggle).click();
+    assert.equal(await panel.locator(temp).innerText(),readings);
     assert.equal(await panel.locator(plot).getAttribute('points'),points);
     assert.equal(await page.locator('#gaugeRows .gauge-trend').count(),1);
     assert.match(await page.locator('[data-gauge-place="156"] .gauge-trend').textContent(),/Leveling off/);
     await panel.locator(toggle).click();
     await page.clock.fastForward(60000);
-    assert.equal(await panel.locator('table').isVisible(),true);
+    assert.equal(await panel.locator(temp+' svg').isVisible(),true);
+    assert.equal(await panel.locator('.flow-figure table').isVisible(),true);
     await page.locator('#canvas svg').waitFor();
     await fits();
     await page.fill('#when','2026-12-20');
     assert.equal(await panel.isVisible(),false);
+    assert.equal(await panel.locator(temp).count(),0);
     assert.equal(await panel.locator(plot).count(),0);
     assert.equal(await page.locator('#gaugeRows .gauge-trend').count(),0);
     await page.fill('#when','2026-12-19');
     await panel.waitFor();
     await page.click('#browse');
     await page.click('[data-place="165"]');
+    assert.equal(await panel.locator(temp).count(),0);
     assert.doesNotMatch(await panel.innerText(),/spinner|43°F/);
     assert.equal(await panel.locator(plot).count(),0);
     await page.goto(origin+'/?fish=muskegon&method=fly');
@@ -111,21 +136,46 @@ export async function verifyToday(browser){
     assert.equal(requests,count);
     assert.match(await page.locator('#tripStatus').innerText(),/paused/);
     assert.equal(await lead.locator(plot).count(),0);
+    assert.equal(await lead.locator(temp).count(),0);
     now=initial+3601000;mode='history-out';
     await page.click('#tripRefresh');
     await lead.getByText(/Flow trend unavailable/).waitFor();
+    assert.equal(await lead.locator(temp).count(),1);
+    assert.match(await lead.locator('.temp-call').innerText(),/Recheck before leaving/);
     assert.match(await lead.innerText(),/Zebra Midge/);
     assert.equal(await lead.locator(plot).count(),0);
-    now=initial+3601000;mode='hot';
+    mode='temperature-out';
+    await page.click('#tripRefresh');
+    await lead.getByText(/Temperature trend unavailable/).waitFor();
+    assert.equal(await lead.locator(temp).count(),0);
+    assert.equal(await lead.locator(plot).count(),1);
+    mode='hot';
     await page.click('#tripRefresh');
     await page.locator('[data-reason="hot"]').waitFor();
     assert.doesNotMatch(await lead.innerText(),/Zebra Midge/);
+    assert.equal(await lead.locator('.temp-call').count(),0);
+    await lead.locator(temperatureToggle).click();
+    assert.match(await lead.locator(temp).innerText(),/70°F/);
+    await fits();
+    const tryInstead=lead.locator('.temp-other');
+    assert.match(await tryInstead.innerText(),/Manistee River/);
+    assert.match(await tryInstead.getAttribute('href'),/reach=manistee&site=176&method=fly/);
+    await tryInstead.click();
+    await panel.locator('[data-window="go"]').waitFor();
+    assert.match(await panel.innerText(),/Artificial fly/);
+    assert.match(await panel.innerText(),/41°F/);
+    await page.goto(origin+'/map.html?reach=muskegon&site=156&method=lure');
+    await panel.locator('.temp-other').waitFor();
+    assert.match(await panel.locator('.temp-other').getAttribute('href'),/site=176&method=lure/);
+    assert.equal(await panel.locator('.temp-call').count(),0);
+    await page.goto(origin+'/?fish=muskegon');
+    await page.locator('[data-reason="hot"]').waitFor();
     mode='fail';
     await page.click('#tripRefresh');
     await page.locator('#tripStatus').getByText(/paused/).waitFor();
     assert.equal(await page.locator('#tripName').isVisible(),false);
     assert.deepEqual(errors,[]);
-    console.log('PASS '+width+'px trip filters, local evidence, station times, flow charts, map, date, gear, outage, heat and expiry');
+    console.log('PASS '+width+'px trip windows, temperature and flow charts, map, date, gear, alternate rivers, outages, heat and expiry');
     await ctx.close();
   }
 }
