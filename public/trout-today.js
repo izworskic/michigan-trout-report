@@ -195,12 +195,12 @@
   }
   function tactic(row){
     if(!row.eligible)return '';
-    const h=row.hatch,slow=row.water.temp<46;
+    const slow=row.water.temp<46;
     if(row.method==='lure')return slow?'Retrieve a small spinner slowly through softer current.':'Try a small spinner along the edge of faster water.';
     if(row.method==='bait')return slow?'Drift slowly near the bottom of a deeper run.':'Try a short drift along a current seam.';
-    if(h?.id==='midge')return 'Start with a #20 Zebra Midge. Drift it deep along a slow seam.';
-    if(h)return 'Watch for rises. A pattern to try is '+h.fly+'.';
-    return slow?'Try a slow, deep nymph drift.':'Look for feeding fish before picking a dry fly. Try a nymph along a seam.';
+    // The fly selector uses the actual trip hour and the angler’s observations.
+    // A possible hatch alone is insufficient for a pattern recommendation.
+    return '';
   }
   function priority(row){
     const v=row.window;

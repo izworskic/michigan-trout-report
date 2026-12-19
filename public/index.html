@@ -421,6 +421,7 @@ footer a { color:#4a7c4a; }
 <link rel="stylesheet" href="/trout-temperature.css?v=20261219-8">
 <link rel="stylesheet" href="/trout-weather.css?v=20261219-8">
 <link rel="stylesheet" href="/trout-field.css?v=20261219-11">
+<link rel="stylesheet" href="/trout-flies.css?v=20261219-12">
 </head>
 <body>
 
@@ -645,7 +646,7 @@ footer a { color:#4a7c4a; }
     <a href="https://www.michigan.gov/dnr/buy-and-apply" target="_blank" rel="noopener" style="font-size:12px;color:#555;background:#f5f2ec;padding:5px 11px;border-radius:4px;text-decoration:none;border:1px solid #ddd">📋 MI Fishing License</a>
     <a href="https://www.amazon.com/s?k=fly+tying+materials+michigan+hatches&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="font-size:12px;color:#1b5e20;background:#e8f5e9;padding:5px 11px;border-radius:4px;text-decoration:none;border:1px solid #c8e6c9">🪁 Fly Tying Materials</a>
   </div>
-  <div style="font-size:10px;color:#ccc;margin-top:6px">Affiliate links: we earn a small commission at no cost to you.</div>
+  <div style="font-size:13px;color:#435a50;margin-top:6px">Paid links. As an Amazon Associate I earn from qualifying purchases.</div>
 </div>
 <div style="background:#fff;border-top:1px solid #e8e4dc;padding:24px 16px">
   <div style="max-width:860px;margin:0 auto">
@@ -719,9 +720,10 @@ footer a { color:#4a7c4a; }
 <script defer src="/trout-response.js?v=20261219-9"></script>
 <script defer src="/trout-weather.js?v=20261219-9"></script>
 <script defer src="/trout-monitors.js?v=20261219-11"></script>
-<script defer src="/trout-today.js?v=20261219-11"></script>
+<script defer src="/trout-today.js?v=20261219-12"></script>
 <script defer src="/trout-field.js?v=20261219-11"></script>
-<script defer src="/trout-today-home.js?v=20261219-11"></script>
+<script defer src="/trout-flies.js?v=20261219-12"></script>
+<script defer src="/trout-today-home.js?v=20261219-12"></script>
 <script>
 
 // ── Embedded USGS metadata ────────────────────────────────────────────────────
@@ -1192,7 +1194,7 @@ function renderModal(data,aiNote,rec,riverId){
   }
 
   // Affiliate disclosure
-  const discl=`<div style="font-size:9px;color:#ccc;margin-top:6px;padding-top:6px;border-top:1px solid #f0ece4">Product links go to Amazon. Commission at no cost to you.</div>`;
+  const discl=`<div style="font-size:13px;color:#435a50;margin-top:6px;padding-top:6px;border-top:1px solid #f0ece4">Paid links. As an Amazon Associate I earn from qualifying purchases.</div>`;
 
   const trend = c?.expiredEvidence?null:_condMap[riverId]?.trend;
   document.getElementById('modalBody').innerHTML=`

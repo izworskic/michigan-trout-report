@@ -14,6 +14,7 @@ import '../public/trout-response.js';
 import '../public/trout-weather.js';
 import '../public/trout-today.js';
 import '../public/trout-field.js';
+import '../public/trout-flies.js';
 import handler,{snapshot,hatchWindows} from '../api/trout-today.js';
 import {parseFlowHistory,parseTemperatureHistory,parseLiveObservations,flowTrace,temperatureTrace} from '../lib/usgs.js';
 import {temperatureEvidence,fahrenheit} from '../lib/trout-temperature.js';
@@ -146,7 +147,8 @@ test('winter uses the local station, historical range, remaining hatch clock and
   const x=croton(feed());
   assert.ok(x.eligible&&x.normal);assert.equal(x.pct,5);assert.equal(x.hatch.id,'midge');
   assert.match(x.hatch.period,/11 am–3 pm/);
-  assert.match(T.tactic(x),/Zebra Midge/);
+  assert.equal(T.tactic(x),'');
+  assert.equal(globalThis.TroutFlies.choose(x,feed().windows),null);
   const later=now+4*H;
   assert.ok(croton(feed(later),later).hatch.active);
   const evening=now+8*H;
@@ -614,6 +616,77 @@ function weatherTrip(edit,temp=49,at=ten,days=[]){
   return croton(d,at);
 }
 const period=(rows,lo,hi,patch)=>rows.slice(lo,hi).forEach(h=>Object.assign(h,patch));
+const flies=globalThis.TroutFlies;
+test('tie-on advice follows reported feeding depth and clarity, independent of storefronts',()=>{
+  const time=ten+2*H,d=withWater(Array(97).fill(43),[],time),row=croton(d,time,'fly');
+  const pick=(seen,clarity)=>flies.choose(row,d.windows,seen,clarity);
+  const start=pick();
+  assert.equal(start.title,'Tie on now');assert.equal(start.name,'Zebra Midge');assert.equal(start.size,20);
+  assert.match(start.how,/slow edge of the main current.*near bottom/);
+  assert.match(start.why,/possible/);assert.doesNotMatch(JSON.stringify(start),/amazon|michigantrout-20/i);
+  const wet=pick('bulges','clear'),dry=pick('surface'),chase=pick('chase','stained');
+  assert.equal(wet.name,'RS2');assert.equal(wet.size,22);assert.match(wet.how,/surface film/);
+  assert.match(dry.name,/Griffith/);assert.match(dry.how,/bubbles/);
+  assert.equal(chase.name,'Black Woolly Bugger');assert.equal(chase.size,6);
+  assert.match(chase.how,/long pauses/);assert.doesNotMatch(chase.why,/midge/i);
+  assert.equal(pick('quiet','stained').size,18);
+  assert.equal(pick('quiet','muddy').name,undefined);
+  assert.equal(pick('__proto__','clear'),null);assert.equal(pick('surface','constructor'),null);
+  assert.equal(pick().size,20);
+});
+test('the selected fishing hour, local thermal range and river control the hatch match',()=>{
+  const row=weatherTrip(()=>{}),later=weatherTrip(h=>period(h,0,2,{type:'rain',pop:75}));
+  const windows=feed(ten).windows;
+  assert.equal(flies.choose(row,windows).hatch,null);
+  assert.equal(flies.choose(row,windows).name,'Pheasant Tail');
+  const pack=flies.choose(later,windows);
+  assert.match(pack.title,/Pack for 12 pm ET/);assert.equal(pack.hatch,'midge');
+  const may={id:'hendrickson',hours:[12,15],water:[45,54],name:'Hendrickson',fly:'Dun'};
+  assert.equal(flies.choose(later,[may]).hatch,null);
+  const branch={...later,key:'manistee'};
+  assert.equal(flies.choose(branch,[may],'surface').name,'Hendrickson Dry');
+  assert.equal(flies.choose(branch,[{...may,water:[52,57]}]).hatch,null);
+  assert.equal(flies.choose(branch,[{...may,hours:[10,12]}]).hatch,null);
+  assert.equal(flies.choose(branch,[{...may,id:'constructor'}]).hatch,null);
+});
+test('all seasonal insect families have a distinct spare and three depth choices',()=>{
+  const families=new Map();
+  for(let m=0;m<12;m++)for(const day of [3,14,24]){
+    for(const h of hatchWindows(new Date(Date.UTC(2026,m,day,16))))families.set(h.id,h);
+  }
+  assert.equal(families.size,14);
+  const sample={...weatherTrip(()=>{}),key:'main-stem'};
+  for(const [id,h] of families){
+    const window={...h,water:[34,65],hours:[9,11]};
+    const names=new Set();
+    for(const seen of ['quiet','bulges','surface'])for(const clarity of ['unknown','clear','stained']){
+      const p=flies.choose(sample,[window],seen,clarity);
+      assert.equal(p.hatch,id);assert.ok(p.backup&&p.name!==p.backup);assert.ok(Number.isInteger(p.size));
+      names.add(p.name);
+    }
+    assert.equal(names.size,3,id);
+  }
+});
+test('no fly or purchase prompt without an open, current, compatible, timed recommendation',()=>{
+  const d=withWater(Array(97).fill(49)),ok=croton(d,ten);
+  for(const r of [null,croton(feed(ten),ten),croton(d,ten+H+1),croton(d,ten,'bait'),croton(d,ten,'lure'),
+    waterRow(Array(97).fill(68)),weatherTrip(h=>{h[1].type='thunder';}),
+    weatherTrip((h,c)=>{c.forecast=null;}),weatherTrip((h,c)=>{c.stats=null;}),
+    {...ok,rule:{fishing:false}},{...ok,window:{kind:'later'}},{...ok,window:{kind:'check',start:0}},
+    {...ok,window:{kind:'go',start:0,postpone:true}}]){
+    assert.equal(flies.choose(r,d.windows,'surface','clear'),null);
+    assert.equal(flies.placeholder(r),'');
+  }
+});
+test('wind, flow and the local channel affect presentation without inferring water clarity',()=>{
+  const row=weatherTrip(h=>period(h,0,7,{wind:12,gust:21}),49);
+  const w=row.water,pick=patch=>flies.choose({...row,water:{...w,...patch}},[]);
+  assert.match(pick({}).how,/short in the wind/);
+  assert.match(pick({station:'04123500'}).how,/shaded side/);
+  assert.match(pick({flow:w.high+1}).how,/near bank/);
+  assert.match(pick({flow:w.low-1}).how,/pool/);
+  assert.equal(pick({flow:w.high+1}).size,pick({flow:w.low-1}).size);
+});
 test('the same water can favor now, two hours later, or a recheck as weather changes',()=>{
   const wet={type:'rain',pop:75};
   const earlier=weatherTrip(h=>period(h,2,7,wet));
@@ -792,7 +865,9 @@ test('upstream evidence is one-way, time bounded and cannot supply a local obser
 test('both shells and the offline worker load the river rules before weather and comparison',()=>{
   for(const file of ['index.html','map.html','sw.js']){
     const src=readFileSync('public/'+file,'utf8');
-    const order=['response','weather','monitors','today','field'].map((name,i)=>src.indexOf('/trout-'+name+'.js?v=20261219-'+(i<2?9:11)));
+    const order=['response','weather','monitors','today','field','flies']
+      .map((name,i)=>src.indexOf('/trout-'+name+'.js?v=20261219-'+[9,9,11,12,11,12][i]));
+    assert.ok(src.includes('/trout-flies.css?v=20261219-12'));
     assert.ok(src.includes('/trout-field.css?v=20261219-11'));
     assert.ok(order[0]>=0&&order.every((v,i)=>!i||v>order[i-1]));
     for(const ext of ['css','js'])assert.ok(src.includes('/trout-flow.'+ext+'?v=20261219-10'));

@@ -239,6 +239,7 @@
     const other=planner.otherRiver(tripData,row,now);
     const backup=other?`<a class="temp-other" href="${esc(other.link+(method==='any'?'':'&method='+method))}">${row.window?.postpone?'Compare':'If leaving now, try'} ${esc(other.title)} · ${esc(other.place)} (${other.water.temp}°F) →</a>`:'';
     const summary=row.eligible?`${root.TroutTemperature?.verdict(row)||''}
+      ${root.TroutFlies?.placeholder(row)||''}
       ${root.TroutWeather?.details(row)||''}
       <p>${w.temp}°F · ${w.flow.toLocaleString('en-US')} cfs · ${esc(w.gauge)}</p>
       ${temp}${trend}
@@ -252,6 +253,7 @@
     // Keep the gauge readings open and preserve keyboard focus on a minute tick.
     if(tripHTML!==html){box.innerHTML=html;tripHTML=html;}
     box.hidden=false;
+    root.TroutFlies?.mount(box.querySelector('.fly-box'),row,tripData,place[0],side);
     if(row.observation)root.TroutField?.mount(box.querySelector('.field-check'),{
       station:w.station,water:w,key,method,place:place[0],data:tripData,allowHatch:true});
   }

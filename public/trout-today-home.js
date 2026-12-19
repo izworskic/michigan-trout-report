@@ -75,6 +75,7 @@
       <h3 id="tripName" tabindex="-1">${esc(row.title)}</h3>
       <p class="trip-reach">${esc(row.rule.reach)} · ${esc(row.rule.label)}</p>
       ${root.TroutTemperature?.verdict(row)||''}
+      ${root.TroutFlies?.placeholder(row)||''}
       ${root.TroutWeather?.details(row)||''}
       <div class="trip-water">
         <div><span>Water temperature</span><strong>${w.temp}°F</strong>${same?'':'<small>'+measuredAt(w.tempAt)+'</small>'}</div>
@@ -174,6 +175,7 @@
        ${excluded?backup(excluded,now):''}
        ${river.value==='all'&&gear.value==='any'?'<a class="trip-go" href="/map.html">Browse the stream map →</a>':'<button class="trip-go" type="button" data-reset>Compare all waters and methods</button>'}</div>`;
     replace(lead,html);
+    if(main)root.TroutFlies?.mount(lead.querySelector('.fly-box'),main,data,main.id,main.side);
     if(!main&&observed)root.TroutField?.mount(lead.querySelector('.field-check'),{
       station:observed.water.station,water:observed.water,key:observed.key,method:gear.value,
       place:observed.id,data,allowHatch:true});
