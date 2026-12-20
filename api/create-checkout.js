@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Maximum 8 rivers per subscription' });
   }
 
-  const BASE = 'https://michigan-trout-report.vercel.app';
+  const BASE = 'https://michigantroutreport.com';
 
   try {
     const body = new URLSearchParams({
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
       'line_items[0][price]': priceId,
       'line_items[0][quantity]': '1',
       'customer_email': email,
-      success_url: `${BASE}/alerts.html?status=success&session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${BASE}/alerts.html?status=success`,
       cancel_url: `${BASE}/alerts.html?status=cancel`,
       'metadata[rivers]': rivers.join(','),
       'metadata[email]': email.toLowerCase(),
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
 
     const session = await resp.json();
     if (!resp.ok) {
-      console.error('[checkout] Stripe error:', session);
+      console.error('[checkout] Stripe error:', resp.status);
       return res.status(500).json({ error: session.error?.message || 'Stripe error' });
     }
 

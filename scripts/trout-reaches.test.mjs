@@ -135,7 +135,7 @@ test('Mio, the wrong river and expired measurements cannot fill the North Branch
 test('the river view stays routeless and every local asset is available to the worker',()=>{
   const sw=read('sw.js');
   for(const path of ['trout-system-places.js','trout-systems.js','trout-rifle.json','trout-boardman.json','trout-sturgeon.json','trout-sturgeon-delta.json','trout-north.js','trout-black.json','trout-muskegon.json','trout-pigeon.json','trout-west-places.js','trout-west.js','trout-manistee.json','trout-little-manistee.json','trout-pere-marquette.json','trout-reaches.js','trout-river.css','trout-river-view.js','trout-river-chart.js','trout-corridors.json','trout-south-branch.json','trout-main-stem.json']){
-    const release=path==='trout-river-view.js'?'20261220-3':path==='trout-river.css'?'20261219-8':'20261219-3';
+    const release=path==='trout-river-view.js'?'20261220-4':path==='trout-river.css'?'20261219-8':'20261219-3';
     assert.ok(sw.includes('/'+path+'?v='+release));
   }
   assert.doesNotMatch(read('trout-river-view.js')+read('trout-reaches.js'),/maps\.google|google\.com\/maps|maps\.apple|\/maps\/dir|navigator\.geolocation/);

@@ -4,15 +4,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const ROOT = path.join(process.cwd(), 'public');
-const MEASUREMENT_ID = 'G-Y5D2V2W7HN';
-const TAG = `<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', '${MEASUREMENT_ID}');
-</script>`;
+import { MEASUREMENT_ID, GA4_TAG as TAG, privatePage } from '../lib/site-tags.js';
 
 let scanned = 0;
 let injected = 0;
@@ -28,6 +20,7 @@ async function walk(dir) {
     }
     if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.html')) continue;
 
+    if(privatePage(path.relative(ROOT,fullPath).replaceAll(path.sep,'/')))continue;
     scanned += 1;
     const html = await readFile(fullPath, 'utf8');
     if (html.includes(MEASUREMENT_ID)) {
