@@ -143,9 +143,16 @@
       return explain({kind:'go',title:'Fish before '+ahead[turn].time+' ET',reason:change(ahead[turn],ahead[0],response),
         before:turn,weight,start:0,end:Math.min(turn,2)});
     }
-    if(first.rainCost>=4)return weatherCheck('Precipitation chance reaches '+first.pop+'%. No clear improvement in the hours shown.');
+    if(first.rainCost>=4){
+      const peakHour=ahead.slice(0,2).find(h=>h.pop===first.pop);
+      const kind=peakHour?precip(peakHour):'Precipitation';
+      const chance=kind.toLowerCase();
+      return {...weatherCheck('There’s a '+first.pop+'% chance of '+chance+
+        (peakHour?' in the '+peakHour.time+' forecast.':'.')+' I’d hold off for now.'),weatherHold:'wet'};
+    }
     if(turn>0&&serious(ahead[turn]))return check(change(ahead[turn],ahead[0],response));
-    if(first.windCost>=4)return weatherCheck('Wind may make casting difficult. Check for a sheltered stretch.');
+    if(first.windCost>=4)return {...weatherCheck('The forecast calls for '+first.wind+' mph wind'+
+      (first.gust>first.wind?' with gusts to '+first.gust+' mph':'')+'. That’s a handful when you’re trying to cast.'),weatherHold:'wind'};
     return explain({...base,weight,start:0,end:2});
   }
   function details(row){

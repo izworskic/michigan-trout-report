@@ -127,26 +127,18 @@
 <meta name="twitter:title" content="Michigan Trout Fishing Guide Directory">
 <meta name="twitter:description" content="Find Michigan trout fishing guides, fly shops, and outfitters for the Au Sable, Pere Marquette, Manistee, Muskegon, and more.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
+<link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<script defer src="/river-press.js?v=20261220-1"></script>
 </head>
-<body>
+<body data-river-edition="desk">
 
-<header class="site-header">
-  <div class="header-left">
-    <a href="/" class="back-link">← All Rivers</a>
-    <span class="site-name">Michigan Trout Report</span>
-  </div>
-  <nav class="header-nav">
-    <a href="/map.html">Map</a>
-    <a href="/top-rivers.html">Top 10</a>
-    <a href="https://chrisizworski.com/michigan-trout-streams/" target="_blank" rel="noopener">Trout Guide</a>
-  </nav>
-</header>
+<div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="https://chrisizworski.com/michigan-trout-streams/">Trout Guide</a><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-fly-box">My Fly Box</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
 
 <main>
   <div class="page-header">
     <div class="container">
       <h1>Michigan Trout Fishing Directory</h1>
-      <p>Guides, fly shops, and outfitters covering Michigan's best trout rivers. Every listing is staffed by people who fish these waters for a living.</p>
+      <p>When the gauge has told you all it can, call a shop close to the river. Ask which stretch they’ve heard from, how recently, and whether you ought to bring the other rod.</p>
     </div>
   </div>
 
@@ -361,7 +353,7 @@ async function loadDirectory() {
 
 // Inline fallback directory data (matches lib/directory.js)
 window._DIRECTORY_FALLBACK = [
-  { id:'gates-ausable-lodge', name:'Gates Au Sable Lodge', featured:true, rivers:['ausable'], county:'Crawford County', tagline:'The original AuSable fly fishing lodge. On the Holy Water since 1938.', description:'Gates Au Sable Lodge sits directly on the Holy Water stretch of the AuSable River near Grayling. Guided float and wade trips, fly shop, lodging, and daily fishing reports. Home of the legendary Hex hatch season.', phone:'(989) 348-8462', website:'https://gatesausablelodge.com', reportUrl:'https://gatesausablelodge.com/fishing-report/', species:['brown','rainbow'], services:['Guided wade trips','Float trips','Fly shop','Lodging'] },
+  { id:'gates-ausable-lodge', name:'Gates Au Sable Lodge', featured:true, rivers:['ausable'], county:'Crawford County', tagline:'The original AuSable fly fishing lodge. On the Holy Water since 1938.', description:'Gates Au Sable Lodge sits directly on the Holy Water stretch of the Au Sable River near Grayling. Guided float and wade trips, fly shop, lodging, and daily fishing reports. Home of the legendary Hex hatch season.', phone:'(989) 348-8462', website:'https://gatesausablelodge.com', reportUrl:'https://gatesausablelodge.com/fishing-report/', species:['brown','rainbow'], services:['Guided wade trips','Float trips','Fly shop','Lodging'] },
   { id:'little-forks-outfitters', name:'Little Forks Outfitters', featured:true, rivers:['manistee','little-manistee','pine-river'], county:'Wexford County', tagline:'Northwest Michigan fly fishing specialists since 1995.', description:'Little Forks Outfitters in Mesick is the go-to shop for Manistee River, Little Manistee, and Pine River fishing. Guided trips, full fly shop, and one of the best fishing reports in the region.', phone:'(231) 885-3008', website:'https://littleforksoutfitters.com', reportUrl:'https://littleforksoutfitters.com/fishing-reports/', species:['brown','rainbow','steelhead'], services:['Guided wade trips','Float trips','Fly shop','Classes'] },
   { id:'schultz-outfitters', name:'Schultz Outfitters', featured:true, rivers:['pere-marquette','muskegon','little-manistee'], county:'Statewide guided trips', tagline:'Pere Marquette and West Michigan specialists.', description:'Schultz Outfitters runs guided trips on the Pere Marquette, Muskegon, and Little Manistee rivers. Known for their steelhead expertise and precise fly fishing instruction.', phone:'(734) 662-4916', website:'https://schultzoutfitters.com', reportUrl:'https://schultzoutfitters.com/blogs/news', species:['brown','rainbow','steelhead'], services:['Guided wade trips','Guided drift boat','Fly shop','Instruction'] },
   { id:'northern-angler', name:'The Northern Angler', featured:true, rivers:['boardman','jordan','platte-river','betsie-river'], county:'Grand Traverse County', tagline:'Traverse City fly fishing since 1996.', description:'The Northern Angler in Traverse City covers the Boardman, Jordan, Platte, Betsie, and surrounding rivers. Expert staff, local knowledge, guided trips, and a fly tying program.', phone:'(231) 933-4730', website:'https://thenorthernangler.com', reportUrl:'https://thenorthernangler.com/blogs/news', species:['brown','brook','rainbow','steelhead'], services:['Guided wade trips','Float trips','Fly shop','Fly tying classes'] },

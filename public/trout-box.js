@@ -91,11 +91,11 @@
     const role=roles[pick.stage].toLowerCase();
     const target=sizeLabel(pick);
     if(kind==='empty')return {kind};
-    if(kind==='gap')return {kind,note:'No saved '+role+' within one hook size of #'+pick.size+'. Check for a similar fly before buying.'};
+    if(kind==='gap')return {kind,note:'No saved '+role+' within one hook size of #'+pick.size+'. Have a look through the box before spending anything.'};
     if(kind==='review')return {kind,note:'Compare your '+sizeLabel(fly)+' with the '+(pick.stage===3?'baitfish':'insects')+' here. The size is close, but the shape may differ.'};
     if(kind==='exact')return {kind,fly};
     const delta=fly.size===pick.size?'the same size as':fly.size>pick.size?'one hook size smaller than':'one hook size larger than';
-    return {kind,fly,note:'This is '+delta+' the target, '+target+'.'};
+    return {kind,fly,note:'That’s '+delta+' a '+target+'. I’d fish what you have.'};
   }
   function read(){
     if(!persistent)return;
@@ -259,7 +259,7 @@
   function refresh(message){
     find('[data-view="saved"]').textContent='Saved ('+saved.size+')';
     for(const button of dialog.querySelectorAll('[data-pair]'))button.setAttribute('aria-pressed',String(saved.has(button.dataset.pair)));
-    find('.fb-status').textContent=message||(!saved.size?'Start with a fly you already own.':saved.size+' saved · Your report will look here first.');
+    find('.fb-status').textContent=message||(!saved.size?'What’s in your box? Start with a fly you carry.':saved.size+' saved · We’ll look in your box first.');
     find('.fb-storage').textContent=persistent?'Saved in this browser on this device.':'Storage unavailable. Changes last only on this page.';
   }
   function open(button){

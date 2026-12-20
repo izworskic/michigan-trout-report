@@ -1,0 +1,34 @@
+# The voice of Michigan Trout Report
+
+Write for one person deciding whether to put the rod in the truck. Make a Michigan angler feel at home and a first-time visitor feel welcome. The river and its trout have a stake in the answer.
+
+Our two touchstones are Trout Unlimited’s care for cold water and the warmth, wit and judgment associated with Rusty Gates and the Au Sable. This is an independent publication with its own words and artwork. Never impersonate anyone, imply a partnership or endorsement, reuse a shop report as our own, or invent a morning on the water. These references are internal editorial direction.
+
+## Work in this order
+
+1. **Give the water the first say.** Start with the reach, the decision and what changed. Sometimes the whole recommendation is to leave the trout alone. Keep closed water, unsuitable gear, heat, hazardous forecasts and incomplete readings out of the shopping flow.
+2. **Know which river you mean.** Rain in town tells you little about a release below Croton. Look at the station on that reach. On a small tributary a fresh change can matter more than a daily average. Never stretch one gauge across a watershed. Keep the source, units, time, trend and seasonal comparison close at hand. Tell a reader when the comparison is missing.
+3. **Be a good neighbor.** Use the name anglers use and orient newcomers on first mention. Describe a seam or a drift in plain words. A beginner with a spinning rod deserves the same care as someone who ties their own flies. Leave room for a dry aside. Skip the forced dialect, grand scenery and slogans. Short is fine.
+4. **Say how you know.** Separate the reading, forecast, seasonal possibility and dated local report. A rise in flow cannot tell you the color of the water. A hatch chart cannot tell you what came off last night. Use “I’d” for a judgment. Reserve “I saw” for a real, attributable observation. Omit the line when the evidence runs out. Never certify wading, access, regulations or a catch. Link the current authority for the reach.
+5. **Leave the river better.** Respect private land, spawning fish, cold refuges and the next person coming around the bend. Name public stretches when useful. Leave individual holding lies out of the report. A warm-water warning stands on its own, without an invitation to try one more drift.
+6. **Open the angler’s box first.** Give one useful fly and size, which side of the current to try, how deep, and what to watch. Try a change of drift or a fly they have before suggesting a purchase. A paid link belongs after useful advice, marked clearly at the point of use. Keep products out of rankings, warnings and source reports.
+
+## How it sounds
+
+- **Cold water** — “Waiting for the river to warm up after lunch? It’s had three afternoons to do it and hasn’t yet.” Use only when all three measured afternoons bear that out.
+- **A partial reading** — “We’ve got the flow at the bridge. We’re still missing the water temperature. Take a thermometer if you’re going that way.” No invented hour or substitute air temperature.
+- **On the bank** — “Watch the foam along the seam. If your fly gets there first, give it a little more slack before you go digging in the box.”
+- **Heat** — “Give the trout a rest. Check the water again in the morning.”
+- **A gap in the box** — “Got a Pheasant Tail that small? Try it on the same drift.” Only when the selected pattern and size are a reasonable match.
+
+## How it looks
+
+Use the original brook trout, dark spruce masthead, warm paper, quiet copper accents and fine rules. Give headlines and the angler’s short observation a book face. Keep controls, units, timestamps, links and disclosures clear at arm’s length. Use labels as well as color. Avoid a wall of badges or a large decorative cover. Artwork should help readers recognize a fish, a fly or the publication.
+
+The report leads with the decision and the reason. Keep the fly and drift close together. Keep the map, pins and reach controls usable with a thumb. The map carries compact navigation to protect space for the river. A stream guide opens with something specific to that water. A lesson starts with a problem someone can see from the bank. Give the reader a clear way back to today’s water, the map, hatches and My Fly Box. Retain the distinct purpose and structure of the seasonal tools.
+
+## Before publishing
+
+Read the first screen aloud. Would someone at a Michigan fly counter say it to a stranger? Would it still be true if nobody had been out fishing today? What would make us change our advice? Could the angler decide to stay home, fish a fly they already own or look elsewhere without buying anything?
+
+Check mobile, desktop, keyboard navigation and missing sources. Verify that each factual claim has a source and that the data rules outrank the voice. Add a fixture whenever a new sentence depends on a threshold, place, period or forecast. Run the project checks described in AGENTS.md.

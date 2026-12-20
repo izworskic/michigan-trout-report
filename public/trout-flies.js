@@ -79,10 +79,10 @@
       how='Cast across '+seam+'. Let it sink, then '+(cold?'strip slowly with long pauses.':'strip twice and pause.');
       change='If a trout follows and turns away, stop the fly and let it drop before the next strip.';
     }else if(stage===2){
-      how='Cast a few feet above a rising trout. Feed slack so the fly floats at the speed of the bubbles.';
+      how='Watch the bubbles beside the rise. Put the fly a few feet above the trout and let it travel with them.';
       change='If trout bulge without breaking the surface, switch to a #'+size+' '+family[1]+' in the surface film.';
     }else if(stage===1){
-      how='Cast just upstream of each swirl. Let the fly hang in the surface film and drift without drag.';
+      how='Pick one fish. Cast a little above the swirl and let the fly drift in the surface film, just low enough to lose sight of it.';
       change='If noses start breaking the surface, float a #'+size+' '+family[2]+' over the same fish.';
     }else{
       how='Cast upstream of '+seam+'. '+(cold||w.thermal.kind==='cooling'?
@@ -91,11 +91,11 @@
         ' If you see bulges, switch to a #'+size+' '+family[1]+' just below the surface.';
     }
     if(slot.wind>=12||slot.gust>=20)how+=' Keep casts short in the wind.';
-    const reason=stage===3?'A streamer imitates the baitfish you saw trout chase.':
+    const reason=stage===3?'Give a chasing fish something it can catch. Leave a pause between strips.':
       w.temp+'°F at the gauge. '+(hatch?hatch.name+' activity is possible '+(later?'then':'now')+'. ':'')+
-      (stage===2?'Rising noses favor a floating fly.':stage===1?'Bulges suggest trout feeding just under the surface.':
-        seen==='quiet'?'With no rises, start below the surface.':cold?'Start deep in cold water.':'Start below the surface until you see rises.');
-    const adjustment=clear?' Try a smaller profile in clear water.':stained?' A bolder silhouette can help in stained water.':'';
+      (stage===2?'If you can see noses, it’s worth trying a dry.':stage===1?'A bulge without a nose often means the fish is taking something just underneath.':
+        seen==='quiet'?'No rises yet. I’d start underneath.':cold?'Start deep in cold water.':'Start below the surface until you see rises.');
+    const adjustment=clear?' Try a smaller profile in clear water.':stained?' Give them a little more fly to see in stained water.':'';
     const backup=substitute(stage,name,size,stained);
     return {title,name,size,how,change,why:reason+adjustment,stage,backup,clarity,next,hatch:hatch?.id||null};
   }

@@ -3,12 +3,12 @@
 // uses these functions for consistent presentation.
 
 const RATINGS = {
-  UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'Insufficient current evidence to assess fishability.'},
-  PRIME:        { label: 'Prime',        emoji: '🎣', color: '#2e7d32', bg: '#e8f5e9', tagline: 'Drop everything and go.' },
-  FISHING_WELL: { label: 'Fishing Well', emoji: '✅', color: '#558b2f', bg: '#f1f8e9', tagline: 'Worth the drive.' },
-  FAIR:         { label: 'Fair',         emoji: '🟡', color: '#f9a825', bg: '#fffde7', tagline: 'Fishable. Pick your spots.' },
-  TOUGH:        { label: 'Tough',        emoji: '🟠', color: '#e65100', bg: '#fff3e0', tagline: 'Fish are off.' },
-  BLOWN_OUT:    { label: 'Blown Out',    emoji: '🔴', color: '#b71c1c', bg: '#ffebee', tagline: 'Stay home.' },
+  UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'We’re short a reading. Check the gauge again before you go.'},
+  PRIME:        { label: 'Prime',        emoji: '', color: '#2e7d32', bg: '#e8f5e9', tagline: 'The readings line up well. Check your stretch.' },
+  FISHING_WELL: { label: 'Fishing Well', emoji: '', color: '#558b2f', bg: '#f1f8e9', tagline: 'Worth a closer look at your stretch.' },
+  FAIR:         { label: 'Fair',         emoji: '', color: '#f9a825', bg: '#fffde7', tagline: 'It pays to pick your stretch carefully.' },
+  TOUGH:        { label: 'Tough',        emoji: '', color: '#e65100', bg: '#fff3e0', tagline: 'I’d think twice about a long drive.' },
+  BLOWN_OUT:    { label: 'Blown Out',    emoji: '', color: '#b71c1c', bg: '#ffebee', tagline: 'Stay home.' },
 };
 
 function flowBarColor(pct) {
@@ -175,7 +175,7 @@ function renderSunTimes(recData, supported = false) {
 
 // ── Affiliate disclosure ────────────────────────────────────────────────────
 function renderDisclosure() {
-  return `<div style="font-size:9px;color:#ccc;margin-top:8px;padding-top:6px;border-top:1px solid #f0ece4">Product links go to Amazon. Commission at no cost to you.</div>`;
+  return `<div style="font-size:13px;color:#515c53;margin-top:8px;padding-top:6px;border-top:1px solid #f0ece4">Paid links. As an Amazon Associate I earn from qualifying purchases.</div>`;
 }
 
 // ── Regulation badge ────────────────────────────────────────────────────────
@@ -202,14 +202,14 @@ function renderRegulationBadge(recData) {
 // Call this with conditions data + recommend API data
 function renderFullWidget(c, recData, riverId) {
   if (!c?.ratingKey) {
-    return '<span style="color:#bbb;font-size:13px">No live data available today. Check back tomorrow or <a href="https://waterdata.usgs.gov/mi/nwis/current/?type=flow" target="_blank" rel="noopener" style="color:#4a7c4a">check USGS directly</a>.</span>';
+    return '<span style="color:#bbb;font-size:13px">We haven’t got a reading here today. Check again later or <a href="https://waterdata.usgs.gov/mi/nwis/current/?type=flow" target="_blank" rel="noopener" style="color:#4a7c4a">check USGS directly</a>.</span>';
   }
 
   const pct = c.flowPct;
   const wx = recData?.weather;
   const supported = c.evidenceState === 'complete' && ['PRIME','FISHING_WELL','FAIR'].includes(c.ratingKey) && recData?.conditions?.adviceSupported === true;
   const lr = supported ? recData?.lureRec : null;
-  const advice = supported ? recData : {recommendation:'Fishing advice is withheld until current river evidence supports it.'};
+  const advice = supported ? recData : {recommendation:'I’d wait for a better read on the river before picking a fly or lure.'};
 
   return [
     renderRating(c),

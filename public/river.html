@@ -125,16 +125,15 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="River Conditions: Michigan Trout Report">
 <meta name="twitter:description" content="Live stream conditions, guide reports, and historical data for Michigan trout rivers.">
+<link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<script defer src="/river-press.js?v=20261220-1"></script>
 </head>
-<body>
+<body data-river-edition="desk">
 
-<div class="site-header">
-  <a href="/" class="back">← All Rivers</a>
-  <h1>Michigan Trout Report</h1>
-</div>
+<div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-fly-box">My Fly Box</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
 
 <div id="mainContent">
-  <div class="loading"><div class="spinner"></div><div>Loading river data...</div></div>
+  <div class="loading"><div class="spinner"></div><div>Checking the river…</div></div>
 </div>
 
 <footer class="site-footer">
@@ -154,12 +153,12 @@
 <script src="/trout-observation-evidence.js?v=20261129-1"></script>
 <script>
 const RATINGS = {
-  UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'Insufficient current evidence to assess fishability.'},
-  PRIME:        { label: 'Prime',        emoji: '🎣', color: '#2e7d32', bg: '#e8f5e9', tagline: 'Drop everything and go.' },
-  FISHING_WELL: { label: 'Fishing Well', emoji: '✅', color: '#558b2f', bg: '#f1f8e9', tagline: 'Worth the drive.' },
-  FAIR:         { label: 'Fair',         emoji: '🟡', color: '#f9a825', bg: '#fffde7', tagline: 'Fishable. Pick your spots.' },
-  TOUGH:        { label: 'Tough',        emoji: '🟠', color: '#e65100', bg: '#fff3e0', tagline: 'Fish are off. Long leader, small fly.' },
-  BLOWN_OUT:    { label: 'Blown Out',    emoji: '🔴', color: '#b71c1c', bg: '#ffebee', tagline: 'Stay home. Fish another day.' },
+  UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'We’re short a reading. Check the gauge again before you go.'},
+  PRIME:        { label: 'Prime',        emoji: '', color: '#2e7d32', bg: '#e8f5e9', tagline: 'The readings line up well. Check your stretch.' },
+  FISHING_WELL: { label: 'Fishing Well', emoji: '', color: '#558b2f', bg: '#f1f8e9', tagline: 'Worth a closer look at your stretch.' },
+  FAIR:         { label: 'Fair',         emoji: '', color: '#f9a825', bg: '#fffde7', tagline: 'It pays to pick your stretch carefully.' },
+  TOUGH:        { label: 'Tough',        emoji: '', color: '#e65100', bg: '#fff3e0', tagline: 'These readings give me pause. I’d check again before a long drive.' },
+  BLOWN_OUT:    { label: 'Blown Out',    emoji: '', color: '#b71c1c', bg: '#ffebee', tagline: 'Give the river a little time.' },
 };
 
 function flowBarColor(pct) {
@@ -192,7 +191,7 @@ function renderPage(data, recData) {
   // Build recommendation section
   let recHtml = '';
   if (recData && !supported) {
-    recHtml = '<div class="rec-section">Fishing advice is withheld until current river evidence supports it.</div>';
+    recHtml = '<div class="rec-section">I’d wait for a better read on the river before picking a fly or lure.</div>';
   } else if (recData) {
     const flies = (recData.staticRec?.topFlies || []).slice(0, 6);
     const flyTags = flies.map(f =>
@@ -357,7 +356,7 @@ function renderPage(data, recData) {
   document.getElementById('mainContent').innerHTML = `
     <div class="river-hero">
       <div class="container">
-        <div class="river-name">${r.name}</div>
+        <h1 class="river-name">${r.name}</h1>
         <div class="river-region">${r.region}</div>
         <div class="river-notes">${r.notes}</div>
         <div class="rating-hero" style="background:${rat.bg};border:1px solid ${rat.color}30">

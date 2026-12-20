@@ -1,12 +1,14 @@
 # Michigan Trout Report
 
-Daily Michigan trout stream conditions powered by live USGS data and AI interpretation.
+A Michigan angler’s guide to the water, built on USGS observations, seasonal records and weather forecasts.
+
+[The voice of Michigan Trout Report](docs/river-voice.md) sets the editorial and design standard for every page, tool and report. Start there before writing copy or changing a screen. The publication checks run with `npm test`.
 
 Built by [Chris Izworski](https://chrisizworski.com): Bay City, Michigan.
 
 ## Rivers Covered
 
-- **AuSable River**: main branch, North Branch, South Branch
+- **Au Sable River**: main branch, North Branch, South Branch
 - **Manistee River**: upper through lower
 - **Pere Marquette River**
 - **Muskegon River**
@@ -20,11 +22,11 @@ Built by [Chris Izworski](https://chrisizworski.com): Bay City, Michigan.
 
 | Rating | Meaning |
 |--------|---------|
-| 🎣 **Prime** | Drop everything and go. |
-| ✅ **Fishing Well** | Worth the drive. |
-| 🟡 **Fair** | Fishable. Pick your spots. |
-| 🟠 **Tough** | Fish are off. Long leader, small fly. |
-| 🔴 **Blown Out** | Stay home. Fish another day. |
+| **Prime** | The readings line up well. Check your stretch. |
+| **Fishing Well** | Worth a closer look at your stretch. |
+| **Fair** | It pays to pick your stretch carefully. |
+| **Tough** | These readings give me pause. I’d check again before a long drive. |
+| **Blown Out** | Give the river a little time. |
 
 The rating combines flow as a percentage of the station's daily historical median with water-temperature categories. Gauge height, turbidity, and dissolved oxygen are additional observations where available. Ratings are planning heuristics, not USGS recommendations or predictions of catches. The [report methodology](https://michigantroutreport.com/how-to-read-michigan-trout-water/#report-methodology) explains freshness limits, missing inputs, and the AI-written brief.
 

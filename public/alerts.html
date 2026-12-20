@@ -134,15 +134,12 @@
 <meta name="twitter:title" content="Michigan Trout Condition Alerts">
 <meta name="twitter:description" content="Get notified when your Michigan trout rivers reach Prime or Fishing Well conditions, powered by live USGS data.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
+<link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<script defer src="/river-press.js?v=20261220-1"></script>
 </head>
-<body>
+<body data-river-edition="desk">
 
-<header class="site-header">
-  <div class="header-left">
-    <a href="/" class="back-link">← All Rivers</a>
-    <span class="site-name">Michigan Trout Report</span>
-  </div>
-</header>
+<div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-fly-box">My Fly Box</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
 
 <!-- Success / Cancel / Unsubscribe screens handled by JS -->
 <div id="statusScreen" style="display:none">
@@ -165,8 +162,8 @@
   <div class="hero">
     <div class="container">
       <div class="hero-eyebrow">Premium Condition Alerts</div>
-      <h1>Know Before You Drive.<br>Fish When It's Right.</h1>
-      <p class="hero-sub">Get an email when your rivers hit Prime or Fishing Well conditions: before you load the truck. Powered by live USGS data, checked every morning.</p>
+      <h1>A note when your river<br>looks promising</h1>
+      <p class="hero-sub">Pick your rivers. We’ll send a morning email when the gauge rating reaches Prime or Fishing Well. You decide whether it’s worth the drive.</p>
       <div class="hero-price">$19 <span>/year</span></div>
       <div class="hero-price-note">One flat annual rate. Cancel anytime.</div>
     </div>
@@ -234,7 +231,7 @@
             <span class="condition-emoji">🎣</span>
             <span class="condition-name" style="color:#2e7d32">Prime</span>
           </div>
-          <div class="condition-tagline" style="color:#2e7d32">Drop everything and go.</div>
+          <div class="condition-tagline" style="color:#2e7d32">The readings line up well. Check your stretch.</div>
           <div class="condition-desc">Normal flow, prime temperature range, no concerns.</div>
           <div class="condition-alert" style="color:#2e7d32">✓ Sends an alert</div>
         </div>
@@ -243,7 +240,7 @@
             <span class="condition-emoji">✅</span>
             <span class="condition-name" style="color:#558b2f">Fishing Well</span>
           </div>
-          <div class="condition-tagline" style="color:#558b2f">Worth the drive.</div>
+          <div class="condition-tagline" style="color:#558b2f">Worth a closer look at your stretch.</div>
           <div class="condition-desc">Good conditions, minor caveats, fish are active.</div>
           <div class="condition-alert" style="color:#558b2f">✓ Sends an alert</div>
         </div>
@@ -252,7 +249,7 @@
             <span class="condition-emoji">🟡</span>
             <span class="condition-name" style="color:#f9a825">Fair</span>
           </div>
-          <div class="condition-tagline" style="color:#f9a825">Fishable. Pick your spots.</div>
+          <div class="condition-tagline" style="color:#f9a825">It pays to pick your stretch carefully.</div>
           <div class="condition-desc">Elevated or low water, some challenge involved.</div>
           <div class="condition-alert" style="color:#bbb">- No alert</div>
         </div>
@@ -328,7 +325,7 @@
 
 <script>
 const RIVERS = [
-  { id:'ausable',           name:'AuSable River',          region:'NLP' },
+  { id:'ausable',           name:'Au Sable River',          region:'NLP' },
   { id:'manistee',          name:'Manistee River',          region:'NLP' },
   { id:'pere-marquette',    name:'Pere Marquette',          region:'NLP' },
   { id:'muskegon',          name:'Muskegon River',          region:'NLP' },

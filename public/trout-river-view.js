@@ -51,7 +51,7 @@
   document.title=b.title+' · Michigan Trout Report';
   app.innerHTML=`
     <header class="mast">
-      <a class="maker" href="/">${ico('fish')}Michigan Trout Report</a>
+      <a class="maker" href="/"><img src="/brook-trout.svg" width="70" height="34" alt="">Michigan Trout Report</a>
       <a href="/map.html" class="all-mi">${ico('left')}Statewide map</a>
     </header>
     <div class="river-body">
@@ -230,7 +230,7 @@
     if(row.state==='unavailable' && observations==='pending')return hide();
     const w=row.water;
     if(w && (!registry.some(r=>r.id===w.station)||!sites.length))return hide();
-    const title=row.eligible?'Today at the gauge':row.state==='gear'?'Check your tackle':'Before you go';
+    const title=row.eligible?'How the river looks today':row.state==='gear'?'Check your tackle':'Before you make the drive';
     const h=row.hatch;
     const timing=h?'Possible '+h.name.toLowerCase()+' activity · '+h.period+' ET. ':'';
     const observed=w&&row.eligible?(w.flowAt===w.tempAt?planner.fullTime(w.flowAt):
@@ -250,7 +250,7 @@
         esc(row.reason)+'</p>'+(row.observation?'<section class="field-check" aria-label="Local conditions and checks"></section>':'')+
         (w?.thermal?'<p>'+w.temp+'°F · '+esc(planner.fullTime(w.tempAt))+'</p>':'')+temp+
         (w?.trend?'<p>'+esc(w.gauge)+' · '+w.flow.toLocaleString('en-US')+' cfs · '+esc(planner.fullTime(w.flowAt))+'</p>':'')+trend;
-    const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}${backup}<a href="${comparison}">Compare today’s stretches →</a>`;
+    const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}${backup}<a href="${comparison}">See how the other rivers look →</a>`;
     // Keep the gauge readings open and preserve keyboard focus on a minute tick.
     if(tripHTML!==html){box.innerHTML=html;tripHTML=html;}
     box.hidden=false;

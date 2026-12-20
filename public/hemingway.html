@@ -109,22 +109,12 @@
 <meta name="twitter:title" content="Hemingway Michigan Trout Trail | Fish the Nick Adams Waters">
 <meta name="twitter:description" content="Seven stops from Walloon Lake to the Two-Hearted River. Live conditions on the rivers Hemingway fished. The literary angler's guide to Michigan.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
+<link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<script defer src="/river-press.js?v=20261220-1"></script>
 </head>
-<body>
+<body data-river-edition="desk">
 
-<header class="hdr">
-  <div class="hdr-inner">
-    <div class="hdr-left">
-      <a href="/" class="hdr-back">&larr; All Rivers</a>
-      <span class="hdr-title">Michigan Trout Report</span>
-    </div>
-    <nav class="hdr-nav">
-      <a href="/map.html">Stream Map</a>
-      <a href="/top-rivers.html">Top 10</a>
-      <a href="/hex.html">Hex Tracker</a>
-    </nav>
-  </div>
-</header>
+<div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/hex.html">Hex Tracker</a><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-fly-box">My Fly Box</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
 
 <div class="hero">
   <div class="container">
@@ -132,6 +122,7 @@
     <h1>Hemingway Michigan Trout Trail</h1>
     <p class="hero-quote">"The river was there. It swirled against the log spiles of the bridge. Nick looked down into the clear, brown water, colored from the pebbly bottom, and watched the trout keeping themselves steady in the current with wavering fins."</p>
     <p class="hero-attr">"Big Two-Hearted River," 1925</p>
+<p class="river-trail">Follow the places on the map at a walking pace. Leave a little time for the river itself.</p>
   </div>
 </div>
 
@@ -318,7 +309,7 @@
     <div class="related-links">
       <a href="/stream/pigeon-river-michigan.html" class="rel">Pigeon River</a>
       <a href="/stream/sturgeon-river-michigan.html" class="rel">Sturgeon River</a>
-      <a href="/stream/ausable-river.html" class="rel">AuSable River</a>
+      <a href="/stream/ausable-river.html" class="rel">Au Sable River</a>
       <a href="/hex.html" class="rel">Hex Hatch Tracker</a>
       <a href="/stream/rifle-river-recreation-area.html" class="rel">RRRA Guide</a>
       <a href="/map.html" class="rel">Stream Map</a>
@@ -343,6 +334,11 @@
 <script src="/trout-ui.js"></script>
 <script>
 // ── Trail Map ──────────────────────────────────────────────────────────────
+if(!window.L){
+  const box=document.getElementById('trailMap');
+  box.style.cssText="height:auto;padding:16px;color:#304d42;background:#f5f2e8";
+  box.textContent="The trail map hasn’t loaded. You can still follow the stops below.";
+}else{
 const map = L.map('trailMap', { center: [45.5, -85.5], zoom: 7, scrollWheelZoom: false });
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap', maxZoom: 18
@@ -420,6 +416,7 @@ details.forEach(d => {
 // Draw the trail line through the numbered stops
 const trailCoords = stops.map(s => [s.lat, s.lon]);
 L.polyline(trailCoords, { color: '#6b4423', weight: 2, opacity: 0.5, dashArray: '8,8' }).addTo(map);
+}
 
 // ── Live Conditions for Pigeon & Sturgeon ──────────────────────────────────
 async function loadCond(riverId, elId) {

@@ -127,24 +127,17 @@
 <meta name="twitter:title" content="Top 10 Michigan Trout Rivers Right Now">
 <meta name="twitter:description" content="The 10 best Michigan trout rivers to fish right now, ranked by live USGS data.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
+<link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<script defer src="/river-press.js?v=20261220-1"></script>
 </head>
-<body>
+<body data-river-edition="desk">
 
-<header class="site-header">
-  <div class="header-left">
-    <a href="/" class="back-link">&larr; All Rivers</a>
-    <span class="site-name">Michigan Trout Report</span>
-  </div>
-  <nav class="header-nav">
-    <a href="/map.html" style="background:rgba(255,255,255,.12);padding:3px 10px;border-radius:4px;color:#fff">🗺 Map</a>
-    <a href="/">Conditions</a>
-  </nav>
-</header>
+<div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-fly-box">My Fly Box</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
 
 <div class="page-hero">
   <div class="container">
-    <h1 class="page-title">Top 10 Michigan Trout Rivers Right Now</h1>
-    <div class="page-sub">Ranked by live USGS conditions, weather, and time of year</div>
+    <h1 class="page-title">Michigan trout rivers · Top 10 gauges</h1>
+    <div class="page-sub">Start with the water closest to home. These gauges are ranked by flow and temperature where available. A good reading at one bridge only tells you so much.</div>
     <div class="page-updated" id="updatedAt"></div>
   </div>
 </div>
@@ -152,14 +145,14 @@
 
 <div class="top-list">
   <div class="container" id="topList">
-    <div class="loading"><div class="spinner"></div><div>Loading conditions for 63+ rivers...</div></div>
+    <div class="loading"><div class="spinner"></div><div>Checking the gauges…</div></div>
   </div>
 </div>
 
 <!-- Gear Section -->
 <div style="background:#fff;border-top:1px solid #e8e4dc;border-bottom:1px solid #e8e4dc;padding:24px 0">
   <div style="max-width:860px;margin:0 auto;padding:0 16px">
-    <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#aaa;margin-bottom:12px">Gear Up for Your Trip</div>
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#aaa;margin-bottom:12px">A look through the gear bag</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
       <a href="https://www.amazon.com/s?k=fly+fishing+michigan+trout&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="font-size:13px;color:#2c5f2d;background:#e8f5e9;padding:8px 14px;border-radius:5px;text-decoration:none;border:1px solid #c8e6c9">Fly Fishing Gear</a>
       <a href="https://www.amazon.com/s?k=simms+waders+wading+boots&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="font-size:13px;color:#4a2c7a;background:#f3e5f5;padding:8px 14px;border-radius:5px;text-decoration:none;border:1px solid #ce93d8">Waders + Boots</a>
@@ -170,7 +163,7 @@
       <a href="https://www.amazon.com/s?k=fly+fishing+vest+pack&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="font-size:13px;color:#555;background:#f5f2ec;padding:8px 14px;border-radius:5px;text-decoration:none;border:1px solid #ddd">Packs + Vests</a>
       <a href="https://www.michigan.gov/dnr/buy-and-apply" target="_blank" rel="noopener" style="font-size:13px;color:#555;background:#f5f2ec;padding:8px 14px;border-radius:5px;text-decoration:none;border:1px solid #ddd">MI Fishing License</a>
     </div>
-    <div style="font-size:9px;color:#ccc">Affiliate links: we earn a small commission at no cost to you.</div>
+    <div style="font-size:13px;color:#43594e">Paid links. As an Amazon Associate I earn from qualifying purchases.</div>
   </div>
 </div>
 
@@ -190,12 +183,12 @@
 
 <script>
 const RATINGS = {
-  UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'Insufficient current evidence to assess fishability.'},
-  PRIME:        { label: 'Prime',        emoji: '🎣', color: '#2e7d32', bg: '#e8f5e9', tagline: 'Drop everything and go.' },
-  FISHING_WELL: { label: 'Fishing Well', emoji: '✅', color: '#558b2f', bg: '#f1f8e9', tagline: 'Worth the drive.' },
-  FAIR:         { label: 'Fair',         emoji: '🟡', color: '#f9a825', bg: '#fffde7', tagline: 'Fishable. Pick your spots.' },
-  TOUGH:        { label: 'Tough',        emoji: '🟠', color: '#e65100', bg: '#fff3e0', tagline: 'Fish are off.' },
-  BLOWN_OUT:    { label: 'Blown Out',    emoji: '🔴', color: '#b71c1c', bg: '#ffebee', tagline: 'Stay home.' },
+  UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'We’re short a reading. Check the gauge again before you go.'},
+  PRIME:        { label: 'Prime',        emoji: '', color: '#2e7d32', bg: '#e8f5e9', tagline: 'The readings line up well. Check your stretch.' },
+  FISHING_WELL: { label: 'Fishing Well', emoji: '', color: '#558b2f', bg: '#f1f8e9', tagline: 'Worth a closer look at your stretch.' },
+  FAIR:         { label: 'Fair',         emoji: '', color: '#f9a825', bg: '#fffde7', tagline: 'It pays to pick your stretch carefully.' },
+  TOUGH:        { label: 'Tough',        emoji: '', color: '#e65100', bg: '#fff3e0', tagline: 'I’d think twice about a long drive.' },
+  BLOWN_OUT:    { label: 'Blown Out',    emoji: '', color: '#b71c1c', bg: '#ffebee', tagline: 'Stay home.' },
 };
 const SCORE = { PRIME: 5, FISHING_WELL: 4, FAIR: 3, TOUGH: 2, BLOWN_OUT: 1 };
 

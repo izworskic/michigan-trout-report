@@ -133,7 +133,7 @@
       const observation=['missing','baseline'].includes(state)?root.TroutResponse?.observation(result.water):'';
       return {...result,state,reason,observation};
     };
-    if(!b||!stop||!b.mapped.includes(stop))return out('review','The location is still under review.');
+    if(!b||!stop||!b.mapped.includes(stop))return out('review','We’re still checking this spot on the map.');
     if(!rule)return out('unknown',!M.rules(key,0,M.day(now),now)?
       'The reviewed DNR guide does not cover today. Check the current rules.':'Confirm the exact stretch on the DNR map.');
     const boundary=M.boundary(key,id);
@@ -149,23 +149,23 @@
     const ref=M.reference(key,id);
     if(key==='boardman' && id==='rule-beitner')return out('remote','Beitner Road has no current comparison. Mayfield measures upstream.');
     if(!local?.station || local.station!==ref.station)
-      return out('remote','No local comparison here. Treat the gauge as a separate reference.');
-    if(!valid(data,now))return out('unavailable','A fresh station check is unavailable. Recheck USGS before leaving.');
+      return out('remote','That gauge is on another stretch. It can’t tell us how this water is fishing.');
+    if(!valid(data,now))return out('unavailable','We haven’t got a fresh reading here. Check USGS before making the drive.');
     const g=reading(data,key,id,now);
     if(!g)return out('unavailable','No matching USGS station report.');
     result.water=g;
     const {temp,flow,median,low,high,oxygen}=g;
     // Adverse readings stand on their own. Missing information never earns a ranking.
-    if(temp!=null&&temp>=68)return out('hot',temp+'°F at the gauge. Give trout a break and look for cooler water.');
+    if(temp!=null&&temp>=68)return out('hot',temp+'°F at the gauge. Give trout a break. I’d leave this stretch alone until it cools.');
     // Keep the old whole-degree warm-water guard when showing tenths.
-    if(temp!=null&&Math.round(temp)>=65)return out('warm',temp+'°F at the gauge. Check for cooler water before targeting trout.');
+    if(temp!=null&&Math.round(temp)>=65)return out('warm',temp+'°F at the gauge. I’d look for cooler water before fishing for trout.');
     if(temp>=63 && g.thermal?.kind==='warming')
       return out('warming',temp+'°F and warming toward our cutoff. Choose cooler water.');
     if(oxygen!=null&&oxygen<5)return out('oxygen','Low dissolved oxygen at the gauge. Give trout a break.');
     if(flow===0)return out('flow','Zero flow reported. Check the gauge before planning a trip.');
     if(flow!=null&&median!=null&&(flow>1.5*median||flow<0.5*median))
       return out('flow','Flow is '+Math.round(flow/median*100)+'% of the daily median. Look for water closer to its usual flow.');
-    if(temp!=null&&temp<38)return out('cold',temp+'°F at the gauge. Expect a slow bite. Look for warmer water.');
+    if(temp!=null&&temp<38)return out('cold',temp+'°F at the gauge. That’s cold even for trout. I’d wait for the water to come up a degree or two.');
     if(flow==null||temp==null)return out('missing',flow==null&&temp==null?
       'No recent flow or water temperature.':flow==null?'Recent flow is missing.':'Water temperature is missing or too old.');
     if(!median)return out('baseline','No historical flow range for today at this station.');
