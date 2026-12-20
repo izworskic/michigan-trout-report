@@ -40,6 +40,7 @@ else for(const file of ['leaflet/1.9.4/leaflet.min.css','leaflet.markercluster/1
 }
 </script>
 <style>
+.hdr .back{white-space:nowrap}.gear .map-kit summary{display:list-item;cursor:pointer;color:#204c3e;font:600 14px/44px system-ui}.gear .map-kit a{font:15px/1.6 Georgia,serif!important;text-decoration:underline!important}.gear .map-kit:not([open]){display:inline-block;vertical-align:middle;margin-left:8px}.gear .map-kit[open]{max-height:28vh;overflow:auto}
 * { box-sizing:border-box }
 body {margin:0;color:#193e33;background:#f8f7f0;font:15px/1.42 system-ui,sans-serif}
 a { color:#14564b;text-underline-offset:3px }
@@ -153,11 +154,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 
 <div class="hdr">
   <div class="hdr-left">
-    <a href="/" class="back">← River report</a>
+    <a href="/" class="back" aria-label="Back to Michigan Trout Report">← Report</a>
     <h1 class="hdr-title" style="margin:0">Michigan Trout Stream Map</h1>
   </div>
   <div class="hdr-right">
-    <span class="hdr-status" id="hdrStatus">Loading...</span>
+    <span class="hdr-status" id="hdrStatus">Checking the gauges…</span>
     <nav class="hdr-nav">
       <a href="https://chrisizworski.com/chris-izworski/">Built by Chris Izworski</a>
     </nav>
@@ -194,13 +195,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
     <!-- Affiliate links -->
     <div class="gear" style="padding:12px 14px;border-top:1px solid #e8e4dc;flex-shrink:0">
       <button type="button" data-fly-library aria-haspopup="dialog" hidden>My Fly Box</button>
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#bbb;margin-bottom:7px">Gear</div>
+      <details class="map-kit"><summary>Gear &amp; fishing license</summary>
       <div style="display:flex;flex-direction:column;gap:5px">
-        <a href="https://www.amazon.com/s?k=fly+fishing+michigan+trout&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="font-size:12px;color:#2c5f2d;text-decoration:none">🪰 Fly Fishing Gear →</a>
-        <a href="https://www.amazon.com/s?k=simms+waders+wading+boots&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="font-size:12px;color:#2c5f2d;text-decoration:none">🥾 Waders &amp; Boots →</a>
-        <a href="https://www.michigan.gov/dnr/buy-and-apply" target="_blank" rel="noopener" style="font-size:12px;color:#555;text-decoration:none">📋 MI Fishing License →</a>
+        <a href="https://www.amazon.com/s?k=fly+fishing+michigan+trout&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="font-size:12px;color:#2c5f2d;text-decoration:none">Fly fishing gear →</a>
+        <a href="https://www.amazon.com/s?k=simms+waders+wading+boots&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="font-size:12px;color:#2c5f2d;text-decoration:none">Waders &amp; boots →</a>
+        <a href="https://www.michigan.gov/dnr/buy-and-apply" target="_blank" rel="noopener" style="font-size:12px;color:#555;text-decoration:none">Michigan fishing license →</a>
       </div>
       <div style="font-size:13px;color:#435a50;margin-top:6px">Paid links. As an Amazon Associate I earn from qualifying purchases.</div>
+      </details>
     </div>
   </aside>
   <div id="map" aria-label="Michigan trout listings and USGS monitoring stations"></div>
