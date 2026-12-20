@@ -124,6 +124,7 @@
           </details>
           <nav aria-label="Other river maps">${Object.entries(model.branches).filter(([k,r])=>k!==key&&!r.tributary).map(([,r])=>
             `<a class="switch" href="${model.link(r.water)}">${r.title} ${ico('right')}</a>`).join('')}</nav>
+          <nav class="publication-links" aria-label="Publication information"><a href="/about/">About the report</a><a href="/contact/">Contact &amp; corrections</a><a href="/editorial-policy/">Editorial standards</a><a href="/advertising/">Advertising &amp; affiliates</a><a href="/privacy.html">Privacy &amp; cookies</a><a href="/terms/">Terms of use</a></nav>
           <footer>Built by <a href="https://chrisizworski.com/chris-izworski/">Chris Izworski</a></footer>
         </article>
       </div>

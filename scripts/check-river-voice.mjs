@@ -27,6 +27,7 @@ assert.ok(read('public/river-press.js').includes('Escape'));
 
 for (const file of [...pages,template]) {
   const s = read(file);
+  const streamGuide=file.startsWith('public/stream/')&&file!=='public/stream/index.html';
   assert.doesNotMatch(s,badAdvice,file);
   assert.match(s,/<body data-river-edition="/,file);
   const map = file === 'public/map.html';
@@ -40,10 +41,10 @@ for (const file of [...pages,template]) {
       assert.ok(s.includes('"'+url+'"') && sw.includes("'"+url+"'"),file+' needs '+url);
     }
     if(!map) assert.ok(s.includes('class="field-end"'),file+' needs a way back to the field tools');
-    if(file===template||file==='public/river.html'||file.startsWith('public/stream/')){
+    if(file===template||file==='public/river.html'||streamGuide){
       assert.ok(s.includes('data-field-water='),file+' missing its stretch slot');
     }
-    if(file.startsWith('public/stream/')&&s.includes('id="widgetContent"')){
+    if(streamGuide&&s.includes('id="widgetContent"')){
       assert.match(s,/id="widgetContent" data-river="[a-z0-9-]+" data-station="\d{8}"/,file);
       assert.ok(s.includes('trout-observation-evidence.js')&&s.includes('trout-guide-gauge.js'),file);
     }
@@ -69,7 +70,7 @@ for (const file of [...pages,template]) {
     const path = 'public'+link+(link.endsWith('/')?'index.html':'');
     assert.ok(pages.includes(path), file+' broken menu link '+link);
   }
-  if (file.startsWith('public/stream/')) {
+  if (streamGuide) {
     const lead = s.match(/<p class="river-opening">([^<]+)<\/p>/)?.[1];
     assert.ok(lead && !openings.has(lead),file+' needs a distinct opening about this water');
     openings.add(lead);

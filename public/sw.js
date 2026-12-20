@@ -2,13 +2,13 @@
 // Strategy: cache shell (HTML/CSS/JS) for instant load + offline
 // Network-first for API data (always try fresh, fall back to cached)
 
-const CACHE_NAME = 'trout-v26';
+const CACHE_NAME = 'trout-v27';
 
 // Shell files: cache on install for offline access
 const SHELL = [
   '/',
   '/trout-ui.js',
-  '/river-press.css?v=20261220-1',
+  '/river-press.css?v=20261220-4',
   '/river-pages.css?v=20261220-3',
   '/river-pages.js?v=20261220-3',
   '/river-fly.svg',
@@ -56,7 +56,7 @@ const SHELL = [
   '/trout-muskegon.json?v=20261219-3',
   '/trout-reaches.js?v=20261219-3',
   '/trout-river.css?v=20261219-8',
-  '/trout-river-view.js?v=20261220-3',
+  '/trout-river-view.js?v=20261220-4',
   '/trout-river-chart.js?v=20261219-3',
   '/trout-south-branch.json?v=20261219-3',
   '/trout-main-stem.json?v=20261219-3',
@@ -92,6 +92,10 @@ self.addEventListener('fetch', event => {
 
   // Never intercept non-GET requests
   if (event.request.method !== 'GET') return;
+
+  // Never keep payment, opt-out, or alert management URLs in the app cache.
+  if (url.pathname === '/alerts.html' || /^\/api\/(?:alerts-manage|create-checkout|webhook-stripe)(?:\/|$)/.test(url.pathname)
+      || ['email','unsubscribe','session_id'].some(k=>url.searchParams.has(k))) return;
 
   // Let crawlers/bots always hit the network directly
   const ua = event.request.headers.get('User-Agent') || '';

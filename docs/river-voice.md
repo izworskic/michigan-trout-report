@@ -52,3 +52,10 @@ Treat each guide as a front door. Let the angler finish the job on that page. Us
 - A hatch or technique lesson earns its place with a detail to notice on the next drift, a named fly, a real hook size and a link into My Fly Box. An example at the vise never counts as evidence of a hatch. Offer paid links only after practical help, with the disclosure nearby.
 - The rise key and river year teach observation. The seasonal boards explain what a gauge can and cannot tell us. Neither an illustration nor a favorable forecast is a report of fish moving.
 - Reuse the actual dialogs, storage and eligibility checks. Keep an ordinary destination on each link for a new tab or a failed download. Opening a lesson or a box should never require a live gauge call.
+
+## Publisher information and reader choices
+
+- Every public page, including the map and both ways of rendering a gauge, links directly to the publisher, corrections, editorial standards, advertising disclosure, privacy controls and terms. Keep the 70-stream shelf in step with the guides. Use names and crossings that distinguish waters.
+- When storage, location, payment, email, an affiliate relationship or a third-party service changes, review the relevant notices and nearby disclosure in the same change. Keep addresses and payment identifiers out of analytics, ad scripts, shared caches and logs. Test subscriptions with mocks.
+- Use the shared guards in `lib/site-tags.js`. The homepage account meta tag and `public/ads.txt` identify the same publisher independently of optional scripts. Keep account review, ad settings and certified consent messaging in AdSense. The local switch is an additional reader control.
+- Run `node --test scripts/publisher-readiness.test.mjs` to check the links, crawler access, deploy-time scripts and opt-out behavior.

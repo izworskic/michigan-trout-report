@@ -4,8 +4,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] || 'public');
-const src = 'https://chrisizworski.com/assets/network-ads-v1.js';
-const tag = `<script defer src="${src}"></script>`;
+import { NETWORK_TAG as tag, noInventory } from '../lib/site-tags.js';
 let eligible = 0;
 async function walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -17,7 +16,7 @@ async function walk(dir) {
     if (metas.some(m => /\bhttp-equiv\s*=\s*["']refresh["']/i.test(m) ||
         (/\bname\s*=\s*["'](?:robots|googlebot)["']/i.test(m) && /\b(?:noindex|none)\b/i.test(m)))) continue;
     const relative = path.relative(root, file).replaceAll(path.sep, '/');
-    if (/^(privacy|terms|connect|for-publishers|404|500)(?:\/|\.|$)/.test(relative)) continue;
+    if(noInventory(relative)||original.includes('data-report-tag="network"'))continue;
     if (!/<\/head>/i.test(original)) throw new Error(`Missing head: ${relative}`);
     eligible++;
     const html = original.replace(/<script\b[^>]*\bsrc=["']https:\/\/chrisizworski\.com\/assets\/network-ads-v1\.js["'][^>]*>\s*<\/script>\s*/gi, '');

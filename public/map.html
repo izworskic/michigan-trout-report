@@ -147,7 +147,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 <link rel="stylesheet" href="/trout-field.css?v=20261219-11">
 <link rel="stylesheet" href="/trout-flies.css?v=20261219-13">
 <link rel="stylesheet" href="/trout-box.css?v=20261219-13">
-<link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-press.css?v=20261220-4">
 <link rel="stylesheet" href="/river-pages.css?v=20261220-3">
 <script defer src="/river-pages.js?v=20261220-3"></script>
 </head>
@@ -206,6 +206,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
       </div>
       <div style="font-size:13px;color:#435a50;margin-top:6px">Paid links. As an Amazon Associate I earn from qualifying purchases.</div>
       </details>
+      <details class="map-kit report-info"><summary>About &amp; privacy</summary><nav class="publication-links" aria-label="Publication information"><a href="/about/">About the report</a><a href="/contact/">Contact &amp; corrections</a><a href="/editorial-policy/">Editorial standards</a><a href="/advertising/">Advertising &amp; affiliates</a><a href="/privacy.html">Privacy &amp; cookies</a><a href="/terms/">Terms of use</a></nav></details>
     </div>
   </aside>
   <div id="map" aria-label="Michigan trout listings and USGS monitoring stations"></div>
@@ -236,7 +237,7 @@ if(document.documentElement.classList.contains('reach-page')){
   css.rel='stylesheet';css.href='/trout-river.css?v=20261219-8';document.head.append(css);
   const failed=()=>{document.querySelector('#riverView .pending p').textContent='The river map could not load.'};
   const view=document.createElement('script');
-  view.src='/trout-river-view.js?v=20261220-3';view.onerror=failed;
+  view.src='/trout-river-view.js?v=20261220-4';view.onerror=failed;
   const chart=document.createElement('script');
   chart.src='/trout-river-chart.js?v=20261219-3';
   chart.onload=chart.onerror=()=>document.head.append(view);

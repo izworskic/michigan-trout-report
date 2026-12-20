@@ -104,3 +104,18 @@ body[data-river-edition] .affiliate-note{display:block;margin:8px 0 0}
 [data-river-edition] #mainContent h1.river-name{margin:0;font-family:var(--press-book);font-weight:400}
 [data-river-edition] .conditions-bar :is(.cond-sub,.cond-label){color:#405849;font:13px/1.4 var(--press-plain);letter-spacing:.015em}
 [data-river-edition="run"] table td :is(.status-none,.run-unknown),[data-river-edition="run"] .last-updated{color:#465a4d}
+
+/* Static, readable paths to the publisher and reader choices, including without script. */
+body[data-river-edition] .publication-links{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 18px;max-width:100%;width:auto;margin:10px 0 0;padding:7px 0 0;border-top:1px solid #b8c6b2;background:var(--press-paper);color:var(--press-spruce);text-align:left}
+body[data-river-edition]>.publication-links{padding:10px max(17px,calc((100% - 1010px)/2));margin:14px auto 0;justify-content:center}
+body[data-river-edition] .publication-links a,#riverView .publication-links a{display:inline-flex;align-items:center;min-height:44px;padding:4px 0;margin:0;border:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8da593;font:560 14px/1.36 var(--press-plain);letter-spacing:0;text-transform:none;color:#194e40;background:none}
+body[data-river-edition] .publication-links a:hover{color:var(--press-copper)}
+body[data-river-edition] .publication-links a:focus-visible{outline:3px solid #ad5124;outline-offset:2px}
+body[data-river-edition=map] .gear .report-info{display:inline-block;vertical-align:middle}
+body[data-river-edition=map] .gear .report-info[open]{width:100%;max-height:38vh;overflow:auto}
+body[data-river-edition=map] .gear .report-info .publication-links{display:grid;grid-template-columns:1fr 1fr;padding:5px 9px;margin:0;gap:0 8px}
+body[data-river-edition=map] .report-info summary{min-height:40px;padding:9px 0}
+@media(max-width:600px){
+ body[data-river-edition] .publication-links,body[data-river-edition]>.publication-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+ body[data-river-edition] .publication-links a{font-size:13px}
+}

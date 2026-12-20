@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Michigan Trout Condition Alerts: Get Notified When Your Rivers Are Fishing</title>
 <meta name="description" content="Get email alerts when your Michigan trout rivers hit Prime or Fishing Well conditions. $19/year. Powered by live USGS data.">
@@ -134,14 +135,14 @@
 <meta name="twitter:title" content="Michigan Trout Condition Alerts">
 <meta name="twitter:description" content="Get notified when your Michigan trout rivers reach Prime or Fishing Well conditions, powered by live USGS data.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
-<link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-press.css?v=20261220-4">
 <link rel="stylesheet" href="/river-pages.css?v=20261220-3">
 <script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="desk">
 
-<div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-water">My Water</a><a href="/#my-fly-box">My Fly Box</a><a href="/#riverYear">A year on Michigan water</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
+<div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-water">My Water</a><a href="/#my-fly-box">My Fly Box</a><a href="/#riverYear">A year on Michigan water</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a><a href="/stream/">All stream guides</a><a href="/about/">About the report</a><a href="/contact/">Contact &amp; corrections</a><a href="/privacy.html">Privacy &amp; cookies</a></div></details></nav></div></div>
 
 <!-- Success / Cancel / Unsubscribe screens handled by JS -->
 <div id="statusScreen" style="display:none">
@@ -168,7 +169,7 @@
       <p class="hero-sub">Pick your rivers. We’ll send a morning email when the gauge rating reaches Prime or Fishing Well. You decide whether it’s worth the drive.</p>
       <p class="field-alert">A good reading at the bridge is a reason to look closer. Check the stretch, the tackle rules and the water when you get there.</p>
       <div class="hero-price">$19 <span>/year</span></div>
-      <div class="hero-price-note">Cancel anytime.</div>
+      <div class="hero-price-note">One payment · No automatic renewal</div>
     </div>
   </div>
 
@@ -214,6 +215,7 @@
         </div>
 
         <div class="form-submit">
+          <p style="font:15px/1.5 system-ui;color:#304b3e;margin-bottom:14px">One payment covers a year. No automatic renewal. Review <a href="/terms/#purchases">alert terms</a> and <a href="/privacy.html#alerts">how we use your email and river choices</a> before continuing to Stripe.</p>
           <button class="btn-submit" id="submitBtn" disabled onclick="startCheckout()">
             Get Alerts: $19/year →
           </button>
@@ -283,11 +285,11 @@
       </div>
       <div class="faq-item">
         <div class="faq-q">Can I change my rivers after subscribing?</div>
-        <div class="faq-a">Email chris@chrisizworski.com with your subscription email and your updated river list. We'll update it same day at no charge.</div>
+        <div class="faq-a">Email chris@chrisizworski.com from your subscription address with your updated river list.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q">How do I cancel?</div>
-        <div class="faq-a">Click the unsubscribe link in any alert email, or email chris@chrisizworski.com. No questions asked. Your subscription won't auto-renew without action: you'll get a reminder email before the year ends.</div>
+        <div class="faq-a">Use the unsubscribe link in any alert or write to chris@chrisizworski.com. The service won’t renew automatically.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q">Is this really $19/year flat?</div>
@@ -298,15 +300,16 @@
 
 </div><!-- /mainContent -->
 
-<!-- Unsubscribe section (shown when ?unsubscribe= in URL) -->
+<!-- Confirm a request from an old or current email link. -->
 <div id="unsubSection" style="display:none">
   <div class="unsub-section">
     <div class="container">
       <div class="unsub-card">
         <div class="unsub-title">Unsubscribe from Condition Alerts</div>
         <div class="unsub-sub" id="unsubEmail"></div>
+        <p id="unsubError" role="alert" hidden></p>
         <button class="btn-unsub" id="unsubBtn" onclick="doUnsubscribe()">Yes, unsubscribe me</button>
-        <div style="margin-top:14px"><a href="/alerts.html" style="font-size:13px;color:#888">Cancel: keep my alerts</a></div>
+        <div style="margin-top:14px"><a href="/alerts.html" style="font-size:13px;color:#888">Keep my alerts</a></div>
       </div>
     </div>
   </div>
@@ -314,7 +317,7 @@
 
 <aside class="field-end" aria-label="More from Michigan Trout Report"><span>On the river</span><nav class="field-links" aria-label="More from the report"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
         <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
-        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav><nav class="publication-links" aria-label="Publication information"><a href="/about/">About the report</a><a href="/contact/">Contact &amp; corrections</a><a href="/editorial-policy/">Editorial standards</a><a href="/advertising/">Advertising &amp; affiliates</a><a href="/privacy.html">Privacy &amp; cookies</a><a href="/terms/">Terms of use</a></nav></aside>
 <footer class="site-footer">
   <a href="/">Michigan Trout Report</a> &nbsp;·&nbsp;
   <a href="/map.html">Stream Map</a> &nbsp;·&nbsp;
@@ -448,15 +451,20 @@ async function startCheckout() {
 function handleUrlParams() {
   const params = new URLSearchParams(window.location.search);
   const status = params.get('status');
-  const unsubEmail = params.get('unsubscribe');
+  // Keep old mailed links working. New ones use a fragment so the address
+  // stays out of the request URL. Never forward a payment session or email.
+  const unsubEmail = params.get('unsubscribe') || new URLSearchParams(location.hash.slice(1)).get('unsubscribe');
+  if(unsubEmail || params.has('session_id') || status || params.has('email')){
+    history.replaceState(history.state,'',location.pathname);
+  }
 
   if (status === 'success') {
     document.getElementById('mainContent').style.display = 'none';
     document.getElementById('statusScreen').style.display = 'block';
     document.getElementById('statusCard').classList.add('success');
     document.getElementById('statusEmoji').textContent = '🎣';
-    document.getElementById('statusTitle').textContent = 'Alerts activated.';
-    document.getElementById('statusBody').innerHTML = 'Welcome email is on its way. We\'ll send you a notification the next time any of your rivers hit Prime or Fishing Well conditions: no noise, just signal.<br><br>Check today\'s conditions while you wait.';
+    document.getElementById('statusTitle').textContent = 'Back from checkout';
+    document.getElementById('statusBody').textContent = 'Look for your receipt and welcome email. If either is missing, contact Chris at chris@chrisizworski.com before trying again.';
     return;
   }
 
@@ -471,6 +479,11 @@ function handleUrlParams() {
   }
 
   if (unsubEmail) {
+    document.getElementById('statusScreen').style.display = 'none';
+    document.getElementById('unsubError').hidden = true;
+    const button = document.getElementById('unsubBtn');
+    button.disabled = false;
+    button.textContent = 'Yes, unsubscribe me';
     document.getElementById('mainContent').style.display = 'none';
     document.getElementById('unsubSection').style.display = 'block';
     document.getElementById('unsubEmail').textContent = `Unsubscribe ${unsubEmail} from condition alerts?`;
@@ -484,8 +497,19 @@ async function doUnsubscribe() {
   document.getElementById('unsubBtn').disabled = true;
   document.getElementById('unsubBtn').textContent = 'Unsubscribing...';
   try {
-    await fetch(`/api/alerts-manage?action=unsubscribe&email=${encodeURIComponent(email)}`);
-  } catch(e) {}
+    const response=await fetch('/api/alerts-manage?action=unsubscribe',{
+      method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+      body:JSON.stringify({email})
+    });
+    if(!response.ok || !(await response.json()).success)throw Error('Unconfirmed');
+  } catch {
+    const notice=document.getElementById('unsubError');
+    notice.hidden=false;
+    notice.textContent='We couldn’t confirm the change. Try again or email chris@chrisizworski.com.';
+    const button=document.getElementById('unsubBtn');
+    button.disabled=false;button.textContent='Try again';
+    return;
+  }
   document.getElementById('unsubSection').style.display = 'none';
   document.getElementById('statusScreen').style.display = 'block';
   document.getElementById('statusCard').classList.add('success');
@@ -495,6 +519,7 @@ async function doUnsubscribe() {
 }
 
 renderRiverGrid();
+window.addEventListener('hashchange',handleUrlParams);
 handleUrlParams();
 </script>
 </body>
