@@ -379,7 +379,15 @@ export async function verifyToday(browser){
     assert.equal(await lead.locator('.wx-hours,.temp-detail,[data-window="go"]').count(),0);
     assert.equal(await flies.count(),0);
     const field=lead.locator('.field-check'),reading=field.locator('input');
-    assert.equal(await field.locator('button').evaluate(b=>getComputedStyle(b).backgroundColor),'rgb(23, 77, 64)');
+    // A preceding click can leave the pointer over this control after navigation.
+    // Check the two visual states deliberately at each viewport width.
+    await page.mouse.move(1,1);
+    const fieldButton=field.locator('button');
+    await page.waitForFunction(()=>!document.querySelector('#tripLead .field-entry button')?.matches(':hover'));
+    assert.equal(await fieldButton.evaluate(b=>getComputedStyle(b).backgroundColor),'rgb(23, 77, 64)');
+    await fieldButton.hover();
+    assert.equal(await fieldButton.evaluate(b=>getComputedStyle(b).backgroundColor),'rgb(15, 59, 50)');
+    await page.mouse.move(1,1);
     await field.locator('.field-weather').filter({hasText:/55% chance of rain.*Rifle/}).waitFor();
     assert.doesNotMatch(await field.innerText(),/midge/i);
     const calls=[];
