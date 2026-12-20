@@ -135,6 +135,8 @@
 <meta name="twitter:description" content="Live Muskegon River (Lower) conditions in West-Central Lower Michigan. Brown Trout, Steelhead, Rainbow Trout fishing. USGS data updated daily.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
 <link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-pages.css?v=20261220-3">
+<script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="stream">
@@ -153,11 +155,15 @@
 <span class="species-tag" style="background:#f3e5f5;color:#6a1b9a">Steelhead</span>
 <span class="species-tag" style="background:#e3f2fd;color:#0d47a1">Rainbow Trout</span></div>
       <p class="river-opening">Warner Road puts you close to the Bridgeton gauge on the map. If somebody tells you the Muskegon’s coming up, ask whether they’re looking at Bridgeton or Newaygo.</p>
+      <div class="field-water" data-field-water="muskegon-bridgeton" hidden></div>
+      <nav class="field-links" aria-label="Field tools"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a data-rise-key href="/technique/dry-fly-presentation.html" aria-haspopup="dialog">Reading a rise</a></nav>
       <p style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:14px 0 0"><a href="/map.html?reach=muskegon&amp;site=168" style="background:#174b3d;color:white;padding:12px 16px;border-radius:6px;font-weight:700">Explore the lower Muskegon →</a><a href="https://www.michigan.gov/dnr/things-to-do/fishing/fishing-regulations" style="color:#174b3d;text-decoration:underline">2026–27 DNR guide</a></p>
 
       <div class="conditions-widget" id="condWidget">
         <div class="widget-label">At Bridgeton · USGS 04122025</div>
-        <div class="widget-loading" id="widgetContent">Checking the gauge…</div>
+        <div class="widget-loading" id="widgetContent" data-river="muskegon-bridgeton" data-station="04122025">Checking the gauge…</div>
       </div>
     </div>
   </div>
@@ -219,6 +225,9 @@
   </div>
 </main>
 
+<aside class="field-end" aria-label="More from Michigan Trout Report"><span>Before the drive</span><nav class="field-links" aria-label="More from the report"><a href="/map.html">Map &amp; rules</a>
+        <a href="/michigan-mayfly-hatches.html">Hatch board</a>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
 <footer class="site-footer">
   USGS data updated daily &nbsp;&middot;&nbsp;
   <a href="/">Michigan Trout Report</a> &nbsp;&middot;&nbsp;
@@ -235,29 +244,7 @@
 </footer>
 
 <script src="/trout-ui.js"></script>
-<script>
-async function loadConditions() {
-  const riverId = 'muskegon-bridgeton';
-  try {
-    const [riverResp, recResp] = await Promise.all([
-      fetch(`/api/river/${riverId}`),
-      fetch(`/api/recommend?id=${riverId}`),
-    ]);
-    const data = riverResp.ok ? await riverResp.json() : null;
-    const recData = recResp.ok ? await recResp.json() : null;
-
-    if (!data?.success || !data.primaryConditions?.ratingKey) {
-      document.getElementById('widgetContent').innerHTML =
-        '<span style="color:#42594e;font-size:15px">No fresh reading here yet. <a href="https://waterdata.usgs.gov/mi/nwis/current/?type=flow" target="_blank" rel="noopener" style="color:#4a7c4a">Check USGS directly</a>.</span>';
-      return;
-    }
-    document.getElementById('widgetContent').innerHTML = renderFullWidget(data.primaryConditions, recData, riverId);
-  } catch(e) {
-    document.getElementById('widgetContent').innerHTML =
-      '<span style="color:#bbb;font-size:13px">Unable to load data right now.</span>';
-  }
-}
-loadConditions();
-</script>
+<script src="/trout-observation-evidence.js?v=20261129-1"></script>
+<script src="/trout-guide-gauge.js?v=20261220-3"></script>
 </body>
 </html>

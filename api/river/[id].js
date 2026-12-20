@@ -146,6 +146,8 @@ p{font-size:16px;color:var(--ink2);line-height:1.78;margin-bottom:18px}
 .author-bio-text{font-size:14px;color:var(--ink2);line-height:1.7}
 .author-bio-text a{color:var(--green);font-weight:600}
 </style><link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-pages.css?v=20261220-3">
+<script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head><body data-river-edition="guide">
 <div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-water">My Water</a><a href="/#my-fly-box">My Fly Box</a><a href="/#riverYear">A year on Michigan water</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
@@ -153,6 +155,11 @@ p{font-size:16px;color:var(--ink2);line-height:1.78;margin-bottom:18px}
   <div class="breadcrumb"><a href="${AUTHOR_URL}">${AUTHOR}</a> &rsaquo; <a href="/">Michigan Trout Report</a> &rsaquo; ${river.name}</div>
   <h1>${river.name}: Fly Fishing Conditions &amp; Hatch Report</h1>
   <div class="byline">By <a href="${AUTHOR_URL}">${AUTHOR}</a> &nbsp;&#183;&nbsp; Guide opened ${dateStr} &nbsp;&#183;&nbsp; <a href="${DAILY}" target="_blank">Daily reports at Michigan Trout Daily</a></div>
+  <div class="field-water" data-field-water="${river.id}" hidden></div>
+  <nav class="field-links" aria-label="Field tools"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a data-rise-key href="/technique/dry-fly-presentation.html" aria-haspopup="dialog">Reading a rise</a></nav>
+  <div class="field-label">River gauge · USGS ${river.primaryGauge}</div>
   <p role="status" data-conditions-state="${sourceStatus}">${evidenceNotice}</p>
   <div class="conditions-bar">
     <div><div class="cond-label">Flow</div><div class="cond-value">${flow ? flow.split(': ')[0] : 'N/A'}</div><div class="cond-sub">${flow ? (flow.split(': ')[1] || '') + (flowTime ? ' · measured ' + flowTime : '') : 'gauge unavailable'}</div></div>
@@ -184,6 +191,9 @@ p{font-size:16px;color:var(--ink2);line-height:1.78;margin-bottom:18px}
     <a href="${DAILY}" target="_blank" class="cta-btn">Michigan Trout Daily &rarr;</a>
   </div>
 </div>
+<aside class="field-end" aria-label="More from Michigan Trout Report"><span>Before the drive</span><nav class="field-links" aria-label="More from the report"><a href="/map.html">Map &amp; rules</a>
+        <a href="/michigan-mayfly-hatches.html">Hatch board</a>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
 <footer class="footer">
   <span class="footer-brand">Michigan Trout Report</span>
   <nav style="display:flex;gap:20px;flex-wrap:wrap;">

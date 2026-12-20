@@ -33,6 +33,23 @@ for (const file of [...pages,template]) {
     const url = s.match(new RegExp('"/river-press\\.'+asset+'\\?v=[^"]+"'))?.[0].slice(1,-1);
     assert.ok(url && sw.includes("'"+url+"'"),file+' needs the current publication '+asset);
   }
+  if (file!=='public/index.html') {
+    for (const asset of ['css','js']) {
+      const url='/river-pages.'+asset+'?v=20261220-3';
+      assert.ok(s.includes('"'+url+'"') && sw.includes("'"+url+"'"),file+' needs '+url);
+    }
+    if(!map) assert.ok(s.includes('class="field-end"'),file+' needs a way back to the field tools');
+    if(file===template||file==='public/river.html'||file.startsWith('public/stream/')){
+      assert.ok(s.includes('data-field-water='),file+' missing its stretch slot');
+    }
+    if(file.startsWith('public/stream/')&&s.includes('id="widgetContent"')){
+      assert.match(s,/id="widgetContent" data-river="[a-z0-9-]+" data-station="\d{8}"/,file);
+      assert.ok(s.includes('trout-observation-evidence.js')&&s.includes('trout-guide-gauge.js'),file);
+    }
+    if(/^public\/(technique|hatches)\//.test(file)||file==='public/hex.html'){
+      assert.match(s,/data-pattern="[^"]+" href="\/#my-fly-box"/,file);
+    }
+  }
   if (map) {
     assert.match(read('public/trout-river-view.js'),/class="maker" href="\/"><img src="\/brook-trout\.svg"/);
     continue;
@@ -58,6 +75,15 @@ for(const file of ['lib/generator.js','lib/synthesizer.js','api/recommend.js']){
   const src=read(file);
   assert.match(src,/import \{ RIVER_VOICE \} from .*editorial\.js/,file);
   assert.ok(src.includes('$'+'{RIVER_VOICE}'), file+' missing shared prompt');
+}
+for(const art of ['river-bend','river-fly','river-run']){
+  assert.match(read('public/'+art+'.svg'),/<svg/);
+  assert.ok(sw.includes('/'+art+'.svg'));
+}
+const pagesScript=read('public/river-pages.js');
+for(const [,path] of pagesScript.matchAll(/'(trout-[a-z-]+\.(?:js|css)\?v=[\d-]+)'/g)){
+  assert.ok(sw.includes('/'+path),path+' missing from service worker');
+  assert.ok(read('public/index.html').includes('/'+path),path+' must match homepage');
 }
 assert.match(RIVER_VOICE,/Never invent firsthand experience/);
 for (const path of ['public/trout-ui.js','lib/rater.js']) assert.doesNotMatch(read(path),badAdvice,path);

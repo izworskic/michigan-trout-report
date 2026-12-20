@@ -1,0 +1,160 @@
+/* Field guides share the report's paper, type, ink and working controls.
+   Keep the old photos, station maps and phone map viewport intact. */
+:root{--field-rule:1px solid var(--press-rule);--field-engraving:url("/river-bend.svg")}
+body[data-river-edition=run]{--field-engraving:url("/river-run.svg")}
+body[data-river-edition=article]{--field-engraving:url("/river-fly.svg")}
+body[data-river-edition] :is(.river-hero .container,.wrap:has(>.breadcrumb),.page-header .container,.page-hero .container){display:flow-root}
+body[data-river-edition] :is(.river-hero .container,.page-header .container,.page-hero .container)::before,
+body:is([data-river-edition=article],[data-river-edition=guide]) .wrap>.breadcrumb::after{
+ content:"";display:block;float:right;width:clamp(142px,29%,268px);height:95px;
+ margin:0 0 5px 14px;background:var(--field-engraving) no-repeat right center / contain;pointer-events:none
+}
+body:is([data-river-edition=article],[data-river-edition=guide]) .wrap>.breadcrumb::after{float:none;position:absolute;top:0;right:0;width:33%}
+body:is([data-river-edition=article],[data-river-edition=guide]) .wrap>.breadcrumb{position:relative;padding-right:34%}
+body:is([data-river-edition=article],[data-river-edition=guide]) .wrap>h1{width:69%}
+body[data-river-edition=article] .wrap>.subhead{margin:8px 0 12px;font:16px/1.45 var(--press-plain)}
+body[data-river-edition=article] .wrap>.byline{padding-bottom:11px;margin-bottom:14px}
+body[data-river-edition=article] .wrap>.lead{margin:14px 0 20px}
+body[data-river-edition] .river-hero :is(.river-opening,.lede){clear:both;text-wrap:pretty}
+body[data-river-edition] :is(.field-links,.field-pattern nav,.field-reading nav){display:flex;align-items:center;flex-wrap:wrap;gap:0 21px;clear:both;padding:0;margin:8px 0 14px;border-block:var(--field-rule)}
+body[data-river-edition] :is(.field-links,.field-pattern nav,.field-reading nav,.field-dialog) a,
+body .field-refresh,body #riverView a.field-map-water,body .gear a.field-map-water{
+ display:inline-flex;align-items:center;width:auto;min-height:44px;padding:3px 0;margin:0;
+ font:650 14px/1.36 var(--press-plain);letter-spacing:0;text-transform:none;
+ text-decoration:underline;text-decoration-color:#88a599;text-underline-offset:4px;
+ color:#134e3e;background:none;border:0;border-radius:0;cursor:pointer
+}
+body[data-river-edition] :is(.field-links,.field-water,.field-pattern,.field-dialog) a:hover{color:var(--press-copper);text-decoration-thickness:2px}
+body [aria-busy=true]{cursor:progress}
+body[data-river-edition] :is(.field-links,.field-pattern,.field-water,.field-dialog,.field-directory,.gear) :focus-visible{outline:3px solid #b05828;outline-offset:2px}
+body .field-label,body .field-end>span{display:block;margin:0 0 5px;padding:0;font:700 12px/1.4 var(--press-plain);letter-spacing:.08em;color:var(--press-copper);text-transform:uppercase}
+body .field-end{width:100%;margin:24px auto 0;padding:18px max(16px,calc((100% - 860px)/2));background:var(--press-paper);color:var(--press-ink);border-top:3px double #99a992;box-sizing:border-box;text-align:left;clear:both}
+body[data-river-edition] .field-end .field-links{border:0;margin:0}
+body .field-end>span{margin:0}
+body[data-river-edition] .field-pattern{display:flow-root;clear:both;color:var(--press-ink);margin:21px 0 26px;padding:15px 0 0;border-top:3px double #90a18a;border-bottom:1px solid #a7b69f;background:transparent}
+body[data-river-edition] .field-pattern h2,body .field-dialog h3{font:normal 27px/1.16 var(--press-book);margin:5px 0 9px;letter-spacing:-.026em;color:var(--press-spruce);text-transform:none;padding:0;border:0}
+body .field-pattern h2 span{color:var(--press-copper);font-size:.88em;white-space:nowrap}
+body .field-pattern p,body .field-dialog p,body .field-advice p{font:normal 18px/1.48 var(--press-book);color:var(--press-ink);margin:7px 0;text-wrap:pretty}
+body[data-river-edition] :is(.field-pattern,.field-reading) nav{border:0;margin:0}
+body:not([data-river-edition=article]) .field-pattern:before{content:"";float:right;width:26%;height:76px;background:url("/river-fly.svg") no-repeat right top / contain}
+/* Same control on the stream guide, station detail and server-rendered guide. */
+body [data-field-water][hidden],body .field-reading[hidden],body #condWidget[hidden]{display:none!important}
+body .field-water{margin:20px 0 13px;clear:both}
+body .field-detail{margin:12px auto 18px;max-width:900px;padding:0 16px}
+body :is(.field-water,.field-dialog) select,body .field-directory input{
+ display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:46px;
+ margin:0;border:1px solid #8a9d89;border-radius:3px;background-color:#fffef9;color:#143f34;
+ padding:8px 9px;font:500 16px/1.4 var(--press-plain);text-overflow:ellipsis
+}
+body .field-reading{display:flow-root;padding:16px 0 0}
+body .field-numbers{font:normal 27px/1.3 var(--press-book);font-variant-numeric:tabular-nums;color:var(--press-spruce)}
+body :is(.field-advice,.field-dialog) small,body .field-stamps{display:block;font:13px/1.6 var(--press-plain);color:#466154;margin:4px 0 9px}
+body .field-advice a{color:#175143;text-decoration:underline}
+body .field-water .fly-box{margin:6px 0;border-radius:2px;border:0;border-left:3px solid #b26b40}
+body .field-water .fly-box :is(button,summary,a){font:600 14px/1.45 var(--press-plain);color:#115144;cursor:pointer;min-height:44px;padding:10px 0;background:none;border:none;text-decoration:underline;text-underline-offset:3px}
+body .field-water .fly-box a{display:inline-flex;align-items:center}
+body .field-water .fb-actions{flex-wrap:wrap}
+body .field-water .fly-box label{color:#29493f;letter-spacing:0}
+body .field-refresh{font-weight:500}
+body .field-spares summary{cursor:pointer;min-height:44px;padding:10px 0;color:#365543;font:600 14px/1.5 var(--press-plain)}
+body .field-spares a{display:inline-flex!important;align-items:center;min-height:44px;background:transparent!important;text-decoration:underline!important;border:none!important;color:var(--press-spruce)!important}
+body .field-sizes{font:17px/1.5 var(--press-book);color:var(--press-ink);margin:6px 0}
+body .stop-conditions .stop-cond-label{font:650 13px/1.5 var(--press-plain);color:#794722}
+body[data-river-edition] .field-dialog #riverYear .ry-stewards a{font-size:13px}
+body[data-river-edition] .wrap>.breadcrumb::after{margin-top:6px}
+body[data-river-edition] .field-dialog .ry-stewards{max-width:100%}
+body[data-river-edition] .field-dialog #riverYear a{text-wrap:pretty}
+body[data-river-edition] #widgetContent{font-style:normal;color:#334e42}
+body[data-river-edition] #widgetContent a{font-size:14px!important}
+body[data-river-edition] :is(.content-section,.faq-section,.related-section) h2{font:normal clamp(25px,3.45vw,33px)/1.14 var(--press-book);letter-spacing:-.025em;color:var(--press-spruce);text-wrap:balance}
+body[data-river-edition] .related-link{border-radius:2px;min-height:44px;display:inline-flex;align-items:center;font:600 14px/1.35 var(--press-plain)}
+body .gear a.field-map-water,body #riverView a.field-map-water{margin:0 12px 6px 0;vertical-align:middle}
+body #riverView a.field-map-water{margin-left:8px}
+body .gear a.field-map-water{font-size:13px}
+body .gear [data-fly-library]{margin-right:6px;padding-inline:7px}
+body[data-river-edition=map] .gear .map-kit summary{font-size:13px;line-height:1.35}
+body[data-river-edition=map] .sb-list{font-family:var(--press-book)}
+body[data-river-edition=map] #riverView .river-head h1{line-height:1.14}
+
+/* Keep the notebook legible inside the older maps, guides and shop pages. */
+html:has(.field-dialog[open]){overflow:hidden}
+body .field-dialog{box-sizing:border-box;margin:auto;padding:0;width:min(560px,calc(100% - 24px));max-width:100%;max-height:92vh;max-height:92dvh;border:0;border-radius:5px;background:var(--press-paper);color:var(--press-ink);text-align:left;overscroll-behavior:contain}
+body .field-dialog::backdrop{background:#06221ecc}
+body .field-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:5px 18px;background:var(--press-spruce);color:#fffef0;border-bottom:2px solid #ca945a;z-index:1}
+body :is(.field-head,.mw-head,.fb-panel header) h2{color:inherit;font:normal 26px/1.2 var(--press-book);margin:0;padding:0;text-transform:none;border:0;letter-spacing:-.025em}
+body .field-dialog button{background:transparent;border:0;color:inherit;cursor:pointer;font:600 15px var(--press-plain);min-height:44px}
+body .field-paper{padding:19px 21px}
+body .field-dialog h3{margin-top:15px}
+body .field-dialog #riverYear a{font-size:14px;color:#135141;text-decoration:underline}
+body .field-dialog .ry-pages button{width:48px;font:24px var(--press-book);color:#175348}
+body .field-dialog .ry-pages select{max-width:170px;text-align:center;font:italic 20px var(--press-book);border:0;background:transparent}
+body :is(.field-dialog,.mw-panel,.fb-panel) *{box-sizing:border-box}
+body :is(.mw-panel,.fb-panel){text-align:left}
+body .mw-panel :is(.mw-pad,.mw-entry) p{color:var(--press-ink)}
+body .mw-panel .mw-entry{padding-inline:0}
+body .mw-panel .mw-head h2,body .fb-panel header h2{color:#fffdf0}
+body .mw-panel :is(h3,h2),body .fb-panel :is(h3,h2){border:none;text-transform:none}
+body .mw-panel label{letter-spacing:0;text-transform:none}
+body .fb-panel header{position:static;box-shadow:none}
+body .field-dialog select{appearance:auto}
+body .mw-panel select,body .fb-panel select{appearance:auto;letter-spacing:0}
+/* Run boards are comparisons of gauges, not fish counts. */
+body[data-river-edition=run] .runboard{border:0;background:transparent;border-radius:0;border-collapse:collapse}
+body[data-river-edition=run] .runboard th{font:650 11px/1.3 var(--press-plain);color:#75421f;border-bottom:1px solid #aeb9a6}
+body[data-river-edition=run] .runboard td{font:15px/1.4 var(--press-plain);font-variant-numeric:tabular-nums;border-bottom:var(--field-rule)}
+body[data-river-edition=run] .runboard a{display:inline-flex;align-items:center;min-height:44px;font:normal 19px/1.2 var(--press-book);color:var(--press-spruce);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8aab96}
+body[data-river-edition=run] :is(.trend,.spring-stamp,#spring-stamp,.c-note){font:13px/1.45 var(--press-plain);color:#455b50}
+body[data-river-edition=run] .spring-quicknav a{border:0;border-radius:0;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center;font:600 14px var(--press-plain);padding:0 3px;background:transparent;color:#174b3c}
+body[data-river-edition=run] .spring-metrics span{font:13px/1.4 var(--press-plain);color:#375747}
+body[data-river-edition=run] .spring-metrics>div{padding:10px;background:transparent;border:0;border-left:var(--field-rule);border-radius:0}
+body[data-river-edition=run] .callout{background:#eff1e5;border-left-color:#ac693b;color:#173c32}
+/* Retain credited photography on the hatch and migration tools. */
+body[data-river-edition=season] :is(.hero h1,.atlas-hero-main h1,.panel h2,.hero-grid h1,.section-heading h2,#smelt-story-title){font-family:var(--press-book);font-weight:400;letter-spacing:-.032em;line-height:1.09;text-wrap:balance}
+body[data-river-edition=season] :is(.hero-inner>.hero-copy p.hero-storyline,.atlas-hero-lede,.hero-grid>div>p,.hero-inner>h1+p){font:normal clamp(18px,1.8vw,23px)/1.44 var(--press-book);text-wrap:pretty}
+body[data-river-edition=season] :is(.hatch-quicklook,.panel,.hero-fish,.metric){border-radius:4px;box-shadow:none}
+body[data-river-edition=season] :is(.switches button,.filters button,.hero-actions a,.reach-controls button){min-height:44px}
+body[data-river-edition=season] .field-links{background:var(--press-paper);padding-inline:12px}
+body[data-river-edition=desk] :is(.page-hero,.page-header){background:var(--press-paper);padding:22px 0 11px;border:0}
+body[data-river-edition=desk] :is(.page-title,.page-header h1,.container>h1,.hero h1){font:400 clamp(32px,4.4vw,48px)/1.09 var(--press-book);letter-spacing:-.036em;margin:5px 0 12px;text-wrap:balance}
+body[data-river-edition=desk] :is(.page-sub,.page-header p,.field-alert,.hero-sub){font:normal 18px/1.48 var(--press-book);text-wrap:pretty;max-width:65ch}
+body[data-river-edition=desk] :is(.page-sub,.page-header p,.page-title,.page-header h1,.top-note){color:var(--press-ink)}
+body .field-alert{margin:12px auto;color:#f1e0bf}
+body[data-river-edition=desk] :is(.section-title,.page-updated,.filter-label){color:#754322;font:650 12px/1.4 var(--press-plain)}
+body[data-river-edition=desk] .field-directory{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px;margin-bottom:10px}
+body .field-directory input{width:auto;flex:1 1 255px}
+body .field-directory label{margin:0}
+body .field-directory span{font:14px var(--press-plain);color:var(--press-fern)}
+body[data-river-edition=desk] .filter-pill{min-height:40px;border-radius:3px;font:600 14px var(--press-plain)}
+body[data-river-edition=desk] :is(.filter-pill.active,.featured-header){background:var(--press-spruce);color:#fffef7}
+body[data-river-edition=desk] :is(.top-btn,.basic-item a){min-height:44px;display:inline-flex;align-items:center}
+body[data-river-edition=desk] :is(.top-name,.form-title,.how-title,.faq-title){font:normal 26px/1.16 var(--press-book);letter-spacing:-.02em}
+body[data-river-edition=desk] .top-card{background:var(--press-paper);border-bottom:var(--field-rule)}
+body[data-river-edition=desk] .top-badge{color:var(--press-spruce)!important}
+body[data-river-edition=desk] .filter-bar{position:static;border-block:var(--field-rule);box-shadow:none}
+body[data-river-edition=desk] .form-input{font-size:16px}
+body[data-river-edition] .site-footer{font:14px/1.6 var(--press-plain);color:#475a50}
+@media(max-width:620px){
+ body[data-river-edition] :is(.river-hero .container,.page-header .container,.page-hero .container)::before{width:30%;height:56px;margin:0 0 2px 7px}
+ body[data-river-edition=run] .river-hero .container::before{width:24%;height:53px}
+ body:is([data-river-edition=article],[data-river-edition=guide]) .wrap>.breadcrumb::after{top:-5px;height:51px;width:29%}
+ body:is([data-river-edition=article],[data-river-edition=guide]) .wrap>.breadcrumb{min-height:43px;padding-right:30%;margin-bottom:10px}
+ body:is([data-river-edition=article],[data-river-edition=guide]) .wrap>h1{width:auto}
+ body[data-river-edition] :is(.field-links,.field-pattern nav,.field-reading nav){gap:0 14px;justify-content:space-between}
+ body[data-river-edition] :is(.field-links,.field-pattern nav,.field-reading nav) a{font-size:13px}
+ body .field-directory span{margin-left:auto}
+ body .field-directory input{min-width:100%;order:2}
+ body[data-river-edition=run] .runboard tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:9px 0;gap:2px 10px;border-bottom:var(--field-rule)}
+ body[data-river-edition=run] .runboard :is(tbody,thead){display:block}
+ body[data-river-edition=run] .runboard th{width:auto;padding:0;border:0}
+ body[data-river-edition=run] .runboard th:nth-child(n+3){position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}
+ body[data-river-edition=run] .runboard td{font-size:14px;padding:0;border:0}
+ body[data-river-edition=run] .runboard :is(.c-flow,.c-temp):before{font:500 13px/1.4 var(--press-plain);color:#486155}
+ body[data-river-edition=run] .runboard .c-flow:before{content:"Flow  "}
+ body[data-river-edition=run] .runboard .c-temp:before{content:"Water  "}
+ body[data-river-edition=run] .runboard .status-pill{font-size:13px}
+ body[data-river-edition=run] .runboard .run-type{font-size:12px}
+}
+@media(max-width:359px){
+ body[data-river-edition] :is(.field-links,.field-pattern nav,.field-reading nav){justify-content:start;column-gap:13px}
+ body[data-river-edition] :is(.river-hero .container,.page-header .container,.page-hero .container)::before{width:25%;height:44px}
+}

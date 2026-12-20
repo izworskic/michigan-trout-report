@@ -110,6 +110,8 @@
 <meta name="twitter:description" content="Seven stops from Walloon Lake to the Two-Hearted River. Live conditions on the rivers Hemingway fished. The literary angler's guide to Michigan.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
 <link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-pages.css?v=20261220-3">
+<script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="desk">
@@ -204,8 +206,8 @@
     <div class="stop-loc">Cheboygan / Otsego County &middot; Brook &amp; Brown Trout</div>
     <p>Hemingway called this "the last good country" and made it the setting for his posthumously published story of the same name. The Pigeon River Country State Forest covers 106,000 acres of wild land with elk, bear, and some of the best brook trout streams in the Lower Peninsula. The Black River (eastern) was one of Hemingway's favorites: he took camping trips here from Horton Bay. The Pigeon River itself holds wild brook trout in its upper reaches and browns below.</p>
     <div class="stop-conditions" id="pigeonCond">
-      <div class="stop-cond-label">Live Pigeon River Conditions</div>
-      <div style="font-size:13px;color:#aaa;font-style:italic">Loading...</div>
+      <div class="stop-cond-label">Pigeon River · at the gauge</div>
+      <div data-field-gauge data-river="pigeon" data-station="04128990" data-reach="pigeon">Checking the gauge…</div>
     </div>
     <div class="stop-story">
       <div class="stop-story-label">In the Stories</div>
@@ -225,8 +227,8 @@
     <div class="stop-loc">Wolverine, Cheboygan County &middot; Brook, Brown &amp; Rainbow Trout</div>
     <p>Hemingway took camping trips to the Sturgeon River from Horton Bay. This is one of the coldest and fastest rivers in northern Michigan, holding all three trout species: brook trout in the upper sections near Wolverine, browns and rainbows below. The Sturgeon gets a fraction of the pressure the AuSable receives despite comparable fish quality. Hemingway would recognize it today.</p>
     <div class="stop-conditions" id="sturgeonCond">
-      <div class="stop-cond-label">Live Sturgeon River Conditions</div>
-      <div style="font-size:13px;color:#aaa;font-style:italic">Loading...</div>
+      <div class="stop-cond-label">Sturgeon River · at the gauge</div>
+      <div data-field-gauge data-river="sturgeon-river-nlp" data-station="04127997" data-reach="sturgeon">Checking the gauge…</div>
     </div>
     <div class="stop-links">
       <a href="/stream/sturgeon-river-michigan.html" class="stop-nav stop-nav-green">Sturgeon River Conditions</a>
@@ -318,6 +320,9 @@
   </div>
 </div>
 
+<aside class="field-end" aria-label="More from Michigan Trout Report"><span>On the river</span><nav class="field-links" aria-label="More from the report"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
 <footer class="footer">
   Michigan Trout Stream Conditions by <a href="https://chrisizworski.com/chris-izworski/" target="_blank" rel="noopener">Chris Izworski</a>
   &middot; <a href="https://chrisizworski.com" target="_blank" rel="noopener">chrisizworski.com</a>
@@ -418,28 +423,8 @@ const trailCoords = stops.map(s => [s.lat, s.lon]);
 L.polyline(trailCoords, { color: '#6b4423', weight: 2, opacity: 0.5, dashArray: '8,8' }).addTo(map);
 }
 
-// ── Live Conditions for Pigeon & Sturgeon ──────────────────────────────────
-async function loadCond(riverId, elId) {
-  try {
-    const [rResp, recResp] = await Promise.all([
-      fetch('/api/river/' + riverId),
-      fetch('/api/recommend?id=' + riverId),
-    ]);
-    const data = rResp.ok ? await rResp.json() : null;
-    const rec = recResp.ok ? await recResp.json() : null;
-    if (data?.success && data.primaryConditions?.ratingKey) {
-      document.querySelector('#' + elId + ' div:last-child').innerHTML = renderFullWidget(data.primaryConditions, rec, riverId);
-    } else {
-      document.querySelector('#' + elId + ' div:last-child').innerHTML =
-        '<span style="color:#bbb;font-size:13px">No live data today. <a href="/stream/' + (riverId === 'pigeon' ? 'pigeon-river-michigan' : 'sturgeon-river-michigan') + '.html" style="color:#6b4423">Check river page</a>.</span>';
-    }
-  } catch(e) {
-    document.querySelector('#' + elId + ' div:last-child').innerHTML =
-      '<span style="color:#bbb;font-size:13px">Unable to load conditions.</span>';
-  }
-}
-loadCond('pigeon', 'pigeonCond');
-loadCond('sturgeon-river-nlp', 'sturgeonCond');
 </script>
+<script src="/trout-observation-evidence.js?v=20261129-1"></script>
+<script src="/trout-guide-gauge.js?v=20261220-3"></script>
 </body>
 </html>

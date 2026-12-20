@@ -142,6 +142,8 @@
 <meta name="twitter:description" content="Live White River conditions near Whitehall in Muskegon County. Brown trout and Lake Michigan steelhead. Updated daily from USGS.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
 <link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-pages.css?v=20261220-3">
+<script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="stream">
@@ -158,11 +160,15 @@
       <h1 class="river-h1">White River Michigan Trout Fishing Conditions</h1>
       <div class="species-row"><span class="species-tag" style="background:#fff3e0;color:#bf360c">Brown Trout</span><span class="species-tag" style="background:#f3e5f5;color:#6a1b9a">Steelhead</span></div>
       <p class="river-opening">Before you head for the White, sort out whether you’re after stream trout up the system or fish coming in through White Lake. Those are two different trips.</p>
+      <div class="field-water" data-field-water="white-river" hidden></div>
+      <nav class="field-links" aria-label="Field tools"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a data-rise-key href="/technique/dry-fly-presentation.html" aria-haspopup="dialog">Reading a rise</a></nav>
 
       <!-- Live Conditions Widget -->
       <div class="conditions-widget" id="condWidget">
         <div class="widget-label">At the gauge · daily report</div>
-        <div class="widget-loading" id="widgetContent">Checking the gauge…</div>
+        <div class="widget-loading" id="widgetContent" data-river="white-river" data-station="04122200">Checking the gauge…</div>
       </div>
     </div>
   </div>
@@ -229,6 +235,9 @@
   </div>
 </main>
 
+<aside class="field-end" aria-label="More from Michigan Trout Report"><span>Before the drive</span><nav class="field-links" aria-label="More from the report"><a href="/map.html">Map &amp; rules</a>
+        <a href="/michigan-mayfly-hatches.html">Hatch board</a>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
 <footer class="site-footer">
   USGS data updated daily &nbsp;·&nbsp;
   <a href="/">Michigan Trout Report</a> &nbsp;·&nbsp;
@@ -245,29 +254,7 @@
 </footer>
 
 <script src="/trout-ui.js"></script>
-<script>
-async function loadConditions() {
-  const riverId = 'white-river';
-  try {
-    const [riverResp, recResp] = await Promise.all([
-      fetch(`/api/river/${riverId}`),
-      fetch(`/api/recommend?id=${riverId}`),
-    ]);
-    const data = riverResp.ok ? await riverResp.json() : null;
-    const recData = recResp.ok ? await recResp.json() : null;
-
-    if (!data?.success || !data.primaryConditions?.ratingKey) {
-      document.getElementById('widgetContent').innerHTML =
-        '<span style="color:#42594e;font-size:15px">No fresh reading here yet. <a href="https://waterdata.usgs.gov/mi/nwis/current/?type=flow" target="_blank" rel="noopener" style="color:#4a7c4a">Check USGS directly</a>.</span>';
-      return;
-    }
-    document.getElementById('widgetContent').innerHTML = renderFullWidget(data.primaryConditions, recData, riverId);
-  } catch(e) {
-    document.getElementById('widgetContent').innerHTML =
-      '<span style="color:#bbb;font-size:13px">Unable to load data right now.</span>';
-  }
-}
-loadConditions();
-</script>
+<script src="/trout-observation-evidence.js?v=20261129-1"></script>
+<script src="/trout-guide-gauge.js?v=20261220-3"></script>
 </body>
 </html>

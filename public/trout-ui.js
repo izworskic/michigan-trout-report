@@ -28,7 +28,7 @@ function lureToAmazon(query) {
 
 // ── Section label (consistent across all pages) ─────────────────────────────
 function sectionLabel(icon, text) {
-  return `<div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#bbb;margin-bottom:6px">${icon} ${text}</div>`;
+  return `<div style="font:650 12px/1.4 system-ui;text-transform:uppercase;letter-spacing:.8px;color:#77401d;margin-bottom:6px">${icon} ${text}</div>`;
 }
 
 function sectionDivider() {
@@ -119,9 +119,12 @@ function renderFlies(recData) {
   ).join('');
 
   return `${sectionDivider()}
-    ${sectionLabel('🪰', 'Fly Recommendations')}
+    ${sectionLabel('', flies.length?'What to look for in the box':'Before you tie on')}
     <div style="font-size:13px;color:#3a3a3a;margin-bottom:6px;line-height:1.6">${recData.recommendation}</div>
-    ${flyTags ? `<div>${flyTags}</div>` : ''}
+    ${flyTags ? `<p class="field-sizes">${flies.map(f=>f.name+' #'+f.sizes[0]).join(' · ')}</p>
+      <nav class="field-links" aria-label="Flies for the river"><a href="/#my-fly-box" aria-haspopup="dialog">Check My Fly Box →</a>
+      <a data-rise-key href="/technique/dry-fly-presentation.html" aria-haspopup="dialog">Reading a rise</a></nav>
+      <details class="field-spares"><summary>Short a pattern? See paid links</summary><div>${flyTags}</div></details>` : ''}
   </div>`;
 }
 
@@ -220,10 +223,10 @@ function renderFullWidget(c, recData, riverId) {
     renderSunTimes(recData, supported),
     renderFlies(advice),
     renderLures(lr),
-    renderDisclosure(),
+    supported ? renderDisclosure() : '',
     `<div style="display:flex;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #e8e4dc;flex-wrap:wrap">
       <a href="/river.html?id=${riverId}" style="font-family:Georgia,serif;font-size:12px;padding:10px 14px;border-radius:4px;text-decoration:none;background:#1a3a1a;color:#fff;min-height:44px;display:inline-flex;align-items:center">Full report + all gauges →</a>
-      <a href="/map.html?river=${riverId}" style="font-family:Georgia,serif;font-size:12px;padding:10px 14px;border-radius:4px;text-decoration:none;background:#e3f2fd;color:#1565c0;border:1px solid #90caf9;font-weight:bold;min-height:44px;display:inline-flex;align-items:center">🗺 Map</a>
+      <a href="/map.html?river=${riverId}" style="font-family:Georgia,serif;font-size:12px;padding:10px 14px;border-radius:4px;text-decoration:none;background:#e3f2fd;color:#1565c0;border:1px solid #90caf9;font-weight:bold;min-height:44px;display:inline-flex;align-items:center">Stream map</a>
     </div>`,
   ].join('');
 }

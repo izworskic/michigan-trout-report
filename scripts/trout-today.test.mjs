@@ -913,7 +913,7 @@ test('both shells and the offline worker load the river rules before weather and
   for(const file of ['index.html','map.html','sw.js']){
     const src=readFileSync('public/'+file,'utf8');
     const order=['response','weather','monitors','today','field','box','flies']
-      .map(name=>src.indexOf('/trout-'+name+'.js?v='+({response:'20261219-9',monitors:'20261219-11'}[name]||'20261220-1')));
+      .map(name=>src.indexOf('/trout-'+name+'.js?v='+({box:'20261220-3',flies:'20261220-3',response:'20261219-9',monitors:'20261219-11'}[name]||'20261220-1')));
     for(const asset of ['flies','box'])assert.ok(src.includes('/trout-'+asset+'.css?v=20261219-13'));
     assert.ok(src.includes('/trout-field.css?v=20261219-11'));
     assert.ok(order[0]>=0&&order.every((v,i)=>!i||v>order[i-1]));
@@ -1110,8 +1110,9 @@ test('the trip notebook, engraving and seasonal column ship with the home shell'
   const sw=readFileSync('public/sw.js','utf8'),home=readFileSync('public/index.html','utf8');
   const year=readFileSync('public/trout-year.js','utf8');
   for(const asset of ['trout-drive.js','trout-year.js','trout-drive.css','trout-today-home.js']){
-    assert.ok(home.includes('/'+asset+'?v=20261220-2'));
-    assert.ok(sw.includes('/'+asset+'?v=20261220-2'));
+    const release=asset==='trout-drive.js'?'20261220-3':'20261220-2';
+    assert.ok(home.includes('/'+asset+'?v='+release));
+    assert.ok(sw.includes('/'+asset+'?v='+release));
   }
   assert.ok(sw.includes('/river-bend.svg'));
   for(const match of year.matchAll(/'(\/(?:stream|technique|hatches)\/[^']+\.html)'/g)){
