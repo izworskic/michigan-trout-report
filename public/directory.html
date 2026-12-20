@@ -128,6 +128,8 @@
 <meta name="twitter:description" content="Find Michigan trout fishing guides, fly shops, and outfitters for the Au Sable, Pere Marquette, Manistee, Muskegon, and more.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
 <link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-pages.css?v=20261220-3">
+<script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="desk">
@@ -145,6 +147,7 @@
   <!-- River filter -->
   <div class="filter-bar">
     <div class="container">
+      <div class="field-directory"><label for="shop-find" class="field-label">Find a shop or guide</label><input type="search" id="shop-find" placeholder="Name, river, county or service"><span role="status" id="shop-count"></span></div>
       <div class="filter-inner">
         <span class="filter-label">River:</span>
         <button class="filter-pill active" data-river="all" onclick="filterByRiver('all')">All Rivers</button>
@@ -222,6 +225,9 @@
   </div>
 </main>
 
+<aside class="field-end" aria-label="More from Michigan Trout Report"><span>On the river</span><nav class="field-links" aria-label="More from the report"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
 <footer class="site-footer">
   <a href="/">Michigan Trout Report</a> &nbsp;·&nbsp;
   <a href="/map.html">Stream Map</a> &nbsp;·&nbsp;
@@ -329,11 +335,18 @@ function renderBasic(listings) {
 
 function filterByRiver(river) {
   _activeRiver = river;
+  const words = text => text.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const query = words(document.getElementById('shop-find').value);
+  const matches = _directory.filter(d =>
+    (river === 'all' || d.rivers.includes(river)) &&
+    (!query || words([d.name,d.county,...d.rivers,...(d.services||[])].join(' ')).includes(query)));
+  document.getElementById('shop-count').textContent = matches.length===1?'1 listing':matches.length+' listings';
   document.querySelectorAll('.filter-pill').forEach(p => {
     p.classList.toggle('active', p.dataset.river === river);
+    p.setAttribute('aria-pressed',String(p.dataset.river===river));
   });
-  const featured = _directory.filter(d => d.featured && (river === 'all' || d.rivers.includes(river)));
-  const basic    = _directory.filter(d => !d.featured && (river === 'all' || d.rivers.includes(river)));
+  const featured = matches.filter(d => d.featured);
+  const basic = matches.filter(d => !d.featured);
   renderFeatured(featured);
   renderBasic(basic);
 }
@@ -348,8 +361,9 @@ async function loadDirectory() {
     // Fallback: use hardcoded data
     _directory = window._DIRECTORY_FALLBACK || [];
   }
-  filterByRiver('all');
+  filterByRiver(_activeRiver);
 }
+document.getElementById('shop-find').oninput=()=>filterByRiver(_activeRiver);
 
 // Inline fallback directory data (matches lib/directory.js)
 window._DIRECTORY_FALLBACK = [

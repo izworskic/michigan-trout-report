@@ -128,6 +128,8 @@
 <meta name="twitter:description" content="The 10 best Michigan trout rivers to fish right now, ranked by live USGS data.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
 <link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-pages.css?v=20261220-3">
+<script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="desk">
@@ -136,8 +138,11 @@
 
 <div class="page-hero">
   <div class="container">
-    <h1 class="page-title">Michigan trout rivers · Top 10 gauges</h1>
-    <div class="page-sub">Start with the water closest to home. These gauges are ranked by flow and temperature where available. A good reading at one bridge only tells you so much.</div>
+    <h1 class="page-title">Top 10 Michigan trout gauges</h1>
+    <div class="page-sub">Start with the water closest to home. We rank up to ten gauges with recent readings for both flow and water temperature. A good reading at one bridge only tells you so much.</div>
+    <nav class="field-links" aria-label="Field tools"><a href="/#today">Today’s water</a>
+        <a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/map.html">Map &amp; rules</a></nav>
     <div class="page-updated" id="updatedAt"></div>
   </div>
 </div>
@@ -150,7 +155,7 @@
 </div>
 
 <!-- Gear Section -->
-<div style="background:#fff;border-top:1px solid #e8e4dc;border-bottom:1px solid #e8e4dc;padding:24px 0">
+<div class="press-gear" style="background:#fff;border-top:1px solid #e8e4dc;border-bottom:1px solid #e8e4dc;padding:24px 0">
   <div style="max-width:860px;margin:0 auto;padding:0 16px">
     <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#aaa;margin-bottom:12px">A look through the gear bag</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
@@ -167,6 +172,9 @@
   </div>
 </div>
 
+<aside class="field-end" aria-label="More from Michigan Trout Report"><span>On the river</span><nav class="field-links" aria-label="More from the report"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
 <footer class="site-footer">
   USGS data updated daily &nbsp;&middot;&nbsp;
   <a href="/">Michigan Trout Report</a> &nbsp;&middot;&nbsp;
@@ -181,6 +189,7 @@
   </div>
 </footer>
 
+<script src="/trout-observation-evidence.js?v=20261129-1"></script>
 <script>
 const RATINGS = {
   UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'We’re short a reading. Check the gauge again before you go.'},
@@ -220,9 +229,15 @@ async function load() {
     const data = await resp.json();
     if (!data.success) throw new Error(data.error);
 
-    const rivers = data.rivers || [];
+    const E=TroutObservationEvidence;
+    let last;
+    function update(){
+    const rivers = (data.rivers || []).map(r=>({...r,conditions:E.project(r.conditions)}));
+    const signature=JSON.stringify(rivers.map(r=>[r.id,r.conditions?.ratingKey,r.conditions?.expiredEvidence]));
+    if(last===signature)return;
+    last=signature;
     const ranked = rivers
-      .filter(r => r.conditions?.ratingKey && SCORE[r.conditions.ratingKey] >= 2)
+      .filter(r => r.conditions?.evidenceState==='complete' && E.eligible(r.conditions,'flow') && E.eligible(r.conditions,'temp_c') && SCORE[r.conditions.ratingKey] >= 2)
       .sort((a, b) => {
         const sa = SCORE[a.conditions.ratingKey] || 0;
         const sb = SCORE[b.conditions.ratingKey] || 0;
@@ -246,7 +261,7 @@ async function load() {
     document.getElementById('updatedAt').textContent = 'Updated ' + ts + (seasonNote ? ' · ' + seasonNote : '');
 
     if (!ranked.length) {
-      document.getElementById('topList').innerHTML = '<div class="loading">No rivers reporting fishable conditions today.</div>';
+      document.getElementById('topList').innerHTML = '<div class="loading">There isn’t enough here to rank a river today. <a href="/#today">Check one stretch at a time →</a></div>';
       return;
     }
 
@@ -271,18 +286,20 @@ async function load() {
               ${c.flowPct != null ? `<div class="top-stat"><span>vs Median</span>${c.flowPct}%</div>` : ''}
               ${c.flowLabel ? `<div class="top-stat"><span>Flow Level</span>${c.flowLabel}</div>` : ''}
             </div>
+            <div class="field-stamps">Water ${E.stamp(c,'temp_c')} · Flow ${E.stamp(c,'flow')}</div>
             <div class="top-note">${r.notes || ''}</div>
             <div class="top-actions">
-              <a href="/map.html?river=${r.id}" class="top-btn top-btn-map">🗺 Map + Access Points</a>
-              ${slug ? `<a href="/stream/${slug}.html" class="top-btn top-btn-detail">Stream Details</a>` : ''}
+              <a href="/map.html?river=${r.id}" class="top-btn top-btn-map">Map &amp; access</a>
+              ${slug ? `<a href="/stream/${slug}.html" class="top-btn top-btn-detail">Read the river →</a>` : ''}
             </div>
           </div>
         </div>
       </div>`;
     }).join('');
-
+    }
+    update();E.watch(update);
   } catch (e) {
-    document.getElementById('topList').innerHTML = '<div class="loading">Failed to load. <a href="/">Back to conditions &rarr;</a></div>';
+    document.getElementById('topList').innerHTML = '<div class="loading">We couldn’t reach the gauges. <a href="/#today">Check the river report →</a></div>';
   }
 }
 

@@ -262,12 +262,13 @@
     find('.fb-status').textContent=message||(!saved.size?'What’s in your box? Start with a fly you carry.':saved.size+' saved · We’ll look in your box first.');
     find('.fb-storage').textContent=persistent?'Saved in this browser on this device.':'Storage unavailable. Changes last only on this page.';
   }
-  function open(button){
+  function open(button,pattern=''){
     if(!dialog)build();
     if(dialog.open)return;
     opener=button;
     read();sync();
-    view(saved.size?'saved':'all');
+    view(!pattern&&saved.size?'saved':'all');
+    if(pattern){find('input').value=pattern;render();}
     dialog.showModal();
   }
   function connect(){
@@ -296,5 +297,5 @@
     root.addEventListener('storage',event=>{if(event.key===key||event.key===null)reload();});
     root.addEventListener('pageshow',event=>{if(event.persisted)reload();});
   }
-  root.TroutBox={setup,stamp,decode,match,describe,controls};
+  root.TroutBox={open,setup,stamp,decode,match,describe,controls};
 })(globalThis);

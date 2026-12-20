@@ -99,6 +99,7 @@
   if(!root.document)return;
 
   let dialog,pins=new Map(),data=null,ready=false,focusKey='',gear='any',loaded=false,persistent=true;
+  let refreshing=false,refresh=()=>select('tripRefresh')?.click();
   const find=s=>dialog.querySelector(s);
   const select=id=>document.getElementById(id);
   const slot=(a,b)=>time(a)+'–'+time(b);
@@ -208,7 +209,7 @@
     for(const m of trips)select('mw-drive').add(new Option(drive(m),m));
     for(const [k,name] of Object.entries(T.methods))select('mw-method').add(new Option(name,k));
     find('.mw-close').onclick=()=>dialog.close();
-    find('.mw-refresh').onclick=()=>select('tripRefresh').click();
+    find('.mw-refresh').onclick=()=>refresh();
     find('.mw-skip').onclick=e=>{e.preventDefault();select('mw-saved').focus();};
     menu.onchange=()=>editPlace(menu.value);
     select('mw-method').onchange=select('mw-drive').onchange=()=>paint();
@@ -257,6 +258,7 @@
     const label=select('mw-count');
     if(label)label.textContent=pins.size?' ('+pins.size+')':'';
     const back=select('mw-return');
+    if(!back)return;
     back.hidden=!ready||!pins.size||select('tripRiver').value!=='all'||select('tripRefresh').disabled;
     if(back.hidden)return;
     const now=Date.now();
@@ -291,7 +293,7 @@
     find('.mw-save').textContent=pins.has(id)?'Update time':'Save stretch';
     find('.mw-save').disabled=!p||m==='';
     find('.mw-skip').hidden=!pins.size;
-    find('.mw-refresh').disabled=select('tripRefresh').disabled;
+    find('.mw-refresh').disabled=refreshing;
     find('.mw-storage').textContent=persistent?'Saved in this browser only. No location or account needed.':'Storage unavailable. Changes last only on this page.';
   }
   function open(id){
@@ -304,7 +306,8 @@
     if(pins.size&&!stops.has(id))select('mw-saved').focus();
   }
   function setup(){
-    read();sync();select('mw-open').hidden=false;
+    read();sync();
+    if(select('mw-open'))select('mw-open').hidden=false;
     document.addEventListener('click',event=>{
       const btn=event.target.closest('[data-drive]');
       if(btn)open(btn.dataset.drive);
@@ -320,6 +323,7 @@
     if(location.hash==='#my-water')deep();
   }
   function update(feed,method,main,busy=false){
+    refreshing=busy;
     data=feed;gear=method;focusKey=main?key(main):'';
     if(!busy)ready=true;
     if(!loaded){loaded=true;setup();}
@@ -329,5 +333,5 @@
     const id=key(p);
     return '<button type="button" class="mw-check" data-drive="'+id+'" aria-haspopup="dialog">Will I get an hour in?</button>';
   }
-  Object.assign(root.TroutDrive,{update,prompt});
+  Object.assign(root.TroutDrive,{update,prompt,open,onRefresh(fn){refresh=fn;}});
 })(globalThis);

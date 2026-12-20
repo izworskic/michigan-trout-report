@@ -100,6 +100,8 @@
           <p class="alert" id="advisory" hidden></p>
           <section id="tripOnMap" hidden aria-label="Today at this stretch"></section>
           ${root.TroutBox?'<button type="button" class="fb-map" data-fly-library aria-haspopup="dialog">My Fly Box</button>':''}
+          <a id="map-notebook" href="/#my-water" class="field-map-water" aria-haspopup="dialog">My Water</a>
+          <a href="/#riverYear" class="field-map-water" aria-haspopup="dialog">The river year</a>
           <section id="water" tabindex="-1" aria-label="Gauge observations"><p>Checking the gauge…</p></section>
           <section id="riverTemps" aria-label="River temperature sensors" hidden></section>
           ${b.compare?`<details id="gaugeCompare"><summary>${b.compare}</summary><div id="gaugeRows"></div></details>`:''}
@@ -223,9 +225,15 @@
   function tripPanel(){
     root.TroutMonitors?.show(date===today()&&!held()?key:'',method,false,tripData,place[0]);
     const box=el('tripOnMap');
+    const notebook=el('map-notebook');
+    // When a pin, side or date changes, discard the old plan first.
+    notebook.href='/#my-water';
     const hide=()=>{box.hidden=true;box.textContent='';tripHTML='';};
     if(!planner||date!==today()||held()||side==null||b.tributary)return hide();
     const now=Date.now(),row=planner.assess(tripData,key,place[0],side,method,now);
+    if(planner.places.some(p=>p.key===key&&p.id===place[0]&&p.side===side)){
+      notebook.href='/?method='+encodeURIComponent(method)+'&plan='+encodeURIComponent(key+'/'+place[0])+'#my-water';
+    }
     if(['closed','unknown','unmeasured','remote','access','review'].includes(row.state))return hide();
     if(row.state==='unavailable' && observations==='pending')return hide();
     const w=row.water;

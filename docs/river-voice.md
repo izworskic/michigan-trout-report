@@ -42,3 +42,13 @@ Keep user choices on the device. Save an old reading only at the angler’s requ
 ## A year on Michigan water
 
 A short, original seasonal column belongs next to the report. Give it a month, a detail worth noticing, and a useful path to a lesson, a regulation or a way to care for the river. Give the reader room to browse other months. Never pass this column to the forecast or the recommendation engine as an observation. External stewardship links are for readers who want to help. No affiliation is implied.
+
+## When a reader lands on a guide
+
+Treat each guide as a front door. Let the angler finish the job on that page. Use the shared paper, type, engravings and menus in river-press and river-pages. Keep a credited field photograph where one already does the job. Put the illustration in the margin and keep the working controls in reach on a phone. End with a short path to the next useful part of the report. Check a narrow phone, a full screen, keyboard focus, missing data and the return trip from an open tool.
+
+- A stream guide starts with its own water. Tie the chooser to explicit river IDs and the reviewed places in TroutToday. Carry the exact site, method and side into the rules map and My Water. Leave a chooser out if the stretch has no reviewed match. Never guess by name, county or distance. A landing and a creek mouth can be quite different things.
+- Show the agency, station and measurement times. Age each measurement separately. Retire advice when the supporting data change. Keep a tributary reading apart from its parent river’s report. Test an outage, a hot river and a name shared by different waters.
+- A hatch or technique lesson earns its place with a detail to notice on the next drift, a named fly, a real hook size and a link into My Fly Box. An example at the vise never counts as evidence of a hatch. Offer paid links only after practical help, with the disclosure nearby.
+- The rise key and river year teach observation. The seasonal boards explain what a gauge can and cannot tell us. Neither an illustration nor a favorable forecast is a report of fish moving.
+- Reuse the actual dialogs, storage and eligibility checks. Keep an ordinary destination on each link for a new tab or a failed download. Opening a lesson or a box should never require a live gauge call.

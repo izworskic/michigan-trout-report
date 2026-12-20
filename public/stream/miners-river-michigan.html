@@ -142,6 +142,8 @@
 <meta name="twitter:description" content="Live Miners River conditions near Munising. Brook trout fishing in Pictured Rocks National Lakeshore. Updated daily from USGS.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
 <link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-pages.css?v=20261220-3">
+<script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="stream">
@@ -158,11 +160,15 @@
       <h1 class="river-h1">Miners River Brook Trout Fishing Conditions</h1>
       <div class="species-row"><span class="species-tag" style="background:#e8f5e9;color:#1b5e20">Brook Trout</span></div>
       <p class="river-opening">There’s a lot of Lake Superior to look at from Miners Beach. Turn around and follow the river back into Pictured Rocks on your map before you settle on a place to fish.</p>
+      <div class="field-water" data-field-water="miners-river" hidden></div>
+      <nav class="field-links" aria-label="Field tools"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a data-rise-key href="/technique/dry-fly-presentation.html" aria-haspopup="dialog">Reading a rise</a></nav>
 
       <!-- Live Conditions Widget -->
       <div class="conditions-widget" id="condWidget">
         <div class="widget-label">At the gauge · daily report</div>
-        <div class="widget-loading" id="widgetContent">Checking the gauge…</div>
+        <div class="widget-loading" id="widgetContent" data-river="miners-river" data-station="04044755">Checking the gauge…</div>
       </div>
     </div>
   </div>
@@ -228,6 +234,9 @@
   </div>
 </main>
 
+<aside class="field-end" aria-label="More from Michigan Trout Report"><span>Before the drive</span><nav class="field-links" aria-label="More from the report"><a href="/map.html">Map &amp; rules</a>
+        <a href="/michigan-mayfly-hatches.html">Hatch board</a>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
 <footer class="site-footer">
   USGS data updated daily &nbsp;·&nbsp;
   <a href="/">Michigan Trout Report</a> &nbsp;·&nbsp;
@@ -244,29 +253,7 @@
 </footer>
 
 <script src="/trout-ui.js"></script>
-<script>
-async function loadConditions() {
-  const riverId = 'miners-river';
-  try {
-    const [riverResp, recResp] = await Promise.all([
-      fetch(`/api/river/${riverId}`),
-      fetch(`/api/recommend?id=${riverId}`),
-    ]);
-    const data = riverResp.ok ? await riverResp.json() : null;
-    const recData = recResp.ok ? await recResp.json() : null;
-
-    if (!data?.success || !data.primaryConditions?.ratingKey) {
-      document.getElementById('widgetContent').innerHTML =
-        '<span style="color:#42594e;font-size:15px">No fresh reading here yet. <a href="https://waterdata.usgs.gov/mi/nwis/current/?type=flow" target="_blank" rel="noopener" style="color:#4a7c4a">Check USGS directly</a>.</span>';
-      return;
-    }
-    document.getElementById('widgetContent').innerHTML = renderFullWidget(data.primaryConditions, recData, riverId);
-  } catch(e) {
-    document.getElementById('widgetContent').innerHTML =
-      '<span style="color:#bbb;font-size:13px">Unable to load data right now.</span>';
-  }
-}
-loadConditions();
-</script>
+<script src="/trout-observation-evidence.js?v=20261129-1"></script>
+<script src="/trout-guide-gauge.js?v=20261220-3"></script>
 </body>
 </html>

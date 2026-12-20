@@ -126,16 +126,24 @@
 <meta name="twitter:title" content="River Conditions: Michigan Trout Report">
 <meta name="twitter:description" content="Live stream conditions, guide reports, and historical data for Michigan trout rivers.">
 <link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-pages.css?v=20261220-3">
+<script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="desk">
 
 <div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-water">My Water</a><a href="/#my-fly-box">My Fly Box</a><a href="/#riverYear">A year on Michigan water</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
 
+<div class="field-detail"><div class="field-water" data-field-water="" hidden></div><nav class="field-links" aria-label="Field tools"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a data-rise-key href="/technique/dry-fly-presentation.html" aria-haspopup="dialog">Reading a rise</a></nav></div>
 <div id="mainContent">
   <div class="loading"><div class="spinner"></div><div>Checking the river…</div></div>
 </div>
 
+<aside class="field-end" aria-label="More from Michigan Trout Report"><span>On the river</span><nav class="field-links" aria-label="More from the report"><a href="/#my-water" aria-haspopup="dialog">My Water</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
 <footer class="site-footer">
   Stream data: <a href="https://waterservices.usgs.gov" target="_blank" rel="noopener">USGS Water Services</a> &nbsp;·&nbsp;
   Updated daily &nbsp;·&nbsp;
@@ -359,6 +367,7 @@ function renderPage(data, recData) {
         <h1 class="river-name">${r.name}</h1>
         <div class="river-region">${r.region}</div>
         <div class="river-notes">${r.notes}</div>
+        <div class="field-label">River gauge ${r.primaryGauge?'· USGS '+r.primaryGauge:''}</div>
         <div class="rating-hero" style="background:${rat.bg};border:1px solid ${rat.color}30">
           <div class="rating-emoji-big">${rat.emoji}</div>
           <div>

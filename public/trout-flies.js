@@ -42,7 +42,6 @@
     if(size>=20)return 'Zebra Midge';
     return name==='Pheasant Tail'?'Hare’s Ear':'Pheasant Tail';
   }
-  const T=root.TroutToday;
   function supported(row){
     const v=row?.window,w=row?.water;
     return !!(row?.eligible && row.rule?.fishing && ['any','fly'].includes(row.method)
@@ -58,7 +57,7 @@
     if(clarity==='muddy')return {hold:true,title:'Check visibility first',
       how:'Look for a clearer margin and check the gauge again. Revisit the fly choice when you can see how trout are feeding.'};
     // A future hatch in the report may start well after the recommended trip.
-    const candidate=T.hatchAt(windows,w.temp,Date.parse(slot.at),row.key);
+    const candidate=root.TroutToday.hatchAt(windows,w.temp,Date.parse(slot.at),row.key);
     const hatch=candidate?.active&&Object.hasOwn(families,candidate.id)?candidate:null;
     const cold=w.temp<46,stained=clarity==='stained',clear=clarity==='clear';
     const stage=seen==='chase'?3:seen==='surface'?2:seen==='bulges'?1:0;
@@ -187,12 +186,12 @@
       find('next').innerHTML=change?'<b>Next move</b> '+escape(change):'';
       find('link').innerHTML=links;
     }
-    refreshKit=()=>{if(box.isConnected)draw(T.assess(data,row.key,id,side,row.method));};
+    refreshKit=()=>{if(box.isConnected)draw(root.TroutToday.assess(data,row.key,id,side,row.method));};
     box.onchange=()=>{
       const note={at:Date.now(),seen:seen.value,clarity:clarity.value};
       memory.set(key,note);
       try{root.sessionStorage.setItem(key,JSON.stringify(note));}catch{}
-      draw(T.assess(data,row.key,id,side,row.method));
+      draw(root.TroutToday.assess(data,row.key,id,side,row.method));
     };
     draw(row);
   }

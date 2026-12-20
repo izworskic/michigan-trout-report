@@ -55,6 +55,8 @@
 @media(max-width:480px){.day-strip{grid-auto-columns:72%}}
 </style>
 <link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/river-pages.css?v=20261220-3">
+<script defer src="/river-pages.js?v=20261220-3"></script>
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="season">
@@ -79,7 +81,8 @@
 <div class="method-note"><strong>What can we actually predict?</strong><p>River temperature is important, but mayfly emergence also depends on biological development, stream habitat, light, and weather. The bands are an uncalibrated scenario, not a temperature forecast. Wider bands mean more uncertainty.</p><p>When sensors, history, or hourly forecasts fail, this tool falls back to a seasonal watch. It never replaces missing water measurements with guessed data.</p><p><a href="https://api.waterdata.usgs.gov/docs/ogcapi/" target="_blank" rel="noopener">USGS observations</a> · <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">NWS forecast data</a></p></div>
 </div></section>
 <div class="split">
-<section class="panel" aria-labelledby="rankTitle"><div class="section-heading"><h2 id="rankTitle">Mayfly outlook</h2><span class="sub" id="updated">Loading observations…</span></div><p class="sub">Favorable means environmental conditions match a broad field-guide association; it does not mean insects have been seen.</p>
+<section class="panel" aria-labelledby="rankTitle"><div class="section-heading"><h2 id="rankTitle">Mayfly outlook</h2><span class="sub" id="updated">Loading observations…</span></div><p class="sub">If you see “favorable,” the weather and water suit that hatch. Look for shucks in the back eddies or a dun riding the slick before you tie one on.</p>
+<nav class="field-links" aria-label="On the Au Sable"><a href="/stream/ausable-river.html">Au Sable guide</a><a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a><a data-rise-key href="/technique/dry-fly-presentation.html" aria-haspopup="dialog">Reading a rise</a></nav>
 <div class="filters" id="filters"><button class="filter-button" data-filter="all" aria-pressed="true">All mayflies</button><button class="filter-button" data-filter="likely" aria-pressed="false">Favorable / building</button><button class="filter-button" data-filter="seasonal" aria-pressed="false">Seasonally possible</button></div><div class="species-grid" id="species"><p>Checking river conditions…</p></div></section>
 <aside>
 <section class="panel"><h2>Au Sable gauge map</h2><p class="sub">Select a marker to see conditions and mayfly outlook for that actual gauge location.</p><div id="map" aria-label="Map of Au Sable River USGS monitoring locations"></div><p class="legend">Map: OpenStreetMap contributors. Markers show gauging stations, not inferred river-wide hatch hotspots. No map API key required.</p></section>
@@ -89,6 +92,9 @@
 <section class="panel about"><div><h2>Why branches matter</h2><p>The North Branch, South Branch, and mainstem can experience different thermal conditions and hatch timing. Downstream dam-influenced stations are not a substitute for Grayling or the Holy Waters. The historic Grayling USGS gauge is no longer a source of live water temperature.</p><p>For the Holy Waters, we deliberately do not publish a made-up live temperature from a downstream site. Exact-reach monitoring can be added when a verified measurement source is available.</p></div><div><h2>Great Lakes expansion</h2><p>This is the Au Sable watershed launch of a broader Great Lakes mayfly system. Other Michigan trout rivers are natural next locations. Nearshore Hexagenia emergences on lakes and bays require a separate habitat-and-surface-water model rather than reusing trout-stream rules.</p><p>Reference material: <a href="https://graylingmichigan.org/things-to-do/outdoors/fishing/fly-fishing/">Grayling hatch chart</a> · <a href="https://api.waterdata.usgs.gov/">USGS Water Data APIs</a> · <a href="https://www.weather.gov/documentation/services-web-api">NWS API</a>.</p></div></section>
 <section class="panel"><h2>Great Lakes mayflies: a different emergence model</h2><p class="sub">Looking for lake mayflies around Saginaw Bay or western Lake Erie? Follow the lake Hexagenia tracker with live NOAA buoy temperature, the lake-bottom 68°F emergence reference, and a seven-evening NWS wind watch. This is not the same model as the trout-river hatch forecast. <a href="/great-lakes-mayflies.html">Open Great Lakes Mayfly Hatch Tracker →</a></p></section>
 </main>
+<aside class="field-end" aria-label="More from Michigan Trout Report"><span>In the field</span><nav class="field-links" aria-label="More from the report"><a data-rise-key href="/technique/dry-fly-presentation.html" aria-haspopup="dialog">Reading a rise</a>
+        <a href="/#my-fly-box" aria-haspopup="dialog">My Fly Box</a>
+        <a href="/#riverYear" aria-haspopup="dialog">The river year</a></nav></aside>
 <footer>Condition estimates, not guaranteed hatches. <a href="https://chrisizworski.com/chris-izworski/">Built by Chris Izworski</a> · <a href="/hex.html">Existing Hex tracker</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script>

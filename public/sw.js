@@ -2,13 +2,17 @@
 // Strategy: cache shell (HTML/CSS/JS) for instant load + offline
 // Network-first for API data (always try fresh, fall back to cached)
 
-const CACHE_NAME = 'trout-v25';
+const CACHE_NAME = 'trout-v26';
 
 // Shell files: cache on install for offline access
 const SHELL = [
   '/',
   '/trout-ui.js',
   '/river-press.css?v=20261220-1',
+  '/river-pages.css?v=20261220-3',
+  '/river-pages.js?v=20261220-3',
+  '/river-fly.svg',
+  '/river-run.svg',
   '/river-press.js?v=20261220-1',
   '/brook-trout.svg',
   '/trout-observation-evidence.js?v=20261129-1',
@@ -26,10 +30,10 @@ const SHELL = [
   '/trout-field.js?v=20261220-1',
   '/trout-flies.css?v=20261219-13',
   '/trout-box.css?v=20261219-13',
-  '/trout-box.js?v=20261220-1',
-  '/trout-flies.js?v=20261220-1',
+  '/trout-box.js?v=20261220-3',
+  '/trout-flies.js?v=20261220-3',
   '/trout-today-home.js?v=20261220-2',
-  '/trout-drive.js?v=20261220-2',
+  '/trout-drive.js?v=20261220-3',
   '/trout-drive.css?v=20261220-2',
   '/trout-year.js?v=20261220-2',
   '/river-bend.svg',
@@ -52,7 +56,7 @@ const SHELL = [
   '/trout-muskegon.json?v=20261219-3',
   '/trout-reaches.js?v=20261219-3',
   '/trout-river.css?v=20261219-8',
-  '/trout-river-view.js?v=20261220-2',
+  '/trout-river-view.js?v=20261220-3',
   '/trout-river-chart.js?v=20261219-3',
   '/trout-south-branch.json?v=20261219-3',
   '/trout-main-stem.json?v=20261219-3',
