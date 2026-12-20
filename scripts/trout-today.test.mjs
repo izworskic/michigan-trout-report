@@ -13,6 +13,7 @@ import '../public/trout-temperature.js';
 import '../public/trout-response.js';
 import '../public/trout-weather.js';
 import '../public/trout-today.js';
+import '../public/trout-drive.js';
 import '../public/trout-field.js';
 import '../public/trout-box.js';
 import '../public/trout-flies.js';
@@ -1048,4 +1049,73 @@ test('the weather note respects the kind of precipitation in the forecast',()=>{
     assert.equal(row.window.weatherHold,'wet');
     assert.ok(row.window.reason.includes('72% chance of '+word),row.window.reason);
   }
+});
+
+const drive=globalThis.TroutDrive;
+const planned=(temperature=49,days=[])=>T.compare(withWater(Array(97).fill(temperature),days),{now:ten}).find(r=>r.id===156);
+test('a drive uses only remaining minutes in the actual gauge window and stops at sunset',()=>{
+  const row=planned(),start=ten+20*60000;
+  assert.equal(drive.compute(row,40,start).left,60);
+  assert.equal(drive.compute(row,40,start).kind,'fits');
+  assert.equal(drive.compute(row,45,start).kind,'short');
+  assert.equal(drive.compute(row,105,start).kind,'miss');
+  assert.equal(drive.compute(row,null,start).kind,'unknown');
+  assert.equal(drive.compute(row,-30,start).kind,'unknown');
+  row.water.thermal.light.sunsetMin=675;
+  assert.equal(drive.compute(row,30,ten).left,45);
+  assert.equal(drive.compute(row,30,ten).kind,'short');
+});
+test('departure for a later period allows waiting and never adds the wait to fishing time',()=>{
+  const row=planned(42,warmDays);
+  const trip=drive.compute(row,90,ten);
+  assert.equal(row.window.kind,'later');
+  assert.equal(trip.start,ten+3*H);
+  assert.equal(trip.leave,ten+1.5*H);
+  assert.equal(trip.left,120);
+  assert.equal(drive.compute(row,240,ten).left,60);
+});
+test('travel cannot rescue expired evidence, weather holds, gear, closure or warming water',()=>{
+  const row=planned();
+  for(const p of [planned(68),{...row,eligible:false},{...row,rule:{fishing:false}},
+    {...row,window:{...row.window,postpone:true}},weatherTrip(h=>{h[2].type='thunder';}),
+    weatherTrip((h,c)=>{c.stats=null;}),weatherTrip((h,c)=>{c.forecast=null;})]){
+    assert.equal(drive.compute(p,0,ten).kind,'hold');
+  }
+  assert.equal(drive.compute(row,15,ten+H).kind,'hold');
+  assert.equal(drive.compute(planned(62),30,ten).kind,'warm');
+  row.water.forecast.hours[1].type='ice';
+  assert.equal(drive.compute(row,0,ten).kind,'hold');
+});
+test('My Water binds kept readings to one station and drops untrusted or impossible browser data',()=>{
+  const row=planned(),ref=drive.capture(row,ten),id=drive.key(row);
+  assert.ok(ref);
+  const saved=drive.decode([{id,minutes:45,ref,window:'go'},{id:'invented',minutes:0},{id:'manistee/176',minutes:-7}],ten);
+  assert.deepEqual([...saved.values()],[{id,minutes:45,ref}]);
+  for(const bad of [{station:'04124200'},{tempAt:ten+H},{flow:'500'},{flowAt:null},{temp:1000}]){
+    assert.equal(drive.decode([{id,minutes:45,ref:{...ref,...bad}}],ten).get(id).ref,null);
+  }
+  assert.equal(drive.changes(row,ref,ten),'');
+  const prior={...ref,temp:ref.temp-1.5,flow:ref.flow*2,tempAt:ref.tempAt-24*H,flowAt:ref.flowAt-24*H};
+  assert.equal(drive.changes(row,prior,ten),'1.5°F warmer, with 50% less flow.');
+  assert.equal(drive.changes(row,{...prior,station:'04124200'},ten),'');
+  assert.equal(drive.changes(row,prior,ten+3*H),'');
+  assert.equal(drive.capture({...row,eligible:false},ten),null);
+});
+test('a nearer supported hour beats a missed window and incomplete saved places never rank as trips',()=>{
+  const first=planned(),second={...planned(),id:165},hold={...planned(),id:168,eligible:false};
+  const saved=drive.decode([first,second,hold].map((r,i)=>({id:drive.key(r),minutes:[150,20,0][i]})),ten);
+  assert.deepEqual(drive.list([hold,first,second],saved,ten).map(t=>[t.row.id,t.trip.kind]),[[165,'fits'],[156,'miss'],[168,'hold']]);
+});
+test('the trip notebook, engraving and seasonal column ship with the home shell',()=>{
+  const sw=readFileSync('public/sw.js','utf8'),home=readFileSync('public/index.html','utf8');
+  const year=readFileSync('public/trout-year.js','utf8');
+  for(const asset of ['trout-drive.js','trout-year.js','trout-drive.css','trout-today-home.js']){
+    assert.ok(home.includes('/'+asset+'?v=20261220-2'));
+    assert.ok(sw.includes('/'+asset+'?v=20261220-2'));
+  }
+  assert.ok(sw.includes('/river-bend.svg'));
+  for(const match of year.matchAll(/'(\/(?:stream|technique|hatches)\/[^']+\.html)'/g)){
+    assert.ok(readFileSync('public'+match[1],'utf8').length>0,match[1]);
+  }
+  assert.doesNotMatch(readFileSync('public/trout-drive.js','utf8'),/navigator\.geolocation|fetch\(|amazon\.com/);
 });

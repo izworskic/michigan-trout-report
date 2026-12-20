@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chris Izworski's Michigan Trout Report: Daily Stream Conditions & Flow</title>
-<meta name="description" content="Live Michigan trout stream conditions: USGS flow, water temp, and weather for Michigan rivers with daily fly and lure picks. Free, updated every morning.">
+<meta name="description" content="Michigan trout fishing reports with USGS flow, water temperature, hatches and flies. Compare your stretches and see how much fishing time is left after the drive.">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#1a3a1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -99,6 +99,14 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Will I have time to fish when I get there?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open My Water and pick a stretch. Allow for the drive and walk in. We’ll check whether you’d still have an hour inside today’s suggested fishing time. Save the places you fish to compare them next time, right in this browser."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "How often is the report updated?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -139,7 +147,7 @@
 <link rel="preload" href="/water-bodies.json?v=20261217-1" as="fetch">
 
 <meta property="og:title" content="Chris Izworski's Michigan Trout Report: Live Stream Conditions">
-<meta property="og:description" content="Live USGS flow, water temp, and weather for Michigan trout streams. Fly and lure recommendations that change with conditions. Free. Built by Chris Izworski.">
+<meta property="og:description" content="Compare Michigan trout streams by water temperature, flow, tackle and time to first cast. Check your fly box before making the drive.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://michigantroutreport.com/">
 <meta property="og:site_name" content="Michigan Trout Report">
@@ -148,7 +156,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Chris Izworski's Michigan Trout Report: Live Stream Conditions">
-<meta name="twitter:description" content="Live USGS flow, water temp, and weather for Michigan trout streams with daily fly and lure picks. Free.">
+<meta name="twitter:description" content="Check Michigan trout water, save a stretch and see how much fishing time is left after the drive.">
 <meta name="twitter:image" content="https://michigantroutreport.com/og-image.png">
 <style>
 
@@ -424,11 +432,12 @@ footer a { color:#4a7c4a; }
 <link rel="stylesheet" href="/trout-flies.css?v=20261219-13">
 <link rel="stylesheet" href="/trout-box.css?v=20261219-13">
 <link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<link rel="stylesheet" href="/trout-drive.css?v=20261220-2">
 <script defer src="/river-press.js?v=20261220-1"></script>
 </head>
 <body data-river-edition="today">
 
-<div class="river-press" role="banner"><div class="press-line"><h1><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a></h1><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="#riverSearch">Find a river</a></div><details><summary>Menu</summary><div class="press-pages"><a href="#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="#riverSearch">Find a river</a><a href="#my-fly-box">My Fly Box</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
+<div class="river-press" role="banner"><div class="press-line"><h1><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a></h1><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="#riverSearch">Find a river</a></div><details><summary>Menu</summary><div class="press-pages"><a href="#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="#riverSearch">Find a river</a><a href="#my-water">My Water</a><a href="#my-fly-box">My Fly Box</a><a href="#riverYear">A year on Michigan water</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
 
 <section id="today" aria-labelledby="todayHeading">
   <div class="trip-inner">
@@ -444,11 +453,16 @@ footer a { color:#4a7c4a; }
     </div>
     <div class="fb-bar">
       <p class="trip-status" role="status" id="tripStatus">Pick a river and the tackle you’re taking. We’ll check the water and the rules.</p>
+      <button type="button" id="mw-open" data-drive="" aria-haspopup="dialog" hidden>My Water<span id="mw-count"></span></button>
       <button type="button" data-fly-library aria-haspopup="dialog" hidden>My Fly Box</button>
     </div>
+    <button id="mw-return" class="mw-return" type="button" data-drive="" aria-haspopup="dialog" hidden></button>
     <div class="trip-layout">
       <div id="tripLead"></div>
-      <section id="tripCompare" aria-label="Other stretches" hidden></section>
+      <div class="trip-margin">
+        <section id="tripCompare" aria-label="Other stretches" hidden></section>
+        <aside id="riverYear" aria-labelledby="ry-title" hidden></aside>
+      </div>
     </div>
     <section id="riverTemps" aria-label="River temperature sensors" hidden></section>
     <nav id="fieldLinks" hidden aria-label="Partial gauge reports"></nav>
@@ -463,6 +477,7 @@ footer a { color:#4a7c4a; }
     <div class="trip-tools">
       <details id="tripAbout">
         <summary>How we read the water</summary>
+        <p>My Water uses the time you allow for each stretch. You’ll see whether one full hour remains inside our suggested fishing hours, including any wait for a later start. A short window is a reason to check again. It tells us little about the rest of the day. We count only daylight and give warming water extra room before a drive.</p>
         <p>When a gauge has a recent trend but lacks flow, water temperature or a historical range, we show what to check at that stretch. The local weather note covers up to three forecast hours. A possible hatch needs a matching water temperature, season and time of day. Look for insects and rising fish to confirm it.</p>
         <p>On a flow-only report, you can check a thermometer reading from the same stretch. It stays on this page for up to 30 minutes. It cannot change the rankings or create a fishing window. Separate sensor readings apply only at their named locations.</p>
         <p>We compare selected stretches on the detailed river maps. A place needs today’s reviewed fishing season and compatible tackle, a nearby USGS gauge on the same water, a historical range and two recent readings. Check the access notes on each map. Private property, temporary restrictions and parking can vary.</p>
@@ -500,7 +515,7 @@ footer a { color:#4a7c4a; }
 </div>
 
 <div class="brief" id="brief">
-  <div class="brief-label">A morning note from Michigan</div>
+  <div class="brief-label">The morning report</div>
   <div id="briefText"></div>
 </div>
 
@@ -623,7 +638,7 @@ footer a { color:#4a7c4a; }
 <!-- Your Rivers (localStorage) -->
 <div class="your-rivers" id="yourRivers" style="display:none">
   <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px 4px">
-    <span style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#5a9a5a">Your Rivers</span>
+    <span style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#5a9a5a">Recently viewed rivers</span>
     <button onclick="clearFavorites()" style="font-size:10px;color:#bbb;background:none;border:none;cursor:pointer;font-family:Georgia,serif">Clear</button>
   </div>
   <div id="yourRiversGrid" style="padding:0 12px 10px;display:flex;gap:8px;overflow-x:auto"></div>
@@ -659,6 +674,10 @@ footer a { color:#4a7c4a; }
 
 <section class="faq" id="faq">
   <h2>Questions anglers ask</h2>
+  <details>
+    <summary>Will I have time to fish when I get there?</summary>
+    <p>Open <a href="#my-water">My Water</a> and pick a stretch. Allow for the drive and walk in. We’ll check whether you’d still have an hour inside today’s suggested fishing time. Save the places you fish to compare them next time, right in this browser.</p>
+  </details>
   <details>
     <summary>How often is the report updated?</summary>
     <p>Conditions are scored every morning around 9am Eastern from live USGS gauge readings and National Weather Service forecasts. Flow and temperature figures on river pages refresh from USGS each time you open them.</p>
@@ -722,7 +741,9 @@ footer a { color:#4a7c4a; }
 <script defer src="/trout-field.js?v=20261220-1"></script>
 <script defer src="/trout-box.js?v=20261220-1"></script>
 <script defer src="/trout-flies.js?v=20261220-1"></script>
-<script defer src="/trout-today-home.js?v=20261220-1"></script>
+<script defer src="/trout-drive.js?v=20261220-2"></script>
+<script defer src="/trout-year.js?v=20261220-2"></script>
+<script defer src="/trout-today-home.js?v=20261220-2"></script>
 <script>
 
 // ── Embedded USGS metadata ────────────────────────────────────────────────────

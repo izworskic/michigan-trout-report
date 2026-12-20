@@ -233,7 +233,7 @@ if(document.documentElement.classList.contains('reach-page')){
   css.rel='stylesheet';css.href='/trout-river.css?v=20261219-8';document.head.append(css);
   const failed=()=>{document.querySelector('#riverView .pending p').textContent='The river map could not load.'};
   const view=document.createElement('script');
-  view.src='/trout-river-view.js?v=20261220-1';view.onerror=failed;
+  view.src='/trout-river-view.js?v=20261220-2';view.onerror=failed;
   const chart=document.createElement('script');
   chart.src='/trout-river-chart.js?v=20261219-3';
   chart.onload=chart.onerror=()=>document.head.append(view);
