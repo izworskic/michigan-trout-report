@@ -4,10 +4,10 @@
 
 const RATINGS = {
   UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'We’re short a reading. Check the gauge again before you go.'},
-  PRIME:        { label: 'Prime',        emoji: '', color: '#2e7d32', bg: '#e8f5e9', tagline: 'The readings line up well. Check your stretch.' },
-  FISHING_WELL: { label: 'Fishing Well', emoji: '', color: '#558b2f', bg: '#f1f8e9', tagline: 'Worth a closer look at your stretch.' },
-  FAIR:         { label: 'Fair',         emoji: '', color: '#f9a825', bg: '#fffde7', tagline: 'It pays to pick your stretch carefully.' },
-  TOUGH:        { label: 'Tough',        emoji: '', color: '#e65100', bg: '#fff3e0', tagline: 'I’d think twice about a long drive.' },
+  PRIME:        { label: 'Prime',        emoji: '', color: '#235e32', bg: '#e8f5e9', tagline: 'The readings line up well. Check your stretch.' },
+  FISHING_WELL: { label: 'Fishing Well', emoji: '', color: '#395d25', bg: '#f1f8e9', tagline: 'Worth a closer look at your stretch.' },
+  FAIR:         { label: 'Fair',         emoji: '', color: '#79471a', bg: '#fffde7', tagline: 'It pays to pick your stretch carefully.' },
+  TOUGH:        { label: 'Tough',        emoji: '', color: '#973913', bg: '#fff3e0', tagline: 'I’d think twice about a long drive.' },
   BLOWN_OUT:    { label: 'Blown Out',    emoji: '', color: '#b71c1c', bg: '#ffebee', tagline: 'Stay home.' },
 };
 
@@ -42,7 +42,7 @@ function renderRating(c) {
     <span style="font-size:24px">${rat.emoji}</span>
     <div>
       <div style="font-size:18px;font-weight:bold;color:${rat.color}">${rat.label}</div>
-      <div style="font-size:13px;opacity:.8;color:${rat.color}">${rat.tagline}${c.evidenceState==='partial' && c.ratingKey!=='UNRATED'?' Partial evidence; not a complete assessment.':''}</div>
+      <div style="font-size:13px;color:${rat.color}">${rat.tagline}${c.evidenceState==='partial' && c.ratingKey!=='UNRATED'?' Partial evidence; not a complete assessment.':''}</div>
     </div>
   </div>`;
 }
@@ -51,19 +51,19 @@ function renderRating(c) {
 function renderConditionStats(c) {
   return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:10px">
     <div style="background:#fff;border-radius:4px;padding:8px 10px;border:1px solid #e8e4dc">
-      <div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px">Flow</div>
+      <div style="font:600 12px/1.4 system-ui;color:#425b4f;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px">Flow</div>
       <div style="font-size:15px;color:#2c2c2c">${c.flow !== null && c.flow !== undefined ? c.flow.toLocaleString() + ' cfs' : '-'}</div>
-      ${c.flowLabel ? `<div style="font-size:10px;color:#bbb">${c.flowLabel}</div>` : ''}
+      ${c.flowLabel ? `<div style="font:13px/1.45 system-ui;color:#475d51">${c.flowLabel}</div>` : ''}
     </div>
     <div style="background:#fff;border-radius:4px;padding:8px 10px;border:1px solid #e8e4dc">
-      <div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px">Water Temp</div>
+      <div style="font:600 12px/1.4 system-ui;color:#425b4f;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px">Water Temp</div>
       <div style="font-size:15px;color:#2c2c2c">${c.tempF !== null && c.tempF !== undefined ? c.tempF + '°F' : '-'}</div>
-      ${c.tempLabel ? `<div style="font-size:10px;color:#bbb">${c.tempLabel}</div>` : ''}
+      ${c.tempLabel ? `<div style="font:13px/1.45 system-ui;color:#475d51">${c.tempLabel}</div>` : ''}
     </div>
     <div style="background:#fff;border-radius:4px;padding:8px 10px;border:1px solid #e8e4dc">
-      <div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px">Gage Height</div>
+      <div style="font:600 12px/1.4 system-ui;color:#425b4f;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px">Gauge height</div>
       <div style="font-size:15px;color:#2c2c2c">${c.gage !== null && c.gage !== undefined ? c.gage + ' ft' : '-'}</div>
-      ${c.stats?.p50 ? `<div style="font-size:10px;color:#bbb">Median: ${c.stats.p50} cfs</div>` : ''}
+      ${c.stats?.p50 ? `<div style="font:13px/1.45 system-ui;color:#475d51">Median: ${c.stats.p50} cfs</div>` : ''}
     </div>
   </div>`;
 }
@@ -74,7 +74,7 @@ function renderFlowBar(pct) {
   return `<div style="background:#e8e4dc;border-radius:3px;height:5px;margin:4px 0 2px;overflow:hidden">
     <div style="height:100%;border-radius:3px;width:${Math.min(pct/2,100)}%;background:${flowBarColor(pct)}"></div>
   </div>
-  <div style="font-size:10px;color:#bbb">${pct}% of seasonal median</div>`;
+  <div style="font:13px/1.45 system-ui;color:#475d51">${pct}% of seasonal median</div>`;
 }
 
 // ── Weather forecast ────────────────────────────────────────────────────────
@@ -105,7 +105,7 @@ function renderWeekForecast(week) {
       <div style="font-size:10px;color:#8899bb;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px">${(d.name||'').replace(' Night','').slice(0,3)}</div>
       <div style="font-size:13px;color:#2c2c2c">${d.tempF}°</div>
       ${d.rain > 10 ? `<div style="font-size:10px;color:#6680cc;margin-top:2px">💧${d.rain}%</div>` : ''}
-      <div style="font-size:10px;color:#888;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px">${d.forecast||''}</div>
+      <div style="font:13px/1.45 system-ui;color:#475d51;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px">${d.forecast||''}</div>
     </div>`).join('')}
   </div>`;
 }
@@ -133,7 +133,7 @@ function renderLures(lureRec) {
   if (!lureRec) return '';
   if (!lureRec.allowed) {
     return `${sectionDivider()}
-      <div style="font-size:11px;color:#999;font-style:italic">⚠ ${lureRec.reason}</div>
+      <div style="font:13px/1.45 system-ui;color:#475d51;font-style:italic">⚠ ${lureRec.reason}</div>
     </div>`;
   }
   if (!lureRec.lures?.length) return '';
@@ -160,8 +160,8 @@ function renderSunTimes(recData, supported = false) {
     <div style="margin-top:8px;padding:8px 10px;background:#fff8e1;border-radius:4px;border:1px solid #ffe082">
       <div style="font-size:11px;color:#f57f17;font-weight:bold;margin-bottom:2px">🪰 Estimated Spinner Fall</div>
       <div style="font-size:12px;color:#555">Starts ~${spinner.start}, peak ~${spinner.peak}</div>
-      <div style="font-size:11px;color:#888;margin-top:2px">${spinner.advice}</div>
-    </div>` : (spinner?.advice ? `<div style="font-size:11px;color:#999;margin-top:4px">${spinner.advice}</div>` : '');
+      <div style="font:13px/1.45 system-ui;color:#475d51;margin-top:2px">${spinner.advice}</div>
+    </div>` : (spinner?.advice ? `<div style="font:13px/1.45 system-ui;color:#475d51;margin-top:4px">${spinner.advice}</div>` : '');
 
   return `${sectionDivider()}
     ${sectionLabel('☀️', supported ? 'Sun & Fishing Windows' : 'Daylight')}
@@ -205,7 +205,7 @@ function renderRegulationBadge(recData) {
 // Call this with conditions data + recommend API data
 function renderFullWidget(c, recData, riverId) {
   if (!c?.ratingKey) {
-    return '<span style="color:#bbb;font-size:13px">We haven’t got a reading here today. Check again later or <a href="https://waterdata.usgs.gov/mi/nwis/current/?type=flow" target="_blank" rel="noopener" style="color:#4a7c4a">check USGS directly</a>.</span>';
+    return '<span style="color:#41574f;font-size:15px">We haven’t got a reading here today. Check again later or <a href="https://waterdata.usgs.gov/mi/nwis/current/?type=flow" target="_blank" rel="noopener" style="color:#4a7c4a">check USGS directly</a>.</span>';
   }
 
   const pct = c.flowPct;
@@ -225,7 +225,7 @@ function renderFullWidget(c, recData, riverId) {
     renderLures(lr),
     supported ? renderDisclosure() : '',
     `<div style="display:flex;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #e8e4dc;flex-wrap:wrap">
-      <a href="/river.html?id=${riverId}" style="font-family:Georgia,serif;font-size:12px;padding:10px 14px;border-radius:4px;text-decoration:none;background:#1a3a1a;color:#fff;min-height:44px;display:inline-flex;align-items:center">Full report + all gauges →</a>
+      <a href="/river.html?id=${riverId}" style="font-family:Georgia,serif;font-size:12px;padding:10px 14px;border-radius:4px;text-decoration:none;background:#1a3a1a;color:#fff;min-height:44px;display:inline-flex;align-items:center">All gauges &amp; river report →</a>
       <a href="/map.html?river=${riverId}" style="font-family:Georgia,serif;font-size:12px;padding:10px 14px;border-radius:4px;text-decoration:none;background:#e3f2fd;color:#1565c0;border:1px solid #90caf9;font-weight:bold;min-height:44px;display:inline-flex;align-items:center">Stream map</a>
     </div>`,
   ].join('');

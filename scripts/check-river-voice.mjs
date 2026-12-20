@@ -2,6 +2,7 @@
 // Editorial judgment and phone review remain essential. See docs/river-voice.md.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { RIVERS } from '../lib/rivers.js';
 import { RIVER_VOICE } from '../lib/editorial.js';
 
 const read = path => readFileSync(path, 'utf8');
@@ -49,6 +50,11 @@ for (const file of [...pages,template]) {
     if(/^public\/(technique|hatches)\//.test(file)||file==='public/hex.html'){
       assert.match(s,/data-pattern="[^"]+" href="\/#my-fly-box"/,file);
     }
+  }
+  for (const [,river,station] of s.matchAll(/data-river="([a-z0-9-]+)" data-station="(\d{8})"/g)) {
+    const system=RIVERS.find(r=>r.id===river);
+    assert.ok(system?.gauges.some(g=>g.id===station),file+' needs a station on '+river);
+    if(station!==system.primaryGauge)assert.ok(s.includes('data-tributary='),file+' must withhold main-stem advice');
   }
   if (map) {
     assert.match(read('public/trout-river-view.js'),/class="maker" href="\/"><img src="\/brook-trout\.svg"/);

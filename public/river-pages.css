@@ -61,7 +61,7 @@ body .field-spares a{display:inline-flex!important;align-items:center;min-height
 body .field-sizes{font:17px/1.5 var(--press-book);color:var(--press-ink);margin:6px 0}
 body .stop-conditions .stop-cond-label{font:650 13px/1.5 var(--press-plain);color:#794722}
 body[data-river-edition] .field-dialog #riverYear .ry-stewards a{font-size:13px}
-body[data-river-edition] .wrap>.breadcrumb::after{margin-top:6px}
+body[data-river-edition] .wrap>.breadcrumb::after{margin-top:12px}
 body[data-river-edition] .field-dialog .ry-stewards{max-width:100%}
 body[data-river-edition] .field-dialog #riverYear a{text-wrap:pretty}
 body[data-river-edition] #widgetContent{font-style:normal;color:#334e42}
@@ -133,6 +133,17 @@ body[data-river-edition=desk] .top-badge{color:var(--press-spruce)!important}
 body[data-river-edition=desk] .filter-bar{position:static;border-block:var(--field-rule);box-shadow:none}
 body[data-river-edition=desk] .form-input{font-size:16px}
 body[data-river-edition] .site-footer{font:14px/1.6 var(--press-plain);color:#475a50}
+body[data-river-edition=desk] :is(.how-title,.explainer-title,.faq-title){color:var(--press-spruce);text-transform:none;font:normal 27px/1.18 var(--press-book);letter-spacing:-.025em}
+body[data-river-edition=desk] :is(.hero-price-note,.hero-price span,.hero-eyebrow,.featured-badge,.featured-tagline){color:#d5e5d4}
+body[data-river-edition=desk] .hero-price-note{font:14px/1.5 var(--press-plain)}
+body[data-river-edition=desk] .step-title{font:normal 21px/1.2 var(--press-book)}
+body[data-river-edition=desk] :is(.top-list .loading,.empty-state,.empty-filter){color:#435c50!important}
+body[data-river-edition=desk] .page-title{max-width:24ch}
+body[data-river-edition=desk] .field-label+ .rating-hero{margin-top:12px}
+body[data-river-edition=season] .hero-photo-credit{font-size:12px;line-height:1.4}
+body[data-river-edition=season] .hero-links :is(a,button){min-height:44px}
+body[data-river-edition=season] a.skip:not(:focus){position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden}
+body[data-river-edition=season] a.skip:focus{display:block;position:relative;z-index:1051;padding:12px;background:var(--press-paper);color:var(--press-spruce)}
 @media(max-width:620px){
  body[data-river-edition] :is(.river-hero .container,.page-header .container,.page-hero .container)::before{width:30%;height:56px;margin:0 0 2px 7px}
  body[data-river-edition=run] .river-hero .container::before{width:24%;height:53px}

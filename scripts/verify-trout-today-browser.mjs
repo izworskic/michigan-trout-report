@@ -528,6 +528,33 @@ export async function verifyToday(browser){
     await drive.locator('.mw-save').click();
     assert.equal(await saved.locator('article').count(),1);
     await drive.locator('.mw-close').click();
+    // The creek and main stem share an API response. Only one of these
+    // stations belongs on the creek page, even as observations age out.
+    {
+      const calls=[];
+      const sample=Date.parse('2026-12-19T19:00Z');
+      await page.clock.setSystemTime(new Date(sample));
+      const observed=flow=>({flow,tempF:53,tempC:11.7,flowPct:100,ratingKey:'PRIME',evidenceState:'complete',
+        observationStates:{flow:'fresh',temp_c:'fresh'},observationTimes:{flow:stamp(sample),temp_c:stamp(sample-86350000)}});
+      await page.route('**/api/**',async route=>{
+        const path=new URL(route.request().url()).pathname;calls.push(path);
+        if(path==='/api/river/dowagiac-river')return route.fulfill({json:{
+          success:true,id:'dowagiac-river',primaryGauge:'04101535',primaryConditions:observed(233),
+          gauges:[{id:'04101535',conditions:observed(233)},{id:'04101590',conditions:observed(9)}]
+        }});
+        return route.fallback();
+      });
+      await page.goto(origin+'/stream/dowagiac-creek-michigan.html');
+      const creek=page.locator('#widgetContent');
+      await creek.getByText(/9 cfs/).waitFor();
+      assert.match(await creek.innerText(),/04101590/);
+      assert.doesNotMatch(await creek.innerText(),/233 cfs/);
+      assert.ok(!calls.includes('/api/recommend'));
+      await page.clock.fastForward(65000);
+      assert.match(await creek.innerText(),/9 cfs/);
+      assert.doesNotMatch(await creek.innerText(),/53°F|Prime/i);
+      await fits();
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS '+width+'px fly inventory, custom flies, affiliate gaps, storage fallback, weather, flow, map, gear, outages, heat and expiry');
     await ctx.close();
