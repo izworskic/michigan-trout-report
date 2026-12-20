@@ -32,3 +32,13 @@ The report leads with the decision and the reason. Keep the fly and drift close 
 Read the first screen aloud. Would someone at a Michigan fly counter say it to a stranger? Would it still be true if nobody had been out fishing today? What would make us change our advice? Could the angler decide to stay home, fish a fly they already own or look elsewhere without buying anything?
 
 Check mobile, desktop, keyboard navigation and missing sources. Verify that each factual claim has a source and that the data rules outrank the voice. Add a fixture whenever a new sentence depends on a threshold, place, period or forecast. Run the project checks described in AGENTS.md.
+
+## Before the drive
+
+Distinguish the window at the water from the trip a particular person can make. The home report and the map use the same reviewed reaches. My Water subtracts the time the angler allows for travel, getting rigged and walking in. Leave the entire hour inside the recommended forecast block and before sunset. Waiting for a later start never counts as fishing. Never stretch the last forecast hour, turn an expired observation into a fresh one or extrapolate a gauge reading to another stream. For travel when water is already 61°F or warmer, ask for a fresh check. This is a conservative editorial cutoff for the travel estimate.
+
+Keep user choices on the device. Save an old reading only at the angler’s request, display its timestamp and compare each measurement with a newer one at the same station. It does not show that trout fed. Never let a saved reference change the current verdict, ranking, tackle rules or the warming-water hold. Keep the controls available to readers without storage and explain the limits.
+
+## A year on Michigan water
+
+A short, original seasonal column belongs next to the report. Give it a month, a detail worth noticing, and a useful path to a lesson, a regulation or a way to care for the river. Give the reader room to browse other months. Never pass this column to the forecast or the recommendation engine as an observation. External stewardship links are for readers who want to help. No affiliation is implied.

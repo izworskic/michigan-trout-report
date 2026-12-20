@@ -239,7 +239,10 @@
     const temp=row.window&&!w.thermal?'':root.TroutTemperature?.details(w)||'';
     const other=planner.otherRiver(tripData,row,now);
     const backup=other?`<a class="temp-other" href="${esc(other.link+(method==='any'?'':'&method='+method))}">${row.window?.postpone?'Compare':'If leaving now, try'} ${esc(other.title)} · ${esc(other.place)} (${other.water.temp}°F) →</a>`:'';
+    const planStop=planner.places.find(p=>p.key===key&&p.id===place[0]&&p.side===side);
+    const driveLink=planStop?'<a style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline" href="/?fish='+encodeURIComponent(key)+'&amp;method='+encodeURIComponent(method)+'&amp;plan='+encodeURIComponent(key+'/'+place[0])+'#my-water">Will I get an hour in? Check My Water →</a>':'';
     const summary=row.eligible?`${root.TroutTemperature?.verdict(row)||''}
+      ${driveLink}
       ${root.TroutFlies?.placeholder(row)||''}
       ${root.TroutWeather?.details(row)||''}
       <p>${w.temp}°F · ${w.flow.toLocaleString('en-US')} cfs · ${esc(w.gauge)}</p>
@@ -250,7 +253,7 @@
         esc(row.reason)+'</p>'+(row.observation?'<section class="field-check" aria-label="Local conditions and checks"></section>':'')+
         (w?.thermal?'<p>'+w.temp+'°F · '+esc(planner.fullTime(w.tempAt))+'</p>':'')+temp+
         (w?.trend?'<p>'+esc(w.gauge)+' · '+w.flow.toLocaleString('en-US')+' cfs · '+esc(planner.fullTime(w.flowAt))+'</p>':'')+trend;
-    const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}${backup}<a href="${comparison}">See how the other rivers look →</a>`;
+    const html=`<strong>${title}${method==='any'?'':' · '+planner.methods[method]}</strong>${summary}${row.eligible?'':driveLink}${backup}<a href="${comparison}">See how the other rivers look →</a>`;
     // Keep the gauge readings open and preserve keyboard focus on a minute tick.
     if(tripHTML!==html){box.innerHTML=html;tripHTML=html;}
     box.hidden=false;

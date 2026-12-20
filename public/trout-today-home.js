@@ -64,6 +64,12 @@
     if(!p)return '';
     return `<a class="temp-other" href="${mapLink(p)}">${row.window?.postpone?'Compare':'If leaving now, try'} ${esc(p.title)} · ${esc(p.place)} (${p.water.temp}°F) →</a>`;
   }
+  function early(p,now){
+    const span=root.TroutDrive?.limits(p,now);
+    const clockLine=span?'<span class="mw-clock">'+(p.window.start===0?'Now':time(span.start))+' – '+time(span.end)+' ET</span>':'';
+    return '<div class="mw-tools">'+clockLine+'<a href="'+mapLink(p)+'">Map &amp; rules</a>'+
+      (root.TroutDrive?.prompt(p)||'')+'</div>';
+  }
   function primary(row,other,first,now){
     const w=row.water;
     const pct=!row.pct?'At median':Math.abs(row.pct)+'% '+(row.pct>0?'above':'below')+' median';
@@ -73,8 +79,9 @@
     return `<article class="trip-result">
       <div class="trip-kicker">${first&&row.window?.start!=null?'First choice':'On the water'} · ${esc(row.place)}</div>
       <h3 id="tripName" tabindex="-1">${esc(row.title)}</h3>
-      <p class="trip-reach">${esc(row.rule.reach)} · ${esc(row.rule.label)}</p>
+      <p class="trip-reach">${esc(row.rule.reach)} · ${esc(row.rule.headline)}</p>
       ${root.TroutTemperature?.verdict(row)||''}
+      ${early(row,now)}
       ${root.TroutFlies?.placeholder(row)||''}
       ${root.TroutWeather?.details(row)||''}
       <div class="trip-water">
@@ -107,6 +114,7 @@
     return '<div class="trip-empty"><div class="trip-kicker">At the gauge · '+esc(p.place)+'</div>'+
       '<h3>'+esc(p.title)+'</h3><p class="trip-observed">'+esc(p.observation)+'</p>'+
       '<p class="temp-call" data-window="check"><b>No fishing window.</b> '+esc(p.reason)+'</p>'+
+      '<div class="mw-tools">'+(root.TroutDrive?.prompt(p)||'')+'</div>'+
       '<section class="field-check" aria-label="Local conditions and checks"></section>'+
       (w.thermal?root.TroutTemperature.details(w):'')+(w.trend?root.TroutFlow.figure(w):'')+
       '<div class="trip-stamp">'+station(w)+' · '+times.join(' · ')+'</div>'+rules(p)+
@@ -129,6 +137,7 @@
     if(last.get(box)===html)return;
     last.set(box,html);box.innerHTML=html;
   }
+  let initialColumn=location.hash==='#riverYear';
   function render(force=false){
     const now=Date.now();
     const version=[Math.floor(now/60000),M.day(now),gear.value,river.value,selection,T.valid(data,now)].join('|');
@@ -179,6 +188,7 @@
     if(!main&&observed)root.TroutField?.mount(lead.querySelector('.field-check'),{
       station:observed.water.station,water:observed.water,key:observed.key,method:gear.value,
       place:observed.id,data,allowHatch:true});
+    root.TroutDrive?.update(data,gear.value,main||observed||excluded||rest[0],busy);
     const moreHtml=alternatives.length?'<h3>Other stretches to consider</h3>'+alternatives.map(p=>alternative(p,p===good[0])).join('')+
       '<p class="trip-note">Pick a stretch to see how the water’s changed, what might hatch and which rules apply.</p>':'';
     replace(compare,moreHtml);
@@ -188,6 +198,10 @@
     more.hidden=!rest.length;
     el('tripMoreLabel').textContent='Why '+rest.length+(rest.length===1?' stretch wasn’t picked':' stretches weren’t picked');
     if(!main && rest.length<=6)more.open=true;
+    if(initialColumn&&!busy){
+      initialColumn=false;
+      if(location.hash==='#riverYear')el('riverYear').scrollIntoView();
+    }
   }
   function change(){
     selection=null;more.open=false;
@@ -206,8 +220,9 @@
     el('today').setAttribute('aria-busy','true');
     status.textContent='Checking the gauges, the forecast and today’s rules…';
     refresh.disabled=true;refresh.textContent='Checking…';
+    root.TroutDrive?.update(data,gear.value,null,true);
     data=await T.load();
-    busy=false;el('today').removeAttribute('aria-busy');refresh.disabled=false;refresh.textContent='Recheck conditions';
+    busy=false;el('today').removeAttribute('aria-busy');refresh.disabled=false;refresh.textContent='Check the water again';
     render(true);
   }
   river.onchange=gear.onchange=change;

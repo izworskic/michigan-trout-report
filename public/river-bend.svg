@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 128" fill="none">
+  <title>A cast on a Michigan river</title>
+  <defs><path id="pine" d="M0 0l-2 10-3 4 3-1-5 9 5-2-6 10 4-1-6 7 5-1-4 5 7-2-11 10 7-1-5 5 8-3-11 8-4 4 9-3-8 8 12-4-10 8 10-1-3 5 5-3 2 13h2l1-13 11 4-6-7 8 3-10-11 8 3-5-6 8 3-7-6-7-8 5 2-2-4 6 1-7-6-4-7 6 3-6-9 4 2-6-9 3 1-4-8 2 1-3-6Z"/></defs>
+  <circle cx="268" cy="48" r="28" fill="#e7b16a"/>
+  <path stroke="#faf8ef" stroke-width="2" d="M225 62h74m-66-6h28m21-20h20"/>
+  <path fill="#d7d9bb" d="M54 77q21-3 57-13c66-20 64 6 123-8 44-11 63-8 85-14s46-8 83 34z"/>
+  <g fill="#a0b29b">
+    <use href="#pine" transform="translate(150 54) scale(0.23 0.23)"/>
+    <use href="#pine" transform="translate(157 55) scale(0.22 0.22)"/>
+    <use href="#pine" transform="translate(164 51) scale(0.27 0.27)"/>
+    <use href="#pine" transform="translate(171 58) scale(0.18 0.18)"/>
+    <use href="#pine" transform="translate(178 49) scale(0.29 0.29)"/>
+    <use href="#pine" transform="translate(185 60) scale(0.16 0.16)"/>
+    <use href="#pine" transform="translate(192 47) scale(0.31 0.31)"/>
+    <use href="#pine" transform="translate(199 62) scale(0.13 0.13)"/>
+    <use href="#pine" transform="translate(206 45) scale(0.34 0.34)"/>
+    <use href="#pine" transform="translate(213 64) scale(0.11 0.11)"/>
+    <use href="#pine" transform="translate(220 44) scale(0.35 0.35)"/>
+    <use href="#pine" transform="translate(227 64) scale(0.11 0.11)"/>
+    <use href="#pine" transform="translate(234 44) scale(0.35 0.35)"/>
+    <use href="#pine" transform="translate(241 64) scale(0.11 0.11)"/>
+    <use href="#pine" transform="translate(248 44) scale(0.35 0.35)"/>
+    <use href="#pine" transform="translate(255 64) scale(0.11 0.11)"/>
+    <use href="#pine" transform="translate(262 45) scale(0.34 0.34)"/>
+    <use href="#pine" transform="translate(269 62) scale(0.13 0.13)"/>
+    <use href="#pine" transform="translate(276 47) scale(0.31 0.31)"/>
+    <use href="#pine" transform="translate(283 60) scale(0.16 0.16)"/>
+    <use href="#pine" transform="translate(292 48) scale(0.30 0.30)"/>
+    <use href="#pine" transform="translate(302 50) scale(0.28 0.28)"/>
+    <use href="#pine" transform="translate(312 45) scale(0.34 0.34)"/>
+    <use href="#pine" transform="translate(322 53) scale(0.24 0.24)"/>
+    <use href="#pine" transform="translate(332 41) scale(0.39 0.39)"/>
+    <use href="#pine" transform="translate(342 56) scale(0.20 0.20)"/>
+    <use href="#pine" transform="translate(352 39) scale(0.41 0.41)"/>
+    <use href="#pine" transform="translate(362 59) scale(0.17 0.17)"/>
+  </g>
+  <path d="M69 77l105-12q37 11 102 4l62-7 69 17-127 8Z" fill="#77988b"/>
+  <g fill="#416b5e">
+    <use href="#pine" transform="translate(42 48) scale(0.35 0.35)"/>
+    <use href="#pine" transform="translate(53 50) scale(0.33 0.33)"/>
+    <use href="#pine" transform="translate(64 44) scale(0.40 0.40)"/>
+    <use href="#pine" transform="translate(75 54) scale(0.28 0.28)"/>
+    <use href="#pine" transform="translate(86 40) scale(0.45 0.45)"/>
+    <use href="#pine" transform="translate(97 58) scale(0.23 0.23)"/>
+    <use href="#pine" transform="translate(108 36) scale(0.49 0.49)"/>
+    <use href="#pine" transform="translate(119 61) scale(0.19 0.19)"/>
+    <use href="#pine" transform="translate(130 34) scale(0.52 0.52)"/>
+    <use href="#pine" transform="translate(141 63) scale(0.17 0.17)"/>
+    <use href="#pine" transform="translate(152 32) scale(0.54 0.54)"/>
+    <use href="#pine" transform="translate(163 64) scale(0.16 0.16)"/>
+    <use href="#pine" transform="translate(174 32) scale(0.54 0.54)"/>
+    <use href="#pine" transform="translate(190 56) scale(0.25 0.25)"/>
+    <use href="#pine" transform="translate(197 58) scale(0.23 0.23)"/>
+    <use href="#pine" transform="translate(204 53) scale(0.29 0.29)"/>
+    <use href="#pine" transform="translate(211 60) scale(0.20 0.20)"/>
+    <use href="#pine" transform="translate(218 50) scale(0.33 0.33)"/>
+    <use href="#pine" transform="translate(296 52) scale(0.31 0.31)"/>
+    <use href="#pine" transform="translate(306 54) scale(0.29 0.29)"/>
+    <use href="#pine" transform="translate(316 48) scale(0.36 0.36)"/>
+    <use href="#pine" transform="translate(326 57) scale(0.25 0.25)"/>
+    <use href="#pine" transform="translate(336 45) scale(0.40 0.40)"/>
+    <use href="#pine" transform="translate(346 61) scale(0.20 0.20)"/>
+    <use href="#pine" transform="translate(356 42) scale(0.43 0.43)"/>
+    <use href="#pine" transform="translate(366 63) scale(0.18 0.18)"/>
+    <use href="#pine" transform="translate(376 39) scale(0.47 0.47)"/>
+    <use href="#pine" transform="translate(386 65) scale(0.16 0.16)"/>
+    <use href="#pine" transform="translate(340 20) scale(0.76 0.76)"/>
+  </g>
+  <path d="M236 74c98-1 21 10-11 13-68 5-167 3-102 19 33 8 196 7 234 7-65-9-203-4-135-13 121-17 160-20 86-24Z" fill="#c1d4c8"/>
+  <path d="M201 78h86m-58 5 41-1-26 4 53-4-37 6M110 100l75 2-42 1 33 4m51-8 68-11-30 2m-72 16 73 2-40 1" stroke="#faf8ef" stroke-width="2"/>
+  <path d="M248 79l44-1m-5 2-17 3 21 1m-50 2 21-1m-75 9h51l-31 5h-31m-67 5 27 2m116 4h26" stroke="#b68146" stroke-width="1.8"/>
+  <g fill="#1b4b41">
+    <use href="#pine" transform="translate(55 12) scale(1.13 0.98)"/>
+    <use href="#pine" transform="translate(28 40) scale(0.65 0.65)"/>
+    <use href="#pine" transform="translate(74 30) scale(0.73 0.73)"/>
+    <use href="#pine" transform="translate(104 46) scale(0.45 0.45)"/>
+    <use href="#pine" transform="translate(338 41) scale(0.55 0.55)"/>
+    <use href="#pine" transform="translate(363 6) scale(1.3 1.08)"/>
+    <use href="#pine" transform="translate(389 25) scale(1.2 0.90)"/>
+    <use href="#pine" transform="translate(409 55) scale(0.51 0.51)"/>
+  </g>
+  <path fill="#1b4b41" d="M4 96l19-12 30-6 18 2 22-6 43-1 9 3 49 1 25 3-42 1 4 3-54 2c-36 5-56 12-65 17l-48-7m299-14 26-4 22-4 26 5 35 14-9 1 14 5-28-2-32-4-48-1 17-3-52-1z"/>
+  <path d="M9 98l45-6m-20-5 37-5m-13 9 53-10m-25 1 33-4m8 2h27m208 5h29l15 6-22-2m-62 0h33m11 6h32m-37 7h35" stroke="#89a595" stroke-width="1.3"/>
+  <g fill="#112f2b">
+    <path d="M177 109l-2-17-1-11 4-13 6-2 5 3 4 20-2 7 1 13h-4l-4-16-1 16zm1-45 1-5 6-2 3 4 6 1-6 1-1 5-7-1z"/>
+    <path d="M179 68l-6 5-3 15 7 2 5-13 6 5 10-6 2-9-3 1-4 7-5-5zm3 13 10 6 8-7-1-3-7 4-5-4z"/>
+  </g>
+  <path d="M181 68l6 1m-12 15 10 3m-6-17 2 9 6 1" stroke="#d8a15e" stroke-width="2"/>
+  <path d="M194 78Q209 47 235 37" stroke="#173e35" stroke-width="1.7"/>
+  <path d="M234 37C260 24 246 9 198 14S97 44 128 54c16 5 27-7 61-3" stroke="#7b4a27" stroke-width="1.25" stroke-linecap="round"/>
+  <path d="M120 109h43m-5 1h23l-11 3h43m-43 4h18m7-9h22m76 0 36 3m-94 5h35" stroke="#517769" stroke-width="1.6"/>
+  <path d="M178 107h9m1 4h24M133 94h36m152-13h33" stroke="#faf8ef" stroke-width="2"/>
+</svg>

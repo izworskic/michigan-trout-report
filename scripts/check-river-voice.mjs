@@ -39,7 +39,7 @@ for (const file of [...pages,template]) {
   }
   const header = s.match(/<div class="river-press".*?<\/details>/)?.[0];
   assert.ok(header?.includes('/brook-trout.svg'), file+' needs the masthead');
-  for (const route of ['#today','/map.html','/michigan-mayfly-hatches.html','#my-fly-box']) {
+  for (const route of ['#today','/map.html','/michigan-mayfly-hatches.html','#my-fly-box','#my-water','#riverYear']) {
     assert.ok(header.includes(route),file+' missing '+route);
   }
   for (const [,link] of header.matchAll(/href="(\/[^"#?]+)"/g)) {
