@@ -12,6 +12,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { seriesKey, RIVERS } from '../lib/rivers.js';
 import { fetchLiveReadings, fetchAllStats } from '../lib/usgs.js';
 import { buildConditions } from '../lib/rater.js';
+import { RIVER_VOICE } from '../lib/editorial.js';
 import { supportsFishingAdvice, weatherForEvidence, sunForEvidence } from '../lib/recommendation-evidence.js';
 import { buildRecommendations, getTempZone, getFlowAdvice, MICHIGAN_HATCHES } from '../lib/hatches.js';
 import { fetchHatchIntel } from '../lib/intel.js';
@@ -109,7 +110,7 @@ export default async function handler(req, res) {
 
     // Generate AI recommendation (now includes weather)
     const supported = supportsFishingAdvice(conditions);
-    const aiRec = supported ? await generateAIRecommendation(river, conditions, staticRec, intel, weather, month, hourET) : conditions.ratingKey === 'UNRATED' ? 'Current river conditions cannot be rated. Check the gauge and local reports before deciding to fish.' : 'Current evidence does not support a positive fishing recommendation. Recheck gauge conditions and local regulations before traveling.';
+    const aiRec = supported ? await generateAIRecommendation(river, conditions, staticRec, intel, weather, month, hourET) : conditions.ratingKey === 'UNRATED' ? 'We’re missing a reading. Check the gauge and a local report before heading up.' : 'I’d hold off for now. Check the gauge and the rules for your stretch before heading out.';
 
     // Build lure recommendations (excluded for fly-only water)
     const lureRec = !supported ? null : buildLureRecommendations({
@@ -263,23 +264,16 @@ async function generateAIRecommendation(river, conditions, staticRec, intel, wea
   // Current intel
   const goodIntel = (intel?.items || []).filter(i => i.score?.hatchScore >= 2).slice(0, 3);
   if (goodIntel.length) {
-    lines.push('', 'CURRENT HATCH INTEL (from Hatch Magazine / MidCurrent):');
+    lines.push('', 'Background reading, not local sightings (Hatch Magazine / MidCurrent):');
     for (const item of goodIntel) {
       lines.push(`  [${item.source}: ${item.date}] ${item.title}`);
       if (item.content) lines.push(`    ${item.content.slice(0, 200)}`);
     }
   }
 
-  const SYSTEM = `You are an expert Michigan trout guide writing a specific fly recommendation for an angler checking conditions before a trip.
+  const SYSTEM = `${RIVER_VOICE}
 
-Write 3-4 tight paragraphs:
-1. Lead with the most important thing: is it worth going, and why? Be direct.
-2. Specific flies and sizes for TODAY's conditions. Always give pattern name + size. Be specific: not "a nymph" but "Pheasant Tail #16 with split shot."
-3. Presentation advice: where on the river to fish, how to fish it, what time of day if the angler has flexibility.
-4. One honest note about what might surprise them or what to watch for.
-
-Use real fly fishing language. No bullet points. No headers. Plain paragraphs.
-Keep it under 300 words. Write like you're texting a friend before they leave for the river.`;
+Write at most 110 words in two short paragraphs. Start with the river and one detail that matters for this trip. For suitable conditions, give one pattern and hook size from the supplied options and describe where the fly should ride. Offer a simple adjustment to the drift before changing flies. If a hatch is plausible, say what to look for before switching. Treat the magazine headlines as background only. If the supplied evidence or gear restrictions do not support a choice, explain what to check and leave it there. No headings or bullet points.`;
 
   try {
     const result = await client.messages.create({
@@ -294,6 +288,8 @@ Keep it under 300 words. Write like you're texting a friend before they leave fo
     // Fallback to structured static rec
     if (!staticRec.activeHatches.length) return null;
     const h = staticRec.activeHatches[0];
-    return `${staticRec.flowAdvice?.summary || 'Flow-based advice is unavailable'}. Primary hatch: ${h.name}. ${h.presentation} Flies: ${h.patterns.slice(0,3).map(p => `${p.name} #${p.sizes[0]}`).join(', ')}.`;
+    const fly = h.patterns?.[0];
+    if (!fly?.name || !fly.sizes?.[0]) return null;
+    return `Watch for ${h.name}. If you see them, I’d start with a #${fly.sizes[0]} ${fly.name}. ${h.presentation || 'Watch the drift before changing flies.'}`;
   }
 }

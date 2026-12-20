@@ -110,7 +110,7 @@
           "name": "What do the condition ratings mean?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Each gauged river is rated Prime, Fishing Well, Fair, Tough, or Blown Out by comparing current flow and water temperature against that river's normal ranges. Green means go, amber means workable, red means stay home or pick another river."
+            "text": "Prime, Fishing Well, Fair, Tough and Blown Out describe the water at one gauge. They can’t tell you whether a trout rose there this morning. Look at the flow, water temperature and the time of the last reading before you decide."
           }
         },
         {
@@ -126,7 +126,7 @@
           "name": "Does it cover spin fishing or just fly fishing?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Both. Every gauged river gets fly recommendations and lure recommendations that change with conditions, so spin and bait anglers get the same daily read as fly anglers."
+            "text": "Bring the tackle you like to fish. Choose a fly, spinning lure or natural bait above and we’ll check it against the stretch. We’ll suggest a fly or lure only when the readings support it."
           }
         }
       ]
@@ -423,18 +423,12 @@ footer a { color:#4a7c4a; }
 <link rel="stylesheet" href="/trout-field.css?v=20261219-11">
 <link rel="stylesheet" href="/trout-flies.css?v=20261219-13">
 <link rel="stylesheet" href="/trout-box.css?v=20261219-13">
+<link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<script defer src="/river-press.js?v=20261220-1"></script>
 </head>
-<body>
+<body data-river-edition="today">
 
-<header class="hdr">
-  <h1 class="hdr-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l5 4Q15 3 23 12Q15 21 7 14l-5 4 1-6zM10 8l3-4 3 3m-6 9 2 3 3-2"/><circle cx="18" cy="11" r=".85"/><path d="M15 8q-2 4 0 8M7 10l1 4"/></svg>Michigan Trout Report</h1>
-  <nav class="hdr-nav" aria-label="Trout tools">
-    <a href="/map.html">Stream map</a>
-    <a href="#riverSearch">Search</a>
-    <a href="/top-rivers.html">Top 10 gauges</a>
-    <a href="/salmon-run/">Salmon run</a>
-  </nav>
-</header>
+<div class="river-press" role="banner"><div class="press-line"><h1><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a></h1><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="#riverSearch">Find a river</a></div><details><summary>Menu</summary><div class="press-pages"><a href="#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="#riverSearch">Find a river</a><a href="#my-fly-box">My Fly Box</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
 
 <section id="today" aria-labelledby="todayHeading">
   <div class="trip-inner">
@@ -449,7 +443,7 @@ footer a { color:#4a7c4a; }
       </div>
     </div>
     <div class="fb-bar">
-      <p class="trip-status" role="status" id="tripStatus">Use current readings and check today’s regulations before you go.</p>
+      <p class="trip-status" role="status" id="tripStatus">Pick a river and the tackle you’re taking. We’ll check the water and the rules.</p>
       <button type="button" data-fly-library aria-haspopup="dialog" hidden>My Fly Box</button>
     </div>
     <div class="trip-layout">
@@ -468,7 +462,7 @@ footer a { color:#4a7c4a; }
     <details id="tripMore" hidden><summary id="tripMoreLabel"></summary><div id="tripOthers"></div></details>
     <div class="trip-tools">
       <details id="tripAbout">
-        <summary>How we choose</summary>
+        <summary>How we read the water</summary>
         <p>When a gauge has a recent trend but lacks flow, water temperature or a historical range, we show what to check at that stretch. The local weather note covers up to three forecast hours. A possible hatch needs a matching water temperature, season and time of day. Look for insects and rising fish to confirm it.</p>
         <p>On a flow-only report, you can check a thermometer reading from the same stretch. It stays on this page for up to 30 minutes. It cannot change the rankings or create a fishing window. Separate sensor readings apply only at their named locations.</p>
         <p>We compare selected stretches on the detailed river maps. A place needs today’s reviewed fishing season and compatible tackle, a nearby USGS gauge on the same water, a historical range and two recent readings. Check the access notes on each map. Private property, temporary restrictions and parking can vary.</p>
@@ -486,18 +480,18 @@ footer a { color:#4a7c4a; }
         <p>Each reading must be at most six hours old and the two must be within two hours of each other. Recheck after an hour or at midnight Eastern. Insect timing comes from our Michigan calendar and the measured temperature. A window underway or still ahead today can break a close tie. The times are broad estimates, not observations. Check the water for insects and rises.</p>
         <p>Rules reviewed through March 31, 2027. Check posted closures, current orders, tackle and harvest limits before fishing. <a href="https://www.michigan.gov/dnr/managing-resources/laws/orders/fisheries-orders">DNR orders</a> · <a href="https://www.michigan.gov/dnr/things-to-do/fishing/maps">DNR fishing maps</a> · <a href="/michigan-mayfly-hatches.html">Hatch guide</a></p>
       </details>
-      <button type="button" id="tripRefresh" hidden>Recheck conditions</button>
+      <button type="button" id="tripRefresh" hidden>Check the water again</button>
     </div>
     <noscript>Enable JavaScript to compare stretches or <a href="/map.html">browse the map</a>.</noscript>
   </div>
 </section>
 <div class="intro" id="stationSummary">
-  <p><strong>Statewide gauge report</strong> · <span id="heroSub">Loading the daily report…</span>
-  Ratings below describe individual stations. Check the <a href="/map.html">stream map and 310 Trout Trails listings</a> for your stretch.</p>
+  <p><strong>Around Michigan</strong> · <span id="heroSub">Checking the gauges…</span>
+  One reading can’t speak for a whole river. Find your stretch on the <a href="/map.html">stream map and 310 Trout Trails listings</a>.</p>
 </div>
 
 <div class="persona-bar" role="group" aria-label="Quick starts by how you fish">
-  <span class="ctrl-lbl">Fish your way:</span>
+  <span class="ctrl-lbl">What are you after?</span>
   <button class="chip persona-chip" data-p="best" aria-pressed="false" onclick="setPersona('best')">Today’s picks</button>
   <button class="chip persona-chip" data-p="brook" aria-pressed="false" onclick="setPersona('brook')">Brook trout water</button>
   <button class="chip persona-chip" data-p="steelhead" aria-pressed="false" onclick="setPersona('steelhead')">Steelhead rivers</button>
@@ -506,7 +500,7 @@ footer a { color:#4a7c4a; }
 </div>
 
 <div class="brief" id="brief">
-  <div class="brief-label">Morning report · statewide</div>
+  <div class="brief-label">A morning note from Michigan</div>
   <div id="briefText"></div>
 </div>
 
@@ -671,7 +665,7 @@ footer a { color:#4a7c4a; }
   </details>
   <details>
     <summary>What do the condition ratings mean?</summary>
-    <p>Each gauged river is rated Prime, Fishing Well, Fair, Tough, or Blown Out by comparing current flow and water temperature against that river's normal ranges. Green means go, amber means workable, red means stay home or pick another river.</p>
+    <p>Prime, Fishing Well, Fair, Tough and Blown Out describe the water at one gauge. They can’t tell you whether a trout rose there this morning. Look at the flow, water temperature and the time of the last reading before you decide.</p>
   </details>
   <details>
     <summary>Where does the data come from?</summary>
@@ -679,7 +673,7 @@ footer a { color:#4a7c4a; }
   </details>
   <details>
     <summary>Does it cover spin fishing or just fly fishing?</summary>
-    <p>Both. Every gauged river gets fly recommendations and lure recommendations that change with conditions, so spin and bait anglers get the same daily read as fly anglers.</p>
+    <p>Bring the tackle you like to fish. Choose a fly, spinning lure or natural bait above and we’ll check it against the stretch. We’ll suggest a fly or lure only when the readings support it.</p>
   </details>
 </section>
 
@@ -720,15 +714,15 @@ footer a { color:#4a7c4a; }
 <script defer src="/trout-systems.js?v=20261219-3"></script>
 <script defer src="/trout-reaches.js?v=20261219-3"></script>
 <script defer src="/trout-flow.js?v=20261219-10"></script>
-<script defer src="/trout-temperature.js?v=20261219-8"></script>
+<script defer src="/trout-temperature.js?v=20261220-1"></script>
 <script defer src="/trout-response.js?v=20261219-9"></script>
-<script defer src="/trout-weather.js?v=20261219-9"></script>
+<script defer src="/trout-weather.js?v=20261220-1"></script>
 <script defer src="/trout-monitors.js?v=20261219-11"></script>
-<script defer src="/trout-today.js?v=20261219-12"></script>
-<script defer src="/trout-field.js?v=20261219-11"></script>
-<script defer src="/trout-box.js?v=20261219-13"></script>
-<script defer src="/trout-flies.js?v=20261219-13"></script>
-<script defer src="/trout-today-home.js?v=20261219-12"></script>
+<script defer src="/trout-today.js?v=20261220-1"></script>
+<script defer src="/trout-field.js?v=20261220-1"></script>
+<script defer src="/trout-box.js?v=20261220-1"></script>
+<script defer src="/trout-flies.js?v=20261220-1"></script>
+<script defer src="/trout-today-home.js?v=20261220-1"></script>
 <script>
 
 // ── Embedded USGS metadata ────────────────────────────────────────────────────
@@ -738,12 +732,12 @@ const META = {"black-river-up":{"rc":"UP","s":["brook","brown"]},"presque-isle-r
 const SLUGS = {"ausable":"ausable-river","manistee":"manistee-river","pere-marquette":"pere-marquette-river","muskegon":"muskegon-river","boardman":"boardman-river","jordan":"jordan-river-michigan","pigeon":"pigeon-river-michigan","rifle-river":"rifle-river-michigan","little-manistee":"little-manistee-river","betsie-river":"betsie-river","pine-river":"pine-river-michigan","platte-river":"platte-river-michigan","rogue-river":"rogue-river-michigan","white-river":"white-river-michigan","flat-river":"flat-river-michigan","looking-glass-river":"looking-glass-river","sturgeon-river-nlp":"sturgeon-river-michigan","thunder-bay-river":"thunder-bay-river","black-river-up":"black-river-upper-peninsula","tahquamenon-river":"tahquamenon-river","paint-river":"paint-river-michigan","iron-river":"iron-river-michigan","brule-river":"brule-river-michigan","michigamme-river":"michigamme-river","au-train-river":"au-train-river","miners-river":"miners-river-michigan","salmon-trout-river":"salmon-trout-river","presque-isle-river":"presque-isle-river","trap-rock-river":"trap-rock-river","ontonagon-river":"ontonagon-river","sturgeon-river-up":"sturgeon-river-upper-peninsula","silver-river":"silver-river-michigan","black-river-schoolcraft":"black-river-schoolcraft-county","au-gres-river":"au-gres-river","pine-river-midland":"pine-river-midland-county","little-muskegon-river":"little-muskegon-river","clam-river":"clam-river-michigan","maple-river-lp":"maple-river-michigan","thornapple-river":"thornapple-river","escanaba-river":"escanaba-river","ford-river":"ford-river-michigan","cedar-river-up":"cedar-river-upper-peninsula","paint-river-up":"paint-river-crystal-falls","sturgeon-river-nahma":"sturgeon-river-nahma","salmon-trout-eb":"east-branch-salmon-trout-river","cisco-branch-ontonagon":"cisco-branch-ontonagon","pine-river-rudyard":"pine-river-rudyard","pine-river-oscoda":"pine-river-oscoda","chippewa-creek-evart":"chippewa-creek-evart","muskegon-bridgeton":"muskegon-river-bridgeton","bear-creek-muskegon":"bear-creek-muskegon","east-branch-au-gres":"east-branch-au-gres-river","dowagiac-river":"dowagiac-river-michigan","augusta-creek":"augusta-creek-michigan","black-river-bangor":"black-river-south-haven","red-cedar-river":"red-cedar-river-michigan","thornapple-caledonia":"thornapple-river-caledonia","dowagiac-creek":"dowagiac-creek-michigan","chippewa-river-mp":"chippewa-river-michigan","wolf-creek":"wolf-creek-michigan","pigeon-river-olive":"pigeon-river-ottawa-county","tittabawassee-river":"tittabawassee-river-michigan","menominee-river":"menominee-river-michigan","sturgeon-river-loretto":"sturgeon-river-loretto","klacking-creek":"klacking-creek-michigan","houghton-creek":"houghton-creek-michigan","gamble-creek":"gamble-creek-michigan","wilkins-creek":"wilkins-creek-michigan","eddy-creek":"eddy-creek-michigan"};
 
 const RATINGS = {
-  UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'Insufficient current evidence to assess fishability.'},
-  PRIME:        {label:'Prime',        emoji:'🎣', color:'#2e7d32', bg:'#e8f5e9', tagline:'Drop everything and go.'},
-  FISHING_WELL: {label:'Fishing Well', emoji:'✅', color:'#558b2f', bg:'#f1f8e9', tagline:'Worth the drive.'},
-  FAIR:         {label:'Fair',         emoji:'🟡', color:'#f9a825', bg:'#fffde7', tagline:'Fishable. Pick your spots.'},
-  TOUGH:        {label:'Tough',        emoji:'🟠', color:'#e65100', bg:'#fff3e0', tagline:'Fish are off.'},
-  BLOWN_OUT:    {label:'Blown Out',    emoji:'🔴', color:'#b71c1c', bg:'#ffebee', tagline:'Stay home.'},
+  UNRATED: {label:'Not rated', emoji:'○', color:'#666666', bg:'#f1f1f1', tagline:'We’re short a reading. Check the gauge again before you go.'},
+  PRIME:        {label:'Prime',        emoji:'', color:'#2e7d32', bg:'#e8f5e9', tagline:'The readings line up well. Check your stretch.'},
+  FISHING_WELL: {label:'Fishing Well', emoji:'', color:'#558b2f', bg:'#f1f8e9', tagline:'Worth a closer look at your stretch.'},
+  FAIR:         {label:'Fair',         emoji:'', color:'#f9a825', bg:'#fffde7', tagline:'It pays to pick your stretch carefully.'},
+  TOUGH:        {label:'Tough',        emoji:'', color:'#e65100', bg:'#fff3e0', tagline:'I’d think twice about a long drive.'},
+  BLOWN_OUT:    {label:'Blown Out',    emoji:'', color:'#b71c1c', bg:'#ffebee', tagline:'Stay home.'},
 };
 const SCORE = {PRIME:5,FISHING_WELL:4,FAIR:3,TOUGH:2,BLOWN_OUT:1};
 const SP_COLOR = {brook:'#1b5e20',brown:'#bf360c',rainbow:'#0d47a1',steelhead:'#6a1b9a'};
@@ -904,7 +898,7 @@ function renderHero(){
     ? `${primeCount} station${primeCount>1?'s':''} rated Prime. ${fishable} rated Fair or better.`
     : fishable > 0
     ? `${fishable} stations rated Fair or better.`
-    : ranked.length ? 'No fishable rating among assessed rivers. Other rivers may lack current evidence.' : 'No current fishability ratings available.';
+    : ranked.length ? 'Of the gauges we can rate, none look particularly promising.' : 'We’re short of readings for a statewide comparison.';
 }
 
 // ── Render a single row ───────────────────────────────────────────────────────
@@ -1152,7 +1146,7 @@ function renderModal(data,aiNote,rec,riverId){
   if(supported && rec?.recommendation){
     const flies=(rec.staticRec?.topFlies||[]).slice(0,4);
     fliesHtml=`<div style="margin-top:12px;padding-top:11px;border-top:1px solid #f0ece4">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#bbb;margin-bottom:6px">🪰 Fly Recommendations</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#405c4a;margin-bottom:6px">From the fly box</div>
       <div class="modal-rec">${rec.recommendation}</div>
       ${flies.map(f=>`<a href="${flyToAmazon(f.name,f.sizes[0])}" target="_blank" rel="noopener sponsored" class="fly-tag" title="Buy ${f.name} on Amazon">${f.name} #${f.sizes[0]}</a>`).join('')}
     </div>`;
@@ -1168,7 +1162,7 @@ function renderModal(data,aiNote,rec,riverId){
       return `<a href="https://www.amazon.com/s?k=${q}&tag=michigantrout-20" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#fff3e0;color:#bf360c;font-size:11px;padding:3px 8px;border-radius:3px;margin:2px;text-decoration:none;border:1px solid #ffcc80;cursor:pointer" title="Buy ${l.name} on Amazon">${l.category}: ${l.name} ${l.size}${colorStr}</a>`;
     }).join('');
     lureHtml=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid #f0ece4">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#bbb;margin-bottom:6px">🎣 Lure Recommendations</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#405c4a;margin-bottom:6px">For the spinning rod</div>
       <div style="font-size:12px;color:#666;margin-bottom:6px">${lr.advice}</div>
       ${lureTags}
     </div>`;
@@ -1184,7 +1178,7 @@ function renderModal(data,aiNote,rec,riverId){
   if(wx?.today){
     const t=wx.today;
     wxHtml=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid #f0ece4">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#bbb;margin-bottom:6px">🌤 Weather at River</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#405c4a;margin-bottom:6px">🌤 Weather at River</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
         <span style="font-size:12px;background:#f0f4ff;padding:3px 8px;border-radius:3px;color:#444">${t.tempF||'?'}°F</span>
         <span style="font-size:12px;background:#f0f4ff;padding:3px 8px;border-radius:3px;color:#444">${t.forecast||''}</span>
@@ -1242,7 +1236,7 @@ async function loadWeekend(){
     document.getElementById('weekendDates').textContent = fmt(satDate)+' / '+fmt(sunDate);
 
     function renderDayCol(dayData, label){
-      if(!dayData.topRivers?.length) return `<div><div class="wk-col-label">${label}</div><div class="wk-empty">No supported fishable projections. Some rivers may lack current evidence.</div></div>`;
+      if(!dayData.topRivers?.length) return `<div><div class="wk-col-label">${label}</div><div class="wk-empty">We can’t pick a stretch for this day yet. Some gauges haven’t checked in yet.</div></div>`;
       const cards = dayData.topRivers.map((r,i)=>{
         const rat = RATINGS[r.projectedRating]||RATINGS.UNRATED;
         const slug = SLUGS[r.id];
@@ -1321,7 +1315,7 @@ function load(){
       document.getElementById('briefText').textContent=data.brief.lead;
       document.getElementById('brief').style.display='block';
     }
-    if(data.generated_at)document.querySelector('.hdr-title').title='Updated '+new Date(data.generated_at).toLocaleString('en-US');
+    if(data.generated_at)document.querySelector('.river-sign').title='Updated '+new Date(data.generated_at).toLocaleString('en-US');
     state.reports='loaded';
     _observationReady=true;
     refreshHomeEvidence();

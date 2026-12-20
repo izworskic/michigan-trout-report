@@ -912,7 +912,7 @@ test('both shells and the offline worker load the river rules before weather and
   for(const file of ['index.html','map.html','sw.js']){
     const src=readFileSync('public/'+file,'utf8');
     const order=['response','weather','monitors','today','field','box','flies']
-      .map((name,i)=>src.indexOf('/trout-'+name+'.js?v=20261219-'+[9,9,11,12,11,13,13][i]));
+      .map(name=>src.indexOf('/trout-'+name+'.js?v='+({response:'20261219-9',monitors:'20261219-11'}[name]||'20261220-1')));
     for(const asset of ['flies','box'])assert.ok(src.includes('/trout-'+asset+'.css?v=20261219-13'));
     assert.ok(src.includes('/trout-field.css?v=20261219-11'));
     assert.ok(order[0]>=0&&order.every((v,i)=>!i||v>order[i-1]));
@@ -1027,4 +1027,25 @@ test('field endpoint coalesces identical stations and accepts only registered co
   const sensor=await get('tu-PMTU37-1');
   assert.equal(sensor.payload.weather.point,'43.8575,-85.8509');
   assert.equal((await get('04126195')).payload.weather,null);
+});
+
+test('the afternoon note needs three measured days and respects every hold',()=>{
+  const note=globalThis.TroutTemperature.riverNote;
+  const days=warmDays.map(d=>({...d,afternoon:40}));
+  const cold=sample=>weatherTrip(()=>{},40,ten,sample);
+  const row=cold(days);
+  assert.match(note(row),/three afternoons/);
+  assert.doesNotMatch(note(cold(days.slice(1))),/three afternoons/);
+  assert.doesNotMatch(note(cold([{...days[0],afternoon:40.2},...days.slice(1)])),/three afternoons/);
+  assert.equal(note({...row,eligible:false}),'');
+  assert.equal(note({...row,water:{...row.water,forecast:null}}),'');
+  assert.equal(note(weatherTrip(h=>{h[0].type='thunder';},40,ten,days)),'');
+  assert.equal(note(weatherTrip(()=>{},70)),'');
+});
+test('the weather note respects the kind of precipitation in the forecast',()=>{
+  for(const [type,word] of [['snow','snow'],['rain','rain'],['unspecified','precipitation']]){
+    const row=weatherTrip(h=>period(h,0,h.length,{type,pop:72}));
+    assert.equal(row.window.weatherHold,'wet');
+    assert.ok(row.window.reason.includes('72% chance of '+word),row.window.reason);
+  }
 });

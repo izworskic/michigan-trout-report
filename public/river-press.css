@@ -1,0 +1,106 @@
+/* Michigan Trout Report • type and colors for the whole publication.
+   Keep the prose roomy and the readings compact, even on a narrow phone. */
+:root{--press-spruce:#103e35;--press-ink:#1b332b;--press-fern:#456154;--press-copper:#90421e;--press-paper:#faf8ef;--press-rule:#c9d1bd;--press-book:Georgia,Cambria,"Times New Roman",serif;--press-plain:system-ui,sans-serif}
+body .river-press{position:relative;z-index:990;isolation:isolate;color:#fffbed;background:#103d33;border-bottom:3px solid #cd995e;font:600 14px/1.3 var(--press-plain);padding-top:env(safe-area-inset-top)}
+.river-press .press-line{display:flex;justify-content:space-between;align-items:center;max-width:1130px;gap:14px;margin:auto;padding:9px 24px}
+.river-press h1,.river-press nav,.river-press summary,.river-press details{position:static;display:block;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;text-transform:none;letter-spacing:normal}
+.river-press nav,.river-press .press-links{display:flex;align-items:center;gap:20px}
+.river-press a,.river-press summary,.river-press .river-sign{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;background:none;padding:0;margin:0;border:0;font:inherit;cursor:pointer;letter-spacing:normal;white-space:nowrap}
+.river-press .river-sign{gap:12px;font:400 27px/1.05 var(--press-book);letter-spacing:-.035em}
+.river-sign img{width:86px;height:auto;max-width:none;margin:0}
+.river-press details{position:relative}
+.river-press summary{gap:7px;color:#f7dc9f;list-style:none}
+.river-press summary::-webkit-details-marker{display:none}
+.river-press summary:after{content:'';display:block;width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:-4px 2px 0 1px}
+.river-press details[open] summary:after{transform:rotate(225deg);margin-top:3px}
+.river-press .press-pages{position:absolute;top:100%;right:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;background:var(--press-paper);color:var(--press-spruce);padding:6px 18px 10px;width:min(425px,calc(100vw - 28px));max-height:70vh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--press-rule);box-shadow:0 12px 32px #102d2930;border-radius:4px;text-align:left}
+.press-pages a{white-space:normal;text-wrap:pretty;border-bottom:1px solid #dcded0;font-size:14px}
+.river-press a:hover,.river-press summary:hover{text-decoration:underline;text-underline-offset:4px;color:inherit}
+.river-press :focus-visible{outline:3px solid #df9457;outline-offset:2px}
+@media(max-width:940px){.river-press .press-links a:nth-child(n+4){display:none}.river-press .press-links,.river-press nav{gap:14px}}
+@media(max-width:790px){.river-press .press-links a:nth-child(n+3){display:none}.river-press .press-line{padding:5px 15px}.river-press .river-sign{font-size:23px;gap:8px}.river-sign img{width:67px}}
+@media(max-width:630px){.river-press .press-links a{display:none}.river-press .press-links{display:none}.river-press .river-sign{font-size:clamp(17px,5.4vw,23px)}.river-sign img{width:clamp(45px,16vw,71px)}.river-press .press-line{gap:5px;padding:5px 13px}.river-press .press-pages{padding-inline:12px;gap:0 9px}.press-pages a{font-size:13px}}
+@media(max-width:350px){.river-press .river-sign{font-size:16px}.river-sign img{width:41px}.river-press .press-line{padding-inline:8px}.river-press summary{font-size:13px}}
+/* Daily report, river maps, and the box */
+body[data-river-edition="today"]{background:var(--press-paper);color:var(--press-ink)}
+#today{background:var(--press-paper);color:var(--press-ink)}
+#today .trip-inner{padding-top:20px}
+#today .trip-day,#today .trip-kicker,.fb-panel .fb-pattern span{color:var(--press-copper)}
+#today .trip-head h2{font:normal clamp(32px,3.9vw,47px)/1.08 var(--press-book);letter-spacing:-.04em;color:var(--press-spruce)}
+#today .trip-layout{border-top:3px double #7a907e;padding-top:17px}
+#today .trip-head select,.fly-box select,#today .fb-bar button{border-radius:3px}
+#today #tripName{font:400 clamp(32px,3.1vw,42px)/1.05 var(--press-book);letter-spacing:-.03em;color:var(--press-spruce)}
+#today .trip-reach,#today .trip-stamp,#today .trip-note{color:#415d52}
+#today .temp-call,#riverView #tripOnMap .temp-call{border-radius:0;border-left:0;background:none;color:var(--press-ink);margin:11px 0 9px;padding:0;font:400 16px/1.45 var(--press-book)}
+#today .temp-call b,#riverView #tripOnMap .temp-call b{color:var(--press-spruce);font-weight:700}
+#today .temp-call:not([data-window=go]) b,#riverView #tripOnMap .temp-call:not([data-window=go]) b{color:var(--press-copper)}
+#today .river-note,#riverView .river-note{margin:10px 0;padding:1px 0 1px 13px;border-left:2px solid #bd8653;font:italic 18px/1.4 var(--press-book);color:#254940;text-wrap:pretty}
+#riverView .river-note{font-size:17px}
+#today .trip-observed,#riverView .trip-observed{font:normal 17px/1.46 var(--press-book);color:var(--press-ink)}
+#today .trip-alt strong{font:normal 21px/1.13 var(--press-book);letter-spacing:-.025em;color:var(--press-spruce)}
+#today #tripCompare h3{font:italic 23px/1.2 var(--press-book);color:#644421;letter-spacing:-.018em}
+#today .fly-box,#riverView .fly-box{background:#eef1e5;border:1px solid #c9d1bb;border-top:2px solid #5d7762;border-radius:3px;padding:14px}
+#today .fly-how,#riverView .fly-how{font:17px/1.4 var(--press-book)}
+#today .trip-go{border-radius:4px}
+#today #tripOthers li{border-color:var(--press-rule)}
+body[data-river-edition] .brief{color:var(--press-ink);font:17px/1.55 var(--press-book)}
+body[data-river-edition] .brief-label,body[data-river-edition] .ctrl-lbl{font:650 12px/1.4 var(--press-plain);color:var(--press-copper)}
+body[data-river-edition] #stationSummary{background:#e1eadc;padding-block:16px;color:var(--press-spruce)}
+body[data-river-edition] #stationSummary p{font:16px/1.47 var(--press-book);color:var(--press-spruce)}
+body[data-river-edition] .modal-hdr{background:var(--press-spruce)}
+#riverView .mast .maker img{width:69px;height:auto}
+#riverView .mast{border-bottom:2px solid #cd995e}
+#riverView .river-head h1,#riverView #stop h2#place{font-family:var(--press-book);font-weight:400;letter-spacing:-.025em}
+#riverView .river-head h1{font-size:25px}
+#riverView #stop h2#place{font-size:24px;line-height:1.15}
+#riverView #tripOnMap>strong{font:700 12px/1.4 var(--press-plain);letter-spacing:.02em;color:var(--press-copper)}
+[data-river-edition="map"] .hdr{background:var(--press-spruce);border-bottom:2px solid #cd995e}
+@media(max-width:700px){
+ #today .trip-inner{padding-top:15px}
+ #riverView .mast .maker img{width:46px}
+ #riverView .mast .maker{gap:6px;font-size:17px}
+ #riverView .river-head h1{font-size:21px}
+ #riverView #stop h2#place{font-size:22px}
+ #today .river-note{font-size:17px}
+}
+@media(max-width:390px){#riverView .mast .maker img{display:none}}
+/* Reading pages */
+body:is([data-river-edition="guide"],[data-river-edition="stream"],[data-river-edition="run"],[data-river-edition="article"],[data-river-edition="desk"]){color:var(--press-ink);background:var(--press-paper)}
+body[data-river-edition] .river-hero{background:var(--press-paper);padding:clamp(22px,4vw,42px) 0 18px;border-bottom:1px solid var(--press-rule);color:var(--press-ink)}
+body[data-river-edition] :is(.river-hero .container,.content-section .container){max-width:900px}
+body[data-river-edition] :is(.region-badge,.type-badge,.species-tag){font:650 12px/1.5 var(--press-plain);letter-spacing:.02em;color:#375f4e!important;border:0;border-radius:0;padding:0;background:none!important}
+body[data-river-edition] :is(.region-badge,.type-badge){text-transform:uppercase;font-size:11px;color:var(--press-copper)!important;letter-spacing:.09em}
+body[data-river-edition] :is(.species-row,.river-meta-row){gap:8px 14px;flex-wrap:wrap}
+body[data-river-edition] .species-tag+.species-tag:before,body[data-river-edition] .type-badge:before{content:'·';padding-right:12px}
+body[data-river-edition] .river-h1,body[data-river-edition] .wrap>h1{color:var(--press-spruce);letter-spacing:-.036em;font:400 clamp(32px,4.4vw,50px)/1.09 var(--press-book);letter-spacing:-.034em;max-width:25ch;text-wrap:balance;margin:9px 0 13px}
+body[data-river-edition] .river-hero .river-opening,body[data-river-edition] .river-hero .lede{font:400 clamp(18px,2vw,21px)/1.45 var(--press-book);color:var(--press-ink);max-width:64ch;margin:14px 0}
+body[data-river-edition] .conditions-widget{padding:16px 19px;border:1px solid #becdbc;border-radius:3px;background:#f3f5eb;border-top:2px solid #57745a;box-shadow:none}
+body[data-river-edition] .widget-label{font:700 12px/1.5 var(--press-plain);letter-spacing:.06em;color:#694321}
+body[data-river-edition] .widget-loading{color:#476356}
+[data-river-edition] .content-section p,[data-river-edition] .wrap>p{font:normal 18px/1.6 var(--press-book);color:var(--press-ink);max-width:70ch;text-wrap:pretty}
+[data-river-edition] .wrap>p.lead{font:italic 21px/1.42 var(--press-book);padding:0 0 0 16px;border-left:2px solid #b67642;color:#284b40;margin:24px 0}
+[data-river-edition] .wrap>p.subhead{font:normal 17px/1.5 var(--press-plain);color:#476052}
+[data-river-edition] :is(.wrap>h2,.content-section h2){font:400 clamp(23px,3vw,30px)/1.2 var(--press-book);color:var(--press-spruce);letter-spacing:-.023em}
+[data-river-edition] .wrap .section-head{color:var(--press-copper);font:700 11px/1.5 var(--press-plain);letter-spacing:.095em;border-color:#b9c5ad}
+[data-river-edition] :is(.gear-box,.info-card,.link-cell,.info-cell,.conditions-bar){background:#f0f2e8;color:var(--press-ink);border-color:#ccd1be;border-radius:3px}
+[data-river-edition] :is(.disclosure,.byline,.breadcrumb,.data-attribution,.affiliate-note){color:#43594e;font:400 13px/1.55 var(--press-plain)}
+[data-river-edition] .wrap .breadcrumb a,[data-river-edition] .wrap .byline a{color:#245f4b}
+[data-river-edition] .wrap :is(.hatch-table,.link-grid,.gear-box){max-width:100%}
+[data-river-edition] .wrap .gear-label{color:var(--press-copper)}
+[data-river-edition] .press-gear{background:#f3f1e7!important;border-color:#c5c9b6!important}
+[data-river-edition] .press-gear a{font:600 14px/1.4 var(--press-plain)!important;color:var(--press-spruce)!important;background:transparent!important;padding:7px 3px!important;text-decoration:underline!important;border:0!important}
+[data-river-edition] .press-gear :first-child:not(a){color:#5e452a!important;font-size:12px!important}
+[data-river-edition] .press-gear a:focus-visible{outline:2px solid #ae4c1e}
+body[data-river-edition] .affiliate-note{display:block;margin:8px 0 0}
+[data-river-edition] .wrap .author-bio p{font:15px/1.55 var(--press-book)}
+@media(max-width:580px){
+ [data-river-edition] .wrap .hatch-table{display:block;overflow-x:auto}
+ [data-river-edition] .wrap>p.lead{font-size:19px}
+ [data-river-edition] .content-section p,[data-river-edition] .wrap>p{font-size:17px}
+ [data-river-edition] .conditions-widget{padding:13px}
+ [data-river-edition] :is(.wrap,.container){max-width:100%}
+}
+
+[data-river-edition] #mainContent h1.river-name{margin:0;font-family:var(--press-book);font-weight:400}
+[data-river-edition] .conditions-bar :is(.cond-sub,.cond-label){color:#405849;font:13px/1.4 var(--press-plain);letter-spacing:.015em}
+[data-river-edition="run"] table td :is(.status-none,.run-unknown),[data-river-edition="run"] .last-updated{color:#465a4d}

@@ -44,7 +44,7 @@ export function buildSEOPage(river, conditions, hatches) {
   const temp      = conditions?.tempC != null ? `${(conditions.tempC * 9/5 + 32).toFixed(1)}°F` : null;
   const rating    = conditions?.rating?.label || null;
   const sourceStatus = conditions?.complete ? 'current' : conditions?.hasData ? 'partial' : 'unavailable';
-  const evidenceNotice = sourceStatus === 'current' ? 'USGS readings and seasonal statistics are available. Check gauge times before travel.' : sourceStatus === 'partial' ? 'Some live gauge readings or seasonal statistics are unavailable. Missing values and ratings are not estimated.' : 'Live gauge data is temporarily unavailable. The river guide, access information and seasonal hatch calendar remain available.';
+  const evidenceNotice = sourceStatus === 'current' ? 'Compare the flow here with the usual flow for this time of year. Check the time on the gauge before you leave.' : sourceStatus === 'partial' ? 'We’re missing a reading or the seasonal comparison. Use what the gauge has given us and check again before the drive.' : 'We haven’t got a fresh reading here. You can still look over the access notes, the rules and the hatch calendar.';
   const flowTime = conditions?.flowTimestamp ? new Date(conditions.flowTimestamp).toLocaleString('en-US', { timeZone:'America/Detroit', timeZoneName:'short' }) : null;
 
   const hatchRows = hatches.map(h => `<tr>
@@ -145,23 +145,20 @@ p{font-size:16px;color:var(--ink2);line-height:1.78;margin-bottom:18px}
 .author-bio-label{font-family:'Courier New',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--green);margin-bottom:8px}
 .author-bio-text{font-size:14px;color:var(--ink2);line-height:1.7}
 .author-bio-text a{color:var(--green);font-weight:600}
-</style></head><body>
-<header class="site-header">
-  <a href="/" class="header-brand">Michigan Trout Report</a>
-  <nav class="header-nav">
-    <a href="/">Rivers</a><a href="/directory.html">Directory</a><a href="${DAILY}" target="_blank">Daily Reports</a>
-  </nav>
-</header>
+</style><link rel="stylesheet" href="/river-press.css?v=20261220-1">
+<script defer src="/river-press.js?v=20261220-1"></script>
+</head><body data-river-edition="guide">
+<div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-fly-box">My Fly Box</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a></div></details></nav></div></div>
 <div class="wrap">
   <div class="breadcrumb"><a href="${AUTHOR_URL}">${AUTHOR}</a> &rsaquo; <a href="/">Michigan Trout Report</a> &rsaquo; ${river.name}</div>
   <h1>${river.name}: Fly Fishing Conditions &amp; Hatch Report</h1>
-  <div class="byline">By <a href="${AUTHOR_URL}">${AUTHOR}</a> &nbsp;&#183;&nbsp; Guide viewed ${dateStr} &nbsp;&#183;&nbsp; <a href="${DAILY}" target="_blank">Daily reports at Michigan Trout Daily</a></div>
+  <div class="byline">By <a href="${AUTHOR_URL}">${AUTHOR}</a> &nbsp;&#183;&nbsp; Guide opened ${dateStr} &nbsp;&#183;&nbsp; <a href="${DAILY}" target="_blank">Daily reports at Michigan Trout Daily</a></div>
   <p role="status" data-conditions-state="${sourceStatus}">${evidenceNotice}</p>
   <div class="conditions-bar">
     <div><div class="cond-label">Flow</div><div class="cond-value">${flow ? flow.split(': ')[0] : 'N/A'}</div><div class="cond-sub">${flow ? (flow.split(': ')[1] || '') + (flowTime ? ' · measured ' + flowTime : '') : 'gauge unavailable'}</div></div>
     <div><div class="cond-label">Water Temp</div><div class="cond-value">${temp || 'N/A'}</div><div class="cond-sub">${conditions?.tempC != null ? ((conditions.tempC * 9/5 + 32) < 50 ? 'cold' : (conditions.tempC * 9/5 + 32) < 60 ? 'prime' : (conditions.tempC * 9/5 + 32) < 68 ? 'warm' : 'hot') : 'unavailable'}</div></div>
     <div><div class="cond-label">Gauge Height</div><div class="cond-value">${conditions?.gaugeHeight != null ? conditions.gaugeHeight + ' ft' : 'N/A'}</div><div class="cond-sub">USGS gauge</div></div>
-    <div><div class="cond-label">Conditions</div><div class="cond-value" style="font-size:16px;text-transform:capitalize;">${rating || 'Not rated'}</div><div class="cond-sub">${rating ? 'Based on available readings' : 'Insufficient live evidence'}</div></div>
+    <div><div class="cond-label">Conditions</div><div class="cond-value" style="font-size:16px;text-transform:capitalize;">${rating || 'Not rated'}</div><div class="cond-sub">${rating ? 'Based on available readings' : 'Missing a reading'}</div></div>
   </div>
   <div class="section-head">About This River</div>
   <h2>${river.name}, ${river.region}</h2>
@@ -169,8 +166,8 @@ p{font-size:16px;color:var(--ink2);line-height:1.78;margin-bottom:18px}
   <p>Species present: ${river.species.map(s => s.charAt(0).toUpperCase() + s.slice(1) + ' trout').join(', ')}. Stream type: ${river.type.replace('_', ' ')}.</p>
   <div class="section-head">Seasonal Hatches: ${monthName} ${year}</div>
   <h2>Hatches to watch for</h2>
-  ${hatches.length > 0 ? `<p>Based on ${temp ? `available water temperature (${temp}) and ` : ''}the seasonal hatch calendar, the following insects may be present on the ${river.name}. These are not verified hatch observations.</p>
-  <table class="hatch-table"><thead><tr><th>Hatch</th><th>Latin</th><th>Top Patterns</th><th>Time of Day</th></tr></thead><tbody>${hatchRows}</tbody></table>` : `<p>No major hatches match the available seasonal and water-temperature evidence. Check local observations before selecting a pattern.</p>`}
+  ${hatches.length > 0 ? `<p>Here’s what I’d look for on the ${river.name} this time of year${temp ? ` with the water at ${temp}` : ''}. Take a minute to watch the seams before you tie on. These are possibilities from the hatch calendar. Look for a rise or an empty shuck before counting on a hatch.</p>
+  <table class="hatch-table"><thead><tr><th>Hatch</th><th>Latin</th><th>Flies to try</th><th>Time of Day</th></tr></thead><tbody>${hatchRows}</tbody></table>` : `<p>The calendar gives us little to go on here. Watch a quiet edge for shucks and rising fish before you settle on a fly.</p>`}
   <div class="section-head">Access &amp; Regulations</div>
   <div class="info-grid">
     <div class="info-cell"><div class="info-cell-label">Public Access</div><div class="info-cell-val">${river.access}</div></div>

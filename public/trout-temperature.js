@@ -73,10 +73,45 @@
     return call('go','Go now','Water temperature has held steady over the last two hours.');
   }
 
+  // A short editorial judgment for the exact stretch, never a new trip
+  // decision. Keep all holds and the forecaster's reasons in the verdict.
+  function riverNote(row){
+    const w=row?.water,v=row?.window,t=w?.thermal;
+    if(!row?.eligible||!t||!w.trend||!w.forecast||!v||v.postpone||
+       !Number.isFinite(w.temp)||!['go','later','check'].includes(v.kind))return '';
+    const days=t.days;
+    const cold=w.temp<46,steady=t.kind==='steady';
+    const reach=root.TroutResponse?.profile(w.station)?.kind;
+    if(v.kind==='check'&&(!v.weatherHold||w.trend.penalty))return '';
+    if(v.kind==='later'&&v.start==null)return '';
+    if(w.temp>=61)return 'The thermometer gets the last word. If the water keeps warming, give the trout a rest.';
+    if(v.kind==='later'){
+      if(v.aimHour!=null&&t.warmer>=2)return 'I’d leave the rod by the door a little longer. Another look at the water temperature around noon is worth more than a guess at breakfast.';
+      return '';
+    }
+    if(cold&&steady&&days?.length===3&&days.every(d=>Number.isFinite(d.gain)&&d.gain<=0)){
+      return 'Waiting for the river to warm up after lunch? It’s had three afternoons to do it and hasn’t yet. The water’s at '+w.temp+'°F.';
+    }
+    if(v.kind==='check'){
+      if(v.weatherHold==='wind')return 'A little wind at your back is one thing. For a long drive, I’d want a better idea of what’s blowing down the river.';
+      if(w.normal&&steady)return 'The river itself is about where you’d expect it for the date. It’s the weather that gives me pause.';
+      return 'If it’s a long drive to the river, I’d give the forecast another look before loading up.';
+    }
+    if(cold&&t.kind==='warming'&&t.two>0)return 'The river’s picked up '+t.two+'°F in two hours. In water this cold, that little turn is worth watching.';
+    if(w.flow>w.high)return 'There’s more water here than usual. I’d look close to the bank before casting halfway across the river.';
+    if(w.flow<w.low)return 'With the river this low, take a good look at the near bank before you put a boot in the water.';
+    if(reach==='tailwater')return 'I’d watch the waterline on a rock along the bank. Below a dam you want to know when that line starts to move.';
+    if(reach==='groundwater'&&cold)return 'I’d spend a few extra minutes on the slow side of a good bend. At '+w.temp+'°F there’s no hurry to cover a mile of river.';
+    if(reach==='runoff')return 'Take one last look at the gauge before you leave. A river that comes up in a hurry can change while you’re on the road.';
+    if(cold)return 'I’d take one good run apart a little at a time. Cold water makes a pretty good argument for a short walk.';
+    return 'Give the first bend a few minutes before you cast. A rise you see twice tells you where to start.';
+  }
   function verdict(row){
     const v=row.window;
     if(!v)return '';
-    return '<p class="temp-call" data-window="'+v.kind+'"><b>'+v.title+'.</b> '+v.reason+'</p>';
+    const note=riverNote(row);
+    return '<div class="temp-call" data-window="'+v.kind+'"><b>'+v.title+'.</b> '+v.reason+
+      (note?'<div class="river-note">'+note+'</div>':'')+'</div>';
   }
   function details(w){
     if(w?.temp==null)return '';
@@ -108,5 +143,5 @@
       <div class="temp-key">${days?'Median water temperature for complete morning and afternoon periods over the last three days. ':''}${t.days.length<2?'Too few complete days to call a pattern. ':''}All times Eastern. Conditions can change. Check the water when you arrive.</div>
     </details>`;
   }
-  root.TroutTemperature={trend,timing,verdict,details};
+  root.TroutTemperature={trend,timing,verdict,details,riverNote};
 })(globalThis);

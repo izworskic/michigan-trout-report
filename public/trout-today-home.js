@@ -29,7 +29,7 @@
   function timing(row){
     const h=row.hatch;
     return h?'<strong>Possible hatch · '+esc(h.name)+' · '+esc(h.period)+' ET.</strong> ':
-      '<strong>No clear hatch window left today.</strong> ';
+      '<strong>No clear hatch to count on today.</strong> ';
   }
   function advice(row,other){
     if(row.window?.postpone)return '';
@@ -71,7 +71,7 @@
     const crossDay=M.day(Date.parse(w.flowAt))!==M.day(Date.parse(w.tempAt));
     const measuredAt=t=>crossDay?fullTime(t):time(t)+' ET';
     return `<article class="trip-result">
-      <div class="trip-kicker">${first&&row.window?.start!=null?'First choice':'Your comparison'} · ${esc(row.place)}</div>
+      <div class="trip-kicker">${first&&row.window?.start!=null?'First choice':'On the water'} · ${esc(row.place)}</div>
       <h3 id="tripName" tabindex="-1">${esc(row.title)}</h3>
       <p class="trip-reach">${esc(row.rule.reach)} · ${esc(row.rule.label)}</p>
       ${root.TroutTemperature?.verdict(row)||''}
@@ -91,7 +91,7 @@
       <div class="trip-action"><a class="trip-go" href="${mapLink(row)}">Map &amp; rules at ${esc(row.place)} →</a></div>
       ${backup(row,now)}
       ${advice(row,other)}
-      <p class="trip-note">At the gauge only. Confirm access, closures and posted limits.</p>
+      <p class="trip-note">This reading belongs to one stretch. Check access and posted rules where you put in.</p>
     </article>`;
   }
   function alternative(p,best){
@@ -104,7 +104,7 @@
   function partial(p){
     const w=p.water;
     const times=[w.trend?'Flow '+fullTime(w.flowAt):'',w.thermal?'Water '+fullTime(w.tempAt):''].filter(Boolean);
-    return '<div class="trip-empty"><div class="trip-kicker">Gauge report · '+esc(p.place)+'</div>'+
+    return '<div class="trip-empty"><div class="trip-kicker">At the gauge · '+esc(p.place)+'</div>'+
       '<h3>'+esc(p.title)+'</h3><p class="trip-observed">'+esc(p.observation)+'</p>'+
       '<p class="temp-call" data-window="check"><b>No fishing window.</b> '+esc(p.reason)+'</p>'+
       '<section class="field-check" aria-label="Local conditions and checks"></section>'+
@@ -151,7 +151,7 @@
     const alternatives=good.filter(p=>p!==main);
     const problem=T.coverage(data,now),valid=!problem;
     const timed=good.filter(p=>p.window?.start!=null).length;
-    const label=timed+(timed===1?' window':' windows')+' from '+rows.length+(rows.length===1?' stretch':' stretches');
+    const label=(timed?timed+(timed===1?' fishing window':' fishing windows'):'No clear time to go')+' · '+rows.length+(rows.length===1?' stretch':' stretches');
     const current=valid?' · Checked '+time(data.checkedAt)+' ET':'';
     const ruleWindow=M.day(now)>=M.start&&M.day(now)<=M.end;
     let statusText=label+current;
@@ -163,7 +163,7 @@
     const checks=rest.filter(p=>p.observation&&(main||p!==observed));
     const partialLinks=el('fieldLinks');
     partialLinks.hidden=!checks.length;
-    replace(partialLinks,checks.length?'<b>More gauge reports</b><span>Local checks without a fishing window</span><div>'+
+    replace(partialLinks,checks.length?'<b>More gauge reports</b><span>A few readings, still too little to pick an hour</span><div>'+
       checks.map(p=>'<a href="'+mapLink(p)+'">'+esc(p.title)+' · '+esc(p.place)+' →</a>').join('')+'</div>':'');
     if(!main&&observed&&valid)statusText='Gauge report only'+current+'.';
     if(status.textContent!==statusText)status.textContent=statusText;
@@ -179,8 +179,8 @@
     if(!main&&observed)root.TroutField?.mount(lead.querySelector('.field-check'),{
       station:observed.water.station,water:observed.water,key:observed.key,method:gear.value,
       place:observed.id,data,allowHatch:true});
-    const moreHtml=alternatives.length?'<h3>Compare stretches</h3>'+alternatives.map(p=>alternative(p,p===good[0])).join('')+
-      '<p class="trip-note">Select a stretch for its readings, insect timing and rules.</p>':'';
+    const moreHtml=alternatives.length?'<h3>Other stretches to consider</h3>'+alternatives.map(p=>alternative(p,p===good[0])).join('')+
+      '<p class="trip-note">Pick a stretch to see how the water’s changed, what might hatch and which rules apply.</p>':'';
     replace(compare,moreHtml);
     compare.hidden=!moreHtml;
     const skippedHtml='<ul>'+rest.map(skipped).join('')+'</ul>';
@@ -204,7 +204,7 @@
     root.TroutMonitors?.show(river.value,gear.value,true,data);
     busy=true;
     el('today').setAttribute('aria-busy','true');
-    status.textContent='Checking flow, temperature, weather and today’s rules…';
+    status.textContent='Checking the gauges, the forecast and today’s rules…';
     refresh.disabled=true;refresh.textContent='Checking…';
     data=await T.load();
     busy=false;el('today').removeAttribute('aria-busy');refresh.disabled=false;refresh.textContent='Recheck conditions';

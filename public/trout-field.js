@@ -68,7 +68,7 @@
     const cool=r?r.change2h<=-.5:w?.thermal?.kind==='cooling';
     const label=local?'Your reading · '+temp+'°F. ':'';
     const result=(text,hatch='')=>({text:label+text,hatch,weather:weather.text});
-    if(temp>=68)return result('Give trout a break and look for cooler water.');
+    if(temp>=68)return result('Give trout a break. Leave this stretch to cool down.');
     if(temp>=64.5||temp>=63&&warm)return result('Water is near or above our warm-water cutoff. Check for cooler water.');
     if(weather.hold)return result(local?'Recheck conditions before using this reading.':'');
     if(w?.trend?.penalty||w?.thermal?.kind==='variable')return result('Recheck the gauge for a steadier trend before judging this stretch.');
@@ -81,7 +81,7 @@
       if(w?.median)return result('Flow is '+Math.round(w.flow/w.median*100)+'% of the daily median. Check the temperature in moving water.');
       return result('Take a temperature reading in moving water at this stretch.');
     }
-    if(temp<38)return result('The water is cold. Look for a sustained rise on the thermometer.');
+    if(temp<38)return result('That’s cold water. I’d want to see the thermometer move up and stay there.');
     if(temp>=61)return result(warm?'Water is warming. Recheck soon for heat stress.':'Watch for warming and recheck with a thermometer.');
     if(cool&&temp<46)return result('Cold water is cooling further. Look for that drop to level off.');
     if(r&&(!Number.isFinite(r.change2h)||Math.abs(r.change2h)>=3))
@@ -91,8 +91,8 @@
       if(hatch)return result('',hatch);
       return result(warm?'Check whether the two-hour rise holds.':cool?'Watch for the cooling to slow.':'');
     }
-    if(local)return result(hatch?'':'No hatch matches this reading in the next few hours. Look for insects at the water.',hatch);
-    if(!w.trend)return result('Check the local water level and clarity. Flow history is incomplete.',hatch);
+    if(local)return result(hatch?'':'Nothing on the hatch calendar fits the next few hours. Take a minute to watch the surface.',hatch);
+    if(!w.trend)return result('Take a look at the bank and the color of the water. We’re missing part of the flow record.',hatch);
     const note=warm?'Water is warming. Check whether that rise holds.':
       cool?'Water is cooling. Recheck the temperature at the river.':
       w.thermal.warmer>=2&&Number(hour.format(now))<15?'Check for another afternoon rise on the thermometer.':
