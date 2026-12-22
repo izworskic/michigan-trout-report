@@ -102,3 +102,16 @@ assert.ok(dynamicRiverPage.includes("publisher: { '@id': PERSON_ID }"), 'dynamic
 assert.ok(dynamicRiverPage.includes("creator: { '@type': 'Person', '@id': PERSON_ID, name: AUTHOR, url: PERSON_URL"), 'dynamic river Dataset creator must define the canonical Person');
 assert.ok(dynamicRiverPage.includes("author: { '@type': 'Person', '@id': PERSON_ID, name: AUTHOR, url: PERSON_URL"), 'dynamic river Article author must define the canonical Person');
 console.log(`Creator entity checks passed: ${contentSchemaCount} primary publishing nodes across ${contentDocumentCount} content documents (${files.length} HTML pages).`);
+
+// A profile photo must be visible, attributed to the right person and discoverable.
+{
+  const page = readFileSync('public/chris-izworski/index.html', 'utf8');
+  const photo = 'https://chrisizworski.com/assets/portraits/chris-izworski.webp';
+  const nodes = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .flatMap(match => JSON.parse(match[1])['@graph'] ?? []);
+  assert.equal(nodes.find(n => n['@type'] === 'Person' && n['@id'] === 'https://chrisizworski.com/#person')?.image, photo);
+  assert.ok(page.split('<body').at(-1).includes('<img src="' + photo + '" alt="Chris Izworski'));
+  const map = readFileSync('public/sitemap.xml', 'utf8');
+  const entry = map.split('<url>').find(s => s.includes('<loc>https://michigantroutreport.com/chris-izworski/</loc>'));
+  assert.ok(entry?.split('</url>')[0].includes('<image:loc>' + photo + '</image:loc>'));
+}
