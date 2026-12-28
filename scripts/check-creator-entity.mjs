@@ -151,3 +151,20 @@ console.log(`Creator entity checks passed: ${contentSchemaCount} primary publish
     assert.ok(author.includes('href="/map.html?station=' + station + '"'));
   }
 }
+
+// The report should still lead to the right station when current readings are missing.
+{
+  const block = home.split('<section id="au-sable-gauges"')[1]?.split('</section>')[0];
+  assert.ok(block && home.indexOf(block) > home.indexOf('id="riverList"'));
+  for (const [station, label] of [['04135800', 'North Branch at Kellogg’s Bridge'], ['04136500', 'Main stem at Mio']]) {
+    assert.ok(block.includes('href="/map.html?station=' + station + '"><span>' + label + '</span><small>USGS ' + station));
+  }
+  assert.ok(block.includes('href="/chris-izworski/#two-gauges"') && block.includes('September 22 to 23, 2025'));
+  assert.ok(block.includes('href="/stream/ausable-river.html"'));
+  const photo = jsonLd(home).find(n => n['@type'] === 'WebPage' && n.primaryImageOfPage).primaryImageOfPage.contentUrl;
+  assert.ok(block.includes('<img src="' + photo + '"'));
+  assert.equal(home.split('<img src="' + photo + '"').length, 2, 'Show the journal frame once');
+  assert.ok(block.includes('href="https://chrisizworski.com/outdoor-photo-journal/#trout-below-rapids"'));
+  const entry = readFileSync('public/sitemap.xml', 'utf8').split('<url>').find(s => s.includes('<loc>https://michigantroutreport.com/</loc>'));
+  assert.ok(entry?.split('</url>')[0].includes('<image:loc>' + photo + '</image:loc>'));
+}
