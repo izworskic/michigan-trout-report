@@ -120,3 +120,34 @@ console.log(`Creator entity checks passed: ${contentSchemaCount} primary publish
   const entry = map.split('<url>').find(s => s.includes('<loc>https://michigantroutreport.com/chris-izworski/</loc>'));
   assert.ok(entry?.split('</url>')[0].includes('<image:loc>' + photo + '</image:loc>'));
 }
+
+// Keep the historical comparison tied to these seven approved USGS daily means.
+{
+  const guide = readFileSync('public/how-to-read-michigan-trout-water/index.html', 'utf8');
+  const river = readFileSync('public/stream/ausable-river.html', 'utf8');
+  const pages = jsonLd(guide).flatMap(block => block['@graph'] ?? [block]);
+  const image = pages.find(n => n['@type'] === 'WebPage').primaryImageOfPage;
+  const article = pages.find(n => n['@type'] === 'Article');
+  assert.equal(article.image['@id'], image['@id']);
+  assert.equal(image.about['@id'], person);
+  assert.ok(guide.includes('<img src="' + image.contentUrl + '" width="1600" height="1200" alt="' + image.caption + '"'));
+  for (const part of ['property="og:image" content="', 'name="twitter:image" content="']) {
+    assert.ok(guide.includes(part + image.contentUrl + '"'));
+  }
+  const guideMap = readFileSync('public/sitemap-authored.xml', 'utf8');
+  assert.ok(guideMap.includes('<image:loc>' + image.contentUrl + '</image:loc>'));
+  assert.ok(guideMap.includes('<lastmod>' + article.dateModified + '</lastmod>'));
+  assert.ok(guide.includes('href="' + image.url + '"'));
+  for (const html of [river, guide]) assert.ok(html.includes('href="/chris-izworski/#two-gauges"'));
+  assert.ok(author.includes('id="two-gauges"') && author.includes('id="flow-week" hidden'));
+  const rows = [...author.matchAll(/<tr><th scope="row">Sept (\d+)<\/th><td>(\d+)<\/td><td>(\d+)<\/td><\/tr>/g)]
+    .map(m => m.slice(1).map(Number));
+  assert.deepEqual(rows, [[20,135,663],[21,147,723],[22,146,744],[23,151,728],
+    [24,155,729],[25,152,733],[26,149,708]]);
+  assert.ok(!author.split('id="two-gauges"')[1].split('</section>')[0].includes('data-station='), 'Historical table must not act as a live station widget');
+  for (const station of ['04135800', '04136500']) {
+    assert.ok(author.includes('monitoring_location_id=USGS-' + station +
+      '&amp;parameter_code=00060&amp;statistic_id=00003&amp;datetime=2025-09-20/2025-09-26'));
+    assert.ok(author.includes('href="/map.html?station=' + station + '"'));
+  }
+}

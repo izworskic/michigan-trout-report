@@ -92,7 +92,7 @@
           "@id": "https://chrisizworski.com/#person"
         }
       },
-      "dateModified": "2026-12-23",
+      "dateModified": "2026-12-28",
       "inLanguage": "en-US",
       "creator": {
         "@id": "https://chrisizworski.com/#person"
@@ -159,6 +159,8 @@ h2{font-size:21px;font-weight:normal;color:#2c5f2d;margin:32px 0 13px;border-bot
 .river-editor .sub{margin:0;line-height:1.5}
 .river-editor h1{margin:0 0 6px}
 </style>
+<link rel="stylesheet" href="/au-sable-week.css">
+<script defer src="/au-sable-week.js"></script>
 </head>
 <body data-river-edition="desk">
 <div class="river-press" role="banner"><div class="press-line"><a class="river-sign" href="/"><img src="/brook-trout.svg" width="86" height="36" alt="">Michigan Trout Report</a><nav aria-label="Michigan Trout Report"><div class="press-links"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#my-fly-box">My Fly Box</a></div><details><summary>Menu</summary><div class="press-pages"><a href="/#today">Today’s water</a><a href="/map.html">Stream map</a><a href="/michigan-mayfly-hatches.html">Hatches</a><a href="/#riverSearch">Find a river</a><a href="/#my-water">My Water</a><a href="/#my-fly-box">My Fly Box</a><a href="/#riverYear">A year on Michigan water</a><a href="/top-rivers.html">Top 10 gauges</a><a href="/hatches/michigan-hatch-calendar.html">Hatch calendar</a><a href="/technique/dry-fly-presentation.html">Fishing a dry</a><a href="/technique/nymphing-michigan-rivers.html">Nymphing</a><a href="/technique/streamer-fishing-michigan-trout.html">Streamer fishing</a><a href="/salmon-run/">Salmon &amp; steelhead</a><a href="/smelt-run/">Smelt run</a><a href="/directory.html">Local shops &amp; guides</a><a href="/how-to-read-michigan-trout-water/">How to read the water</a><a href="/chris-izworski/">About Chris</a><a href="/stream/">All stream guides</a><a href="/about/">About the report</a><a href="/contact/">Contact &amp; corrections</a><a href="/privacy.html">Privacy &amp; cookies</a></div></details></nav></div></div>
@@ -171,15 +173,64 @@ h2{font-size:21px;font-weight:normal;color:#2c5f2d;margin:32px 0 13px;border-bot
   <div><h1>Chris Izworski</h1>
   <p class="sub">Angler and editor of Michigan Trout Report · Bay City, Michigan</p></div>
 </div>
-<p>Chris built Michigan Trout Report for the part of a fishing trip that happens at the kitchen table. You’ve got Saturday morning, half a tank of gas and two rivers in mind. Which one gets the drive?</p>
+<p>A friend says the Au Sable is up. Which branch? At the kitchen table, <a href="#two-gauges">compare two gauges</a> before you put the rod in the truck.</p>
 
 <figure style="margin:1.5rem 0">
   <a href="https://michigantroutreport.com/images/trout-below-the-rapids.webp"><img src="https://michigantroutreport.com/images/trout-below-the-rapids.webp" alt="Chris Izworski holds a spotted trout beside a rocky stretch of river" width="1600" height="1200" decoding="async" style="display:block;width:100%;height:auto"></a>
   <figcaption>Chris with a trout below the rapids. From <a href="https://chrisizworski.com/outdoor-photo-journal/#trout-below-rapids">Chris Izworski’s outdoor journal</a>.</figcaption>
 </figure>
-<p>The photograph leaves out two things you’d want to know before driving up tomorrow. Was the water coming up or falling? And how far from that stretch was the gauge? Those are good questions to take to the map, even when a fishing buddy keeps the exact spot to himself.</p>
+<p>A photograph catches one moment. It can’t tell you whether the river came up overnight. For that question, take a look at the daily flows on two stretches of the Au Sable.</p>
+
+<section id="two-gauges" aria-labelledby="week-title">
+  <div class="week-label">FROM THE RECORD · SEPTEMBER 20–26, 2025</div>
+  <h2 id="week-title">Up at Kellogg’s Bridge, down at Mio</h2>
+  <p>On September 23 the North Branch was up 5 cubic feet per second (cfs) from the day before. The main stem at Mio was down 16.</p>
+  <div id="flow-week" hidden>
+    <output aria-live="polite" aria-atomic="true">
+      <span class="pair">
+        <span>Kellogg’s Bridge<strong></strong></span>
+        <span>Mio<strong></strong></span>
+      </span>
+      <span class="delta"></span>
+    </output>
+    <span class="trend-key">Change from each gauge’s Sept 20 flow. Choose a day to compare it with the day before.</span>
+    <div class="plot">
+      <div class="ruler" aria-hidden="true"><span data-y="+15%"></span><span data-y="+10%"></span><span data-y="+5%"></span><span data-y="0%"></span></div>
+      <svg aria-hidden="true" viewBox="0 0 7 15" preserveAspectRatio="none"><polyline></polyline><polyline></polyline></svg>
+      <div class="days" role="group" aria-label="Daily mean flow, September 2025">
+        <button type="button" aria-label="September 20, 2025"><span>20</span></button>
+        <button type="button" aria-label="September 21, 2025"><span>21</span></button>
+        <button type="button" aria-label="September 22, 2025"><span>22</span></button>
+        <button type="button" aria-label="September 23, 2025"><span>23</span></button>
+        <button type="button" aria-label="September 24, 2025"><span>24</span></button>
+        <button type="button" aria-label="September 25, 2025"><span>25</span></button>
+        <button type="button" aria-label="September 26, 2025"><span>26</span></button>
+      </div>
+    </div>
+  </div>
+  <p>Mio had its highest daily average of the week on Monday, September 22 (744 cfs). At Kellogg’s Bridge it came on Wednesday, September 24 (155 cfs).</p>
+  <details>
+    <summary>See all seven days and the USGS records</summary>
+    <table id="week-readings">
+      <caption>Daily mean flow in cubic feet per second, September 2025</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Kellogg’s Bridge</th><th scope="col">Mio</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sept 20</th><td>135</td><td>663</td></tr>
+        <tr><th scope="row">Sept 21</th><td>147</td><td>723</td></tr>
+        <tr><th scope="row">Sept 22</th><td>146</td><td>744</td></tr>
+        <tr><th scope="row">Sept 23</th><td>151</td><td>728</td></tr>
+        <tr><th scope="row">Sept 24</th><td>155</td><td>729</td></tr>
+        <tr><th scope="row">Sept 25</th><td>152</td><td>733</td></tr>
+        <tr><th scope="row">Sept 26</th><td>149</td><td>708</td></tr>
+      </tbody>
+    </table>
+    <p class="records">USGS daily records for <a href="https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?f=json&amp;monitoring_location_id=USGS-04135800&amp;parameter_code=00060&amp;statistic_id=00003&amp;datetime=2025-09-20/2025-09-26">Kellogg’s Bridge (04135800)</a> and <a href="https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?f=json&amp;monitoring_location_id=USGS-04136500&amp;parameter_code=00060&amp;statistic_id=00003&amp;datetime=2025-09-20/2025-09-26">Mio (04136500)</a> open as data files. All 14 daily means were approved and carried no estimate flag. Daily averages leave out the hour-by-hour changes.</p>
+  </details>
+  <p class="records">For today’s readings, <a href="/map.html?station=04135800">check the North Branch</a> or <a href="/map.html?station=04136500">look at Mio</a>. Check the time on each reading.</p>
+</section>
+
 <h2>Which stretch of the Au Sable?</h2>
-<p>Take <a href="/stream/ausable-river.html?plan=north-branch%2F247">the North Branch at Kellogg’s Bridge</a>. A friend says the Au Sable is up. If he’s looking at the gauge at Mio, you’ve still got a question about the North Branch. Start with the crossing you mean to fish and see which station supplies the reading.</p>
+<p>Take <a href="/stream/ausable-river.html?plan=north-branch%2F247">the North Branch at Kellogg’s Bridge</a>. If a friend tells you the river’s dropping at Mio, you still have a question about the water near Lovells. Start with the crossing you mean to fish and see which station supplies the reading.</p>
 <p>That’s why Chris puts the <a href="/map.html?reach=north-branch&amp;site=247">crossing on the map</a> beside the report. A missing reading leaves a question for the drive up. It helps to know that before the coffee’s gone.</p>
 
 <h2>What Chris builds and writes here</h2>

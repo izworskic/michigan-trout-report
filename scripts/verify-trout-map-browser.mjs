@@ -486,9 +486,15 @@ try{
     await shot('mayfield');
     await page.clock.fastForward(120000);
     assert.doesNotMatch(await widget.innerText(),/111 cfs|Prime/);
-    for(const guide of ['sturgeon-river-michigan','sturgeon-river-nahma','rifle-river-michigan']){
+    for(const [guide,station] of [
+      ['sturgeon-river-michigan','04127997'], ['sturgeon-river-nahma','04057510'],
+      ['rifle-river-michigan','04142000']
+    ]){
       await visit('/stream/'+guide+'.html');
-      await widget.getByText(/readings unavailable/).waitFor();
+      await widget.getByText(/haven’t got a fresh reading here/).waitFor();
+      assert.equal(await widget.getByRole('link',{name:'Check USGS '+station}).getAttribute('href'),
+        'https://waterdata.usgs.gov/monitoring-location/USGS-'+station+'/');
+      assert.doesNotMatch(await widget.innerText(),/cfs|Prime/);
       assert.ok(await page.locator('.river-hero a[href*="reach="]').count()>=2);
     }
     api=false;
