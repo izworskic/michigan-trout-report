@@ -1,0 +1,48 @@
+#two-gauges{scroll-margin-top:12px;margin:1.7rem 0 2rem;color:#153e33}
+#two-gauges h2{border:none;padding:0;font:normal clamp(1.45rem,4vw,1.95rem)/1.15 Georgia,serif;margin:6px 0 12px}
+#two-gauges .week-label{font:700 .82rem/1.45 system-ui;letter-spacing:.04em;color:#8a401a}
+#two-gauges a{text-decoration:underline;text-underline-offset:3px}
+#flow-week{--green:#115b47;--copper:#983e15;--line:#becbbf;--h:clamp(120px,27vw,188px);
+ color:#163d32;background:#fffef7;border-block:1px solid #a5b5a4;padding:16px 0 0;margin-bottom:1rem;
+ font:normal .95rem/1.4 system-ui;font-variant-numeric:tabular-nums}
+#flow-week[hidden]{display:none}
+#flow-week output{display:block}
+#flow-week .pair{display:flex;gap:8px;flex-wrap:wrap;margin:0 8px .4rem}
+#flow-week .pair > span{flex:1 1 116px;line-height:1.45;color:var(--green);font-weight:650}
+#flow-week .pair > span+span{color:var(--copper)}
+#flow-week .pair strong{display:block;font:normal 1.5rem/1.3 Georgia,serif;font-variant-numeric:tabular-nums}
+#flow-week .pair strong::before{content:"";display:inline-block;width:1.25rem;vertical-align:middle;
+ border-top:3px solid currentColor;margin-right:.42rem}
+#flow-week .pair > span+span strong::before{border-top-style:dashed}
+#flow-week output .delta{display:block;color:#153d31;font:normal 1rem/1.38 system-ui;margin:0 8px .85rem;min-height:2.76em}
+#flow-week .trend-key{display:block;color:#425b50;font-size:.88rem;margin:0 8px 20px}
+#flow-week .plot{height:calc(var(--h) + 55px);position:relative;margin:0 5px 0 2.55rem}
+#flow-week .plot svg{display:block;width:100%;height:var(--h);overflow:visible;position:absolute;pointer-events:none;z-index:1}
+#flow-week polyline{stroke:var(--green);stroke-width:3;vector-effect:non-scaling-stroke;fill:none}
+#flow-week polyline+polyline{stroke:var(--copper);stroke-dasharray:7 4}
+#flow-week .ruler{position:absolute;left:0;right:0;top:0;height:var(--h);display:flex;
+ flex-direction:column;justify-content:space-between;pointer-events:none}
+#flow-week .ruler span{height:0;background:var(--line);box-shadow:0 0 0 .5px var(--line);
+ color:#40534b;font:normal 12px/1 system-ui;text-indent:-2.27rem}
+#flow-week .ruler span::before{content:attr(data-y);position:relative;top:-6px}
+#flow-week .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:var(--h)}
+#flow-week button{display:block;width:100%;height:100%;border:none;background:none;color:var(--green);
+ position:relative;font:600 16px/1 system-ui;cursor:pointer;padding:0}
+#flow-week button[aria-pressed=true]{background:#e1ecdf}
+#flow-week button span{position:absolute;left:0;right:0;top:calc(100% + 8px);padding:12px 0}
+#flow-week button[aria-pressed=true] span{background:var(--green);color:#fff;border-radius:4px}
+#flow-week button::before,#flow-week button::after{content:"";display:block;position:absolute;
+ left:50%;width:10px;height:10px;background:#fffef7;transform:translate(-50%,50%);box-sizing:border-box;
+ border:2px solid var(--green);bottom:var(--north);border-radius:50%;z-index:2}
+#flow-week button::after{bottom:var(--mio);border-radius:0;transform:translate(-50%,50%) rotate(45deg);
+ border-color:var(--copper);width:8px;height:8px}
+#flow-week button[aria-pressed=true]::before{background:var(--green);width:13px;height:13px}
+#flow-week button[aria-pressed=true]::after{background:var(--copper);width:11px;height:11px}
+#flow-week button:focus-visible,#two-gauges summary:focus-visible{outline:3px solid #144e8c;outline-offset:1px;z-index:3}
+#two-gauges summary{display:list-item;cursor:pointer;font:600 1rem/1.45 system-ui;padding:12px 0;text-decoration:underline;text-underline-offset:3px}
+#two-gauges table{width:100%;font:normal .94rem/1.4 system-ui;font-variant-numeric:tabular-nums;
+ border-collapse:collapse;margin:0 0 1rem}
+#two-gauges caption{text-align:left;font-size:.9rem;margin-bottom:.7rem}
+#two-gauges td,#two-gauges th{padding:7px 4px;text-align:right;border-bottom:1px solid #cad5cd;overflow-wrap:anywhere}
+#two-gauges th:first-child{text-align:left}
+#two-gauges .records{font:normal .94rem/1.5 system-ui;margin:.5rem 0 1.2rem}
