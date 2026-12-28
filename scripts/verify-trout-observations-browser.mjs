@@ -35,6 +35,16 @@ try{
   await page.clock.install({time:new Date(start)});
   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('#riverList')?.textContent.includes('432'));
+  // Sticky controls must end with the river list, even when there's just one river.
+  const shortcuts=page.locator('#au-sable-gauges');
+  await shortcuts.evaluate(section=>section.scrollIntoView({block:'start',behavior:'instant'}));
+  assert.ok(await shortcuts.evaluate(section=>
+    document.querySelector('.controls').getBoundingClientRect().bottom<=section.getBoundingClientRect().top+1 &&
+    section.scrollWidth<=section.clientWidth+1));
+  for(const station of ['04135800','04136500']){
+    const link=shortcuts.locator('a[href="/map.html?station='+station+'"]');
+    assert.ok(await link.isVisible() && (await link.boundingBox()).height>=44);
+  }
   await page.locator('.river-row').filter({hasText:'Manistee River'}).first().click();
   await page.waitForFunction(()=>document.querySelector('#modalBody')?.textContent.includes('QA current fishing advice'));
   const initial=calls;

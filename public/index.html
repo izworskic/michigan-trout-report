@@ -204,6 +204,25 @@ a { color:#2c5f2d; text-decoration:none; }
 .persona-chip[data-p="weekend"][aria-pressed="true"]{border-left-color:#f9a825}
 .persona-chip[data-p="near"][aria-pressed="true"]{border-left-color:#64b5f6}
 /* FAQ */
+/* Station shortcuts follow the daily report, including when readings are unavailable. */
+#au-sable-gauges {max-width:1060px;margin:0 auto;padding:clamp(20px,4vw,42px) 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,34%);gap:clamp(20px,4vw,54px);align-items:center;overflow-wrap:anywhere;color:var(--press-ink);font:1.08rem/1.48 var(--press-book)}
+#au-sable-gauges .reach-label {font:700 .76rem/1.5 var(--press-plain);color:var(--press-copper);text-transform:uppercase;letter-spacing:.1em}
+#au-sable-gauges h2 {font:normal clamp(1.55rem,3vw,2.1rem)/1.12 var(--press-book);color:var(--press-spruce);letter-spacing:-.025em;margin:.28em 0 .46em;text-wrap:balance}
+#au-sable-gauges a {color:var(--press-spruce);text-decoration:underline;text-underline-offset:.18em}
+#au-sable-gauges a:is(:hover,:focus-visible) {color:var(--press-copper)}
+#au-sable-gauges a:focus-visible {outline:3px solid;outline-offset:3px}
+#au-sable-gauges .stations {margin:1rem 0;border-top:1px solid var(--press-rule)}
+#au-sable-gauges .stations a {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.18em 1em;min-height:48px;padding:.7rem 0;font:600 .98rem/1.5 var(--press-plain);border-bottom:1px solid var(--press-rule);text-decoration:none}
+@media (max-width:30rem) { #au-sable-gauges .stations a {flex-direction:column;align-items:flex-start} }
+#au-sable-gauges .stations span {text-decoration:underline;text-underline-offset:.2em}
+#au-sable-gauges small {font:500 .8rem/1.5 var(--press-plain);letter-spacing:.03em;color:var(--press-fern)}
+#au-sable-gauges figure {margin:0}
+#au-sable-gauges img {display:block;width:100%;height:auto}
+#au-sable-gauges figcaption {margin-top:.54rem;color:var(--press-fern);font:.86rem/1.5 var(--press-plain)}
+@media (max-width:46rem) {
+  #au-sable-gauges {grid-template-columns:minmax(0,1fr)}
+  #au-sable-gauges figure {max-width:26rem}
+}
 .faq { background:#fff; border-top:1px solid #ddd8cc; padding:18px 16px 22px; }
 .faq h2 { font-size:15px; font-weight:normal; letter-spacing:.5px; color:#1a3a1a; margin:0 0 10px; }
 .faq details { max-width:760px; border-bottom:1px solid #f0ece4; padding:7px 0; }
@@ -595,7 +614,8 @@ footer a { color:#4a7c4a; }
   </div>
 </div>
 
-<!-- Sticky controls -->
+<!-- Keep the sticky filters with the list they control. -->
+<div class="station-directory">
 <div class="controls">
   <!-- Row 1: Search -->
   <div class="ctrl-row" style="margin-bottom:7px">
@@ -665,9 +685,27 @@ footer a { color:#4a7c4a; }
 </div>
 
 <p id="sourcesNotice" role="status" style="color:#764017"></p>
-  <div class="river-list" id="riverList">
+<div class="river-list" id="riverList">
   <div class="loading"><div class="spinner"></div><div>Pulling USGS stream data...</div></div>
 </div>
+</div>
+
+<section id="au-sable-gauges" aria-labelledby="which-gauge">
+  <div>
+    <p class="reach-label">Au Sable River</p>
+    <h2 id="which-gauge">Which gauge should I check?</h2>
+    <p>Fishing near Lovells? Start with the North Branch at Kellogg’s Bridge. At Mio, check the main stem. Open a station on the map for reading times.</p>
+    <div class="stations">
+      <a href="/map.html?station=04135800"><span>North Branch at Kellogg’s Bridge</span><small>USGS 04135800</small></a>
+      <a href="/map.html?station=04136500"><span>Main stem at Mio</span><small>USGS 04136500</small></a>
+    </div>
+    <p>From September 22 to 23, 2025, daily average flow rose at Kellogg’s Bridge and fell at Mio. <a href="/chris-izworski/#two-gauges">Compare the week in Chris Izworski’s field notes</a> or <a href="/stream/ausable-river.html">find your stretch of the Au Sable</a>.</p>
+  </div>
+  <figure data-tool-picture>
+    <img src="https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp" alt="Chris Izworski holding a spotted trout in front of a rocky run" width="1600" height="1200" loading="lazy" decoding="async">
+    <figcaption>Look for the smooth tongue of current between the riffles. <a href="https://chrisizworski.com/outdoor-photo-journal/#trout-below-rapids">Chris Izworski’s outdoor journal</a> leaves this river unnamed.</figcaption>
+  </figure>
+</section>
 
 <div style="background:#fff;border-top:1px solid #e8e4dc;border-bottom:1px solid #e8e4dc;padding:12px 16px;">
   <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#bbb;margin-bottom:8px">Gear &amp; Resources</div>
@@ -717,7 +755,8 @@ footer a { color:#4a7c4a; }
 </section>
 
 <nav class="publication-links" aria-label="Publication information"><a href="/about/">About the report</a><a href="/contact/">Contact &amp; corrections</a><a href="/editorial-policy/">Editorial standards</a><a href="/advertising/">Advertising &amp; affiliates</a><a href="/privacy.html">Privacy &amp; cookies</a><a href="/terms/">Terms of use</a></nav>
-<figure data-tool-picture style="display:block;box-sizing:border-box;width:92%;max-width:30rem;margin:1.5rem auto;text-align:left"><img src="https://chrisizworski.com/assets/outdoor-journal/chris-izworski-trout-below-rapids.webp" alt="Chris Izworski with a trout below the rapids" width="1600" height="1200" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;max-height:18rem;object-fit:contain"><figcaption style="display:block;margin:.55rem 0;font:normal .9rem/1.5 system-ui;color:inherit">Michigan Trout Report<br>From the outdoor journal of Chris Izworski</figcaption></figure><footer>
+
+<footer>
   Michigan Trout Stream Conditions by <a href="https://chrisizworski.com/chris-izworski/" target="_blank" rel="noopener">Chris Izworski</a>
   &nbsp;·&nbsp; Data: <a href="https://waterservices.usgs.gov" target="_blank" rel="noopener">USGS</a> + <a href="https://www.weather.gov" target="_blank" rel="noopener">NWS</a>
   &nbsp;·&nbsp; Updated daily
