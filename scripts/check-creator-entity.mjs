@@ -119,6 +119,14 @@ console.log(`Creator entity checks passed: ${contentSchemaCount} primary publish
   const map = readFileSync('public/sitemap.xml', 'utf8');
   const entry = map.split('<url>').find(s => s.includes('<loc>https://michigantroutreport.com/chris-izworski/</loc>'));
   assert.ok(entry?.split('</url>')[0].includes('<image:loc>' + photo + '</image:loc>'));
+  checkModified(profilePage.dateModified, entry.split('</url>')[0]);
+}
+
+// Published edits use the release time with a time zone, never a date by itself.
+function checkModified(value, entry) {
+  assert.match(value, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/, 'Use a UTC date and time for the editorial change');
+  assert.equal(new Date(value).toISOString(), value.replace('Z', '.000Z'));
+  assert.ok(entry.includes('<lastmod>' + value + '</lastmod>'), 'Match the page and sitemap modification times');
 }
 
 // Keep the historical comparison tied to these seven approved USGS daily means.
@@ -136,7 +144,8 @@ console.log(`Creator entity checks passed: ${contentSchemaCount} primary publish
   }
   const guideMap = readFileSync('public/sitemap-authored.xml', 'utf8');
   assert.ok(guideMap.includes('<image:loc>' + image.contentUrl + '</image:loc>'));
-  assert.ok(guideMap.includes('<lastmod>' + article.dateModified + '</lastmod>'));
+  const guideEntry = guideMap.split('<url>').find(s => s.includes('<loc>' + article.url + '</loc>'));
+  checkModified(article.dateModified, guideEntry.split('</url>')[0]);
   assert.ok(guide.includes('href="' + image.url + '"'));
   for (const html of [river, guide]) assert.ok(html.includes('href="/chris-izworski/#two-gauges"'));
   assert.ok(author.includes('id="two-gauges"') && author.includes('id="flow-week" hidden'));
