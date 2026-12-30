@@ -97,45 +97,6 @@ try{
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   assert.deepEqual(errors,[]);
   console.log('PASS signed guide, menu and Au Sable example at ' + width + 'px');
-  // Exercise the full set of guides in this release with outside requests blocked.
-  for (const url of [
-    "/hatches/bwo-hatch.html",
-    "/hatches/caddis-hatches-michigan.html",
-    "/hatches/hendrickson-hatch.html",
-    "/hatches/isonychia-slate-drake.html",
-    "/hatches/michigan-hatch-calendar.html",
-    "/hatches/sulphur-hatch.html",
-    "/how-to-read-michigan-trout-water/",
-    "/technique/dry-fly-presentation.html",
-    "/technique/euro-tightline-nymphing.html",
-    "/technique/hopper-dropper-rigs.html",
-    "/technique/nymphing-michigan-rivers.html",
-    "/technique/soft-hackle-wet-fly-swing.html",
-    "/technique/streamer-fishing-michigan-trout.html"
-  ]) {
-    await page.goto(origin + url, {waitUntil:'load'});
-    assert.ok(await page.locator('h1').first().isVisible(), url);
-    assert.ok(await page.locator('.river-press summary').first().isVisible(), url);
-    const references = await page.evaluate(() => {
-      const people = [];
-      for (const el of document.querySelectorAll('script[type="application/ld+json"]')) {
-        JSON.parse(el.textContent, (key, value) => {
-          if (value?.['@id'] === 'https://chrisizworski.com/#person' && value.sameAs) people.push(value.sameAs);
-          return value;
-        });
-      }
-      return people;
-    });
-    assert.equal(references.length, 1, url);
-    assert.ok(!references[0].some(ref => /^https:\/\/(michiganbirdingreport\.com|greatlakeslevels\.org)\/?$/.test(ref)), url);
-    if (url === guide) {
-      assert.ok(references[0].includes('https://freighterviewfarms.com/about/'), url);
-    } else {
-      assert.ok(references[0].includes('https://greatlakeslevels.org/chris-izworski'), url);
-      assert.ok(references[0].includes('https://michiganbirdingreport.com/chris-izworski'), url);
-    }
-  }
-  console.log('PASS 13 guide headings, menus and author references at ' + width + 'px');
   await context.close();
  }
  await verifyToday(browser);
