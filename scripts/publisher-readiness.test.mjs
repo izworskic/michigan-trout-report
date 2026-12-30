@@ -106,3 +106,21 @@ test('Alert links and checkout returns avoid sending private IDs with page reque
   assert.doesNotMatch(read('lib/alerts.js'), /alerts\.html\?unsubscribe=/);
   assert.doesNotMatch(read('api/create-checkout.js'), /CHECKOUT_SESSION_ID/);
 });
+
+test('retired trout field notes lead straight to the signed guide', () => {
+  const old = '/chris-izworski-michigan-trout-field-notes';
+  const path = '/how-to-read-michigan-trout-water/';
+  const { redirects } = JSON.parse(read('vercel.json'));
+  const entries = redirects.filter(row => row.source.startsWith(old));
+  assert.deepEqual(entries.map(row => row.source).sort(), [old, old + '/', old + '.html'].sort());
+  for (const row of entries) {
+    assert.deepEqual(row, { source: row.source, destination: origin + path, permanent: true });
+  }
+  assert.ok(!redirects.some(row => [path, path.slice(0, -1), '/chris-izworski/'].includes(row.source)));
+  const article = site(path.slice(1) + 'index.html');
+  assert.ok(article.includes('rel="canonical" href="' + origin + path + '"'));
+  assert.match(article, /<h2 id="au-sable">/);
+  assert.match(article, /href="\/chris-izworski\/">Chris Izworski<\/a>/);
+  assert.ok(site('sitemap-authored.xml').includes('<loc>' + origin + path + '</loc>'));
+  assert.ok(!site('sitemap-authored.xml').includes(old));
+});

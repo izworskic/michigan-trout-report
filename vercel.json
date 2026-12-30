@@ -8,6 +8,21 @@
   ],
   "redirects": [
     {
+      "source": "/chris-izworski-michigan-trout-field-notes",
+      "destination": "https://michigantroutreport.com/how-to-read-michigan-trout-water/",
+      "permanent": true
+    },
+    {
+      "source": "/chris-izworski-michigan-trout-field-notes/",
+      "destination": "https://michigantroutreport.com/how-to-read-michigan-trout-water/",
+      "permanent": true
+    },
+    {
+      "source": "/chris-izworski-michigan-trout-field-notes.html",
+      "destination": "https://michigantroutreport.com/how-to-read-michigan-trout-water/",
+      "permanent": true
+    },
+    {
       "source": "/",
       "has": [
         {

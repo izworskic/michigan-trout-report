@@ -76,6 +76,27 @@ try{
   assert.equal(calls,detailCalls);
   assert.deepEqual(errors,[]);
   console.log('PASS Trout Report '+width+'px home, modal, detail, independent expiry, advice withdrawal and no polling');
+  // Old bookmarks land on this static guide. Exercise the real page with all outside requests blocked.
+  const guide = '/how-to-read-michigan-trout-water/';
+  await context.route(origin + guide, route => route.fulfill({
+    path:resolve('public', '.' + guide, 'index.html'), contentType:'text/html'
+  }));
+  await context.route(/\/river-(press|pages)\.css(\?.*)?$/, route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    return route.fulfill({path:resolve('public', '.' + url.pathname), contentType:'text/css'});
+  });
+  await page.goto(origin + guide, {waitUntil:'load'});
+  assert.match(await page.locator('h1').innerText(), /Michigan Trout Water/i);
+  const summary = page.locator('.river-press summary');
+  await summary.click({timeout:4500});
+  assert.ok(await page.locator('.press-pages a[href="/map.html"]').isVisible());
+  await summary.click();
+  await page.locator('#au-sable').scrollIntoViewIfNeeded();
+  assert.ok(await page.locator('#au-sable').isVisible());
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.deepEqual(errors,[]);
+  console.log('PASS signed guide, menu and Au Sable example at ' + width + 'px');
   await context.close();
  }
  await verifyToday(browser);
