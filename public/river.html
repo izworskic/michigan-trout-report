@@ -192,8 +192,8 @@ function renderPage(data, recData) {
   const rat = RATINGS[c.ratingKey] || RATINGS.UNRATED;
 
   // Update meta
-  document.getElementById('pageTitle').textContent = `${r.name} Conditions: Michigan Trout Report`;
-  document.getElementById('pageDesc').content = `Live stream conditions for the ${r.name}: ${rat.label}. Flow ${c.flow ? c.flow + ' cfs' : 'N/A'}, water temp ${c.tempF ? c.tempF + '°F' : 'N/A'}.`;
+  document.getElementById('pageTitle').textContent = `${r.name} Conditions: Michigan Trout Report | Chris Izworski`;
+  document.getElementById('pageDesc').content = `Live stream conditions for the ${r.name}: ${rat.label}. Flow ${c.flow ? c.flow + ' cfs' : 'N/A'}, water temp ${c.tempF ? c.tempF + '°F' : 'N/A'}. By Chris Izworski.`;
 
   const supported = c.evidenceState === 'complete' && ['PRIME','FISHING_WELL','FAIR'].includes(c.ratingKey) && recData?.conditions?.adviceSupported === true;
   // Build recommendation section

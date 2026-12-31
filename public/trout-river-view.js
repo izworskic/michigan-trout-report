@@ -48,7 +48,7 @@
   const ico=name=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="ricon">${shapes[name]}</svg>`;
   let place=initial,side=null,chart,sites=[],registry=[],reports=[],observations='pending',geography,station;
   let date=today(),follow=true,lastDay=date,stationSignature='';
-  document.title=b.title+' · Michigan Trout Report';
+  document.title=b.title+' · Michigan Trout Report | Chris Izworski';
   app.innerHTML=`
     <header class="mast">
       <a class="maker" href="/"><img src="/brook-trout.svg" width="70" height="34" alt="">Michigan Trout Report</a>
@@ -329,7 +329,7 @@
   function render(forceFocus){
     const [id,name,,note]=place;
     const index=b.mapped.indexOf(place);
-    document.title=name+' · '+b.title+' | Michigan Trout Report';
+    document.title=name+' · '+b.title+' | Michigan Trout Report | Chris Izworski';
     el('place').textContent=name;
     el('ordinal').textContent=held()?'Under review':(index+1)+' of '+b.mapped.length;
     el('up').disabled=index<=0;
