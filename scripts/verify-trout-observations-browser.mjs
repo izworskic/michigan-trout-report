@@ -97,6 +97,29 @@ try{
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   assert.deepEqual(errors,[]);
   console.log('PASS signed guide, menu and Au Sable example at ' + width + 'px');
+  // Follow the guide to the author and exercise the historic comparison offline.
+  const authorPath = '/chris-izworski/';
+  await context.route(origin + authorPath, route => route.fulfill({
+    path:resolve('public', '.' + authorPath, 'index.html'), contentType:'text/html'
+  }));
+  await context.route(origin + '/au-sable-week.css', route => route.fulfill({
+    path:resolve('public/au-sable-week.css'), contentType:'text/css'
+  }));
+  await page.goto(origin + authorPath, {waitUntil:'load'});
+  assert.equal(await page.locator('h1').innerText(), 'Chris Izworski');
+  for (const field of ['meta[property="og:description"]','meta[name="twitter:description"]']) {
+    assert.match(await page.locator(field).getAttribute('content'), /Chris Izworski/);
+  }
+  assert.ok(await page.getByRole('link',{name:'A River Will Tell You When Not to Go'}).isVisible());
+  assert.ok(await page.getByRole('link',{name:'Michigan APCO and NENA award list'}).isVisible());
+  await page.locator('.river-press summary').press('Enter');
+  assert.ok(await page.locator('.press-pages a[href="/map.html"]').isVisible());
+  await page.locator('.river-press summary').press('Enter');
+  await page.locator('#flow-week button[aria-label="September 23, 2025"]').press('Enter');
+  assert.match(await page.locator('#flow-week .delta').innerText(),/up 5 cfs, Mio down 16 cfs/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.deepEqual(errors,[]);
+  console.log('PASS author profile, sources, menu and gauge comparison at ' + width + 'px');
   await context.close();
  }
  await verifyToday(browser);
